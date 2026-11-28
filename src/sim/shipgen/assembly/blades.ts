@@ -1,5 +1,5 @@
 import type { Rng } from '../../rng';
-import type { BladeCombo, BladeKind, BladeSpec, RaiderNose } from '../outlineRecipe';
+import type { BladeCombo, BladeKind, BladeSpec } from '../outlineRecipe';
 import type { RoomSpec } from '../plan';
 import type { RoomRole } from '../types';
 import { bladeRooms } from './bladeRooms';
@@ -17,10 +17,11 @@ export interface Bladed { rows: string[]; roomOf: Int16Array; width: number; hei
 
 /** Tiles astern of the engines kept clear for their exhaust. */
 const EXHAUST = 4;
-/** Where along the body the blades root (a fraction of its length from the bow): fore, aft, horn. */
-const ROOT = { fore: 0.5, aft: 0.62, horn: 0.59 };
-/** The mock's medium body length (its drive block in), at which a blade's scale is 1; the leading end's scale over it, and the other's. */
-const MEDIUM = 39, LEAD = 1.15, TRAIL = 0.9;
+/**
+ * The mock's roots (raider_kit_v18): the fore blade's this far past the nose, the aft blade's this far ahead of the body's
+ * end (its drive block DRIVE beyond); a horn amidships, at its own scale.
+ */
+const ROOT = { fore: 8, aft: 10 }, DRIVE = 5, HORN = 0.9;
 
 /** The tallest sliver of space between a blade and the body that is closed (two tiles). */
 const CLOSE = 2;
@@ -31,27 +32,26 @@ export function addBlades(
   rng: Rng, spec: BladeSpec, s: { rows: string[]; roomOf: Int16Array; width: number; height: number }, axis: number,
   roles0: readonly RoomRole[], specs0: readonly (RoomSpec | undefined)[], guns: readonly RoomSpec[],
 ): Bladed {
-  const { fore, aft, lead, horn } = rng.pick(spec.combos as BladeCombo[]), nose = spec.noses ? rng.pick(spec.noses as RaiderNose[]) : null;
+  const combo = rng.pick(spec.combos as BladeCombo[]), { fore, aft, lead, horn, nose, n: mn, L: mL } = combo;
   // The body: its columns, and its half-beam at each.
   const body0 = (x: number, y: number): boolean => (s.rows[y]?.[x] ?? '.') !== '.';
   const cols = Array.from({ length: s.width }, (_, x) => { let t = -1; for (let y = 0; y < s.height; y++) if (body0(x, y)) t = Math.max(t, Math.abs(y - axis)); return t; });
-  const bx0 = cols.findIndex((t) => t >= 0), bx1 = cols.length - 1 - [...cols].reverse().findIndex((t) => t >= 0), len = bx1 - bx0 + 1;
-  const k = len / MEDIUM, [fk, ak] = lead === 'fore' ? [LEAD, TRAIL] : [TRAIL, LEAD];
-  // Each blade at its root (on the body's side there), pointing aft (+1) or fore (-1).
-  const polys: Poly[] = [];
-  const place = (kind: BladeKind | null, kk: number, at: number, dir: number): void => {
+  const bx0 = cols.findIndex((t) => t >= 0), bx1 = cols.length - 1 - [...cols].reverse().findIndex((t) => t >= 0);
+  // The nose on the bow, at the bow's full half-beam; the ship's length from its tip.
+  const polys: Poly[] = [], { poly, len: nl } = noseShape(nose, Math.max(...cols.slice(bx0, bx0 + 4)) + 1), tip = bx0 - nl;
+  polys.push(poly.map(([u, v]) => [tip + u, v] as const));
+  // The mock's ship scaled onto this one, tip to stern (a spike nose's tip six tiles ahead of the mock's bow).
+  const tipM = nose === 'spike' ? -6 : 0, sc = (bx1 - tip) / (mn + mL + DRIVE - tipM), toX = (xm: number): number => Math.min(bx1 - 1, Math.max(bx0 + 1, Math.round(tip + (xm - tipM) * sc)));
+  const [fk, ak] = lead === 'fore' ? [combo.big, combo.small] : [combo.small, combo.big];
+  // Each blade where the mock roots it (on the body's side there), pointing aft (+1) or fore (-1).
+  const place = (kind: BladeKind | null, kk: number, xm: number, dir: number): void => {
     if (!kind) return;
-    const shape = bladeShape(kind, kk, k), x = Math.round(bx0 + at * len), h = cols[x] ?? 0;
-    for (const p of shape) polys.push(p.map(([u, v]) => [x + dir * u, h + v] as const));
+    const x = toX(xm), h = cols[x] ?? 0;
+    for (const p of bladeShape(kind, kk, sc)) polys.push(p.map(([u, v]) => [x + dir * u, h + v] as const));
   };
-  place(fore, fk, ROOT.fore, -1);
-  place(aft, ak, ROOT.aft, 1);
-  if (horn) place('horn', 0.9, ROOT.horn, 1);
-  // The nose on the bow, at the bow's full half-beam.
-  if (nose) {
-    const { poly, len: n } = noseShape(nose, Math.max(...cols.slice(bx0, bx0 + 4)) + 1);
-    polys.push(poly.map(([u, v]) => [bx0 - n + u, v] as const));
-  }
+  place(fore, fk, mn + ROOT.fore, -1);
+  place(aft, ak, mn + mL - ROOT.aft, 1);
+  if (horn) place('horn', HORN, mn + Math.floor(mL / 2), 1);
   // The grid grown to hold them, the axis kept central.
   const xs = polys.flat().map(([x]) => x), ys = polys.flat().map(([, y]) => y);
   const px = Math.max(0, Math.ceil(-Math.min(0, ...xs)) + 2), pr = Math.max(0, Math.ceil(Math.max(0, ...xs)) - s.width + 3);

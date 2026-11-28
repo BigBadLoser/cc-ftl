@@ -88,13 +88,20 @@ export type BladeKind = 'slab' | 'slabPlain' | 'slab2' | 'slab3' | 'spikes2' | '
 
 /**
  * Raider blades (PROTOTYPE, #581): hull along the sides of the body, its rooms cut after the body's (assembly/blades.ts).
- * Each ship draws one of the hand-picked combinations (the approved mock sheet's) and a nose; the leading end's blade is
- * drawn larger. With `guns`, the ship's gun rooms stand in the blades, not the body; its airlocks always move out to them.
+ * Each ship draws one of the hand-picked combinations: the approved mock sheet's ships, each scaled onto the hull from
+ * nose tip to stern. With `guns`, the ship's gun rooms stand in the blades, not the body; its airlocks always move out to
+ * them.
  */
-export interface BladeSpec { combos: readonly BladeCombo[]; noses?: readonly RaiderNose[]; guns?: boolean }
+export interface BladeSpec { combos: readonly BladeCombo[]; guns?: boolean }
 
-/** A combination of blades: the fore and aft blade (null for none), which end leads, and whether a horn stands between. */
-export interface BladeCombo { fore: BladeKind | null; aft: BladeKind | null; lead: 'fore' | 'aft'; horn: boolean }
+/**
+ * A mock ship (raider_kit_v18): its fore and aft blade (null for none), which end leads (its blade at `big`, the other at
+ * `small`), whether a horn stands amidships, its nose, and the mock body's nose and body length (where its blades root).
+ */
+export interface BladeCombo {
+  fore: BladeKind | null; aft: BladeKind | null; lead: 'fore' | 'aft'; horn: boolean; nose: RaiderNose;
+  n: number; L: number; big: number; small: number;
+}
 
 /** A raider's nose (bladeShapes.ts): a long taper to a narrow prow, a fine point, a point on a spike, a blunt ram, a rounded bow. */
 export type RaiderNose = 'taper' | 'point' | 'spike' | 'ram' | 'round';

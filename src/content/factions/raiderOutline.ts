@@ -10,22 +10,21 @@ const RAIDER: readonly Profile[] = [
   { id: 'raider.body', nose: { style: 'stepped', len: [3, 4], front: [5, 6] }, sections: [{ len: [18, 24], half: [7, 8] }], stern: { kind: 'bank', len: [3, 4], out: [0, 0] } },
 ];
 
-/** The blade combinations of the approved mock sheet (raider_kit_v18), one a ship, and the noses (bladeShapes.ts). */
+/** The ships of the approved mock sheet (raider_kit_v18), one a raider: its blades, nose and proportions. */
 const BLADES: BladeSpec = {
   combos: [
-    { fore: null, aft: 'slab2', lead: 'aft', horn: false },
-    { fore: 'claw', aft: 'slab', lead: 'aft', horn: false },
-    { fore: 'slab2', aft: null, lead: 'fore', horn: false },
-    { fore: null, aft: 'spikes2', lead: 'aft', horn: false },
-    { fore: 'claw', aft: 'slab2', lead: 'aft', horn: true },
-    { fore: 'claw2', aft: 'spikes3', lead: 'aft', horn: false },
-    { fore: 'kink', aft: 'slab', lead: 'fore', horn: false },
-    { fore: 'spikes2', aft: 'slabPlain', lead: 'fore', horn: true },
-    { fore: 'claw', aft: 'slab3', lead: 'aft', horn: true },
-    { fore: 'claw2', aft: 'spikes3', lead: 'aft', horn: true },
-    { fore: 'slab3', aft: 'kink', lead: 'fore', horn: false },
+    { fore: null, aft: 'slab2', lead: 'aft', horn: false, nose: 'taper', n: 10, L: 16, big: 0.9, small: 1.0 },
+    { fore: 'claw', aft: 'slab', lead: 'aft', horn: false, nose: 'taper', n: 8, L: 18, big: 1.0, small: 0.85 },
+    { fore: 'slab2', aft: null, lead: 'fore', horn: false, nose: 'ram', n: 6, L: 18, big: 0.9, small: 1.0 },
+    { fore: null, aft: 'spikes2', lead: 'aft', horn: false, nose: 'taper', n: 10, L: 16, big: 0.9, small: 1.0 },
+    { fore: 'claw', aft: 'slab2', lead: 'aft', horn: true, nose: 'taper', n: 12, L: 22, big: 1.2, small: 1.0 },
+    { fore: 'claw2', aft: 'spikes3', lead: 'aft', horn: false, nose: 'taper', n: 14, L: 22, big: 1.0, small: 1.0 },
+    { fore: 'kink', aft: 'slab', lead: 'fore', horn: false, nose: 'spike', n: 6, L: 26, big: 1.1, small: 0.9 },
+    { fore: 'spikes2', aft: 'slabPlain', lead: 'fore', horn: true, nose: 'point', n: 6, L: 26, big: 1.1, small: 0.85 },
+    { fore: 'claw', aft: 'slab3', lead: 'aft', horn: true, nose: 'taper', n: 16, L: 28, big: 1.3, small: 1.1 },
+    { fore: 'claw2', aft: 'spikes3', lead: 'aft', horn: true, nose: 'taper', n: 16, L: 28, big: 1.3, small: 1.1 },
+    { fore: 'slab3', aft: 'kink', lead: 'fore', horn: false, nose: 'ram', n: 6, L: 30, big: 1.3, small: 1.0 },
   ],
-  noses: ['taper', 'point', 'spike', 'ram', 'round'],
   guns: true,
 };
 
