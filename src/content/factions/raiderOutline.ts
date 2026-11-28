@@ -7,7 +7,7 @@ import type { BladeSpec, OutlineRecipe, Profile } from '../../sim';
  */
 const RAIDER: readonly Profile[] = [
   // A wide blunt body: its nose and blades are drawn onto it once its rooms are cut (BLADES).
-  { id: 'raider.body', nose: { style: 'stepped', len: [3, 4], front: [5, 6] }, sections: [{ len: [18, 24], half: [7, 8] }], stern: { kind: 'bank', len: [3, 4], out: [0, 0] } },
+  { id: 'raider.body', nose: { style: 'stepped', len: [3, 4], front: [5, 6] }, sections: [{ len: [14, 18], half: [10, 11] }], stern: { kind: 'bank', len: [3, 4], out: [0, 0] } },
 ];
 
 /** The ships of the approved mock sheet (raider_kit_v18), one a raider: its blades, nose and proportions. */
