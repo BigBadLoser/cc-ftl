@@ -13,8 +13,9 @@ from .items_kit import emit, jobs, tube
 LIGHTS = {1: "imSteel", 2: "imCyan", 3: "imViolet", "named": "imGold"}
 SKILLS = {"gunnery": "imRed", "piloting": "imBlue", "engineering": "imOrange", "medical": "imGreen", "science": "imWhite"}
 BODY, BODY_D, JOINT, DARK = "gm", "steelD", "c3W2", "xnK"
-HEART, HEART_D, LUNG, LUNG_D, EYE = "medRed", "red", "imLung", "imLungD", "medWhite"
+HEART, HEART_D, LUNG, LUNG_D, EYE, VEIN = "medRed", "red", "imLung", "imLungD", "medWhite", "imVein"
 TO_CAM = (0.62, 0.62, 0.48)
+ACROSS, NEAR = (0.7071, -0.7071), (0.7071, 0.7071)  # across the screen, toward the viewer
 
 
 class P:
@@ -54,6 +55,11 @@ class P:
 
     def disc(self, x, y, z, r, h, col, top=None, sides=14):
         self.m.cyl(self.p(x, y, z), r * self.k, h * self.k, col, sides=sides, top=top or col, rz=self.rz)
+
+
+def pt(h, d, z):
+    """The grid point h across the screen and d toward the viewer, at height z."""
+    return (ACROSS[0] * h + NEAR[0] * d, ACROSS[1] * h + NEAR[1] * d, z)
 
 
 def at(base, d, r):
@@ -101,17 +107,19 @@ def eye(q):
 
 
 def heart(q):
-    """A cyber heart: two round red lobes side by side over a point at the bottom (the shape everyone knows), a lit
-    band round it, and short white vessels standing up from the top."""
-    for s, col in ((1, HEART), (-1, HEART_D)):                                                  # the lobes, across the view
-        q.blob(0.05 * s, -0.05 * s, 0.22, (0.085, 0.085, 0.09), col)
-    q.blob(0.0, 0.0, 0.14, (0.09, 0.09, 0.13), HEART, tilt=(0.0, 0.0))                          # the body to the point
-    q.blob(0.0, 0.0, 0.17, (0.094, 0.094, 0.018), q.lit)                                        # the band
-    q.tube((0.0, 0.0, 0.28), (0.0, 0.0, 0.36), 0.032, q.joint)                                  # the aorta, arching over
-    q.tube((0.0, 0.0, 0.36), (0.04, -0.04, 0.38), 0.03, q.joint)
-    q.tube((0.04, -0.04, 0.38), (0.07, -0.07, 0.34), 0.028, q.joint)
-    q.tube((-0.05, 0.05, 0.27), (-0.06, 0.06, 0.34), 0.02, q.joint)                             # two short stubs
-    q.tube((0.03, 0.05, 0.27), (0.035, 0.06, 0.32), 0.017, q.joint)
+    """A cyber heart, like the anatomical-heart emoji: a big tilted red body with its point down-left, a darker atrium,
+    a thick red aortic arch on a white collar, blue veins beside it, the tier's light as a band round it."""
+    x, y, z = pt(0.0, 0.0, 0.17); q.blob(x, y, z, (0.13, 0.12, 0.15), HEART, tilt=(0.3, 0.3))
+    x, y, z = pt(-0.07, 0.03, 0.07); q.blob(x, y, z, (0.07, 0.07, 0.07), HEART)
+    x, y, z = pt(0.09, -0.02, 0.26); q.blob(x, y, z, (0.065, 0.06, 0.07), HEART_D)
+    x, y, z = pt(0.0, 0.0, 0.15); q.blob(x, y, z, (0.132, 0.122, 0.016), q.lit, tilt=(0.3, 0.3))
+    arch = [pt(-0.02, -0.01, 0.28), pt(-0.03, -0.01, 0.37), pt(0.01, -0.02, 0.42), pt(0.06, -0.03, 0.4), pt(0.07, -0.03, 0.33)]
+    for a, b in zip(arch, arch[1:]):
+        q.tube(a, b, 0.038, HEART)
+    q.tube(pt(-0.02, -0.01, 0.27), pt(-0.02, -0.01, 0.3), 0.042, q.joint)
+    q.tube(pt(0.1, -0.04, 0.3), pt(0.11, -0.05, 0.4), 0.03, VEIN)
+    q.tube(pt(-0.09, 0.0, 0.25), pt(-0.12, 0.0, 0.33), 0.028, VEIN)
+    q.tube(pt(-0.12, 0.0, 0.33), pt(-0.15, 0.0, 0.33), 0.026, VEIN)
 
 
 def lungs(q):
@@ -128,18 +136,17 @@ def lungs(q):
 
 
 def spine(q):
-    """A spinal frame lying in a gentle S: seven white vertebrae shrinking toward the tail, each a round body with wide
-    side wings and a tall spike, dark discs between, a lit light on each spike."""
-    n = 7
-    pts = [((i - 3) * 0.075, 0.035 * math.sin(i * 0.9), 1.0 - i * 0.06) for i in range(n)]
-    for i, (x, y, s) in enumerate(pts):
-        q.tube((x - 0.022 * s, y, 0.045), (x + 0.022 * s, y, 0.045), 0.045 * s, q.joint, cap=EYE)  # the body
-        q.box(x, y, 0.035, (0.02 * s, 0.2 * s, 0.022), q.joint, bevel=0.005)                       # the wings
-        q.tube((x, y, 0.08), (x - 0.03, y, 0.15 * s), 0.016 * s, q.joint)                          # the spike
-        q.ball(x - 0.03, y, 0.15 * s - 0.012, 0.012, q.lit)
-        if i < n - 1:
-            nx, ny, _ = pts[i + 1]
-            q.tube((x + 0.024, y, 0.045), (nx - 0.024, ny, 0.045), 0.034 * s, BODY_D)
+    """A spinal frame standing up: seven white vertebrae in a gentle S, shrinking upward, wings across the screen,
+    spikes back, the tier's light in the discs between."""
+    for i in range(7):
+        z, s, h = 0.02 + i * 0.062, 1.0 - i * 0.05, 0.03 * math.sin(i * 0.9)
+        x, y, _ = pt(h, 0.0, 0)
+        q.disc(x, y, z, 0.05 * s, 0.04, q.joint, top=EYE)
+        q.box(x, y, z + 0.008, (0.02, 0.17 * s, 0.022), q.joint, rz=math.pi / 4, bevel=0.004)
+        bx, by, _ = pt(h, -0.07 * s, 0)
+        q.tube((x, y, z + 0.02), (bx, by, z), 0.014, q.joint)
+        if i < 6:
+            q.disc(x, y, z + 0.04, 0.04 * s, 0.022, q.lit)
 
 
 def booster(q):
@@ -208,9 +215,6 @@ def table():
     out = {f"{line}_{n}": stack(fn, n) for line, fn in LINES.items() for n in (1, 2, 3)}
     out.update({f"chip_{s}_{n}": stack(chip(s), n) for s in SKILLS for n in (1, 2, 3)})
     out.update({k: stack(fn, "named") for k, fn in NAMED.items()})
-    from . import items_implants_proto as pr  # PROTO
-    out.update({f"proto_{k}": stack(getattr(pr, k), 2) for k in ("heart_d", "spine_a", "spine_d", "spine_c")})  # PROTO
-    out.update({f"protg_{k}": stack(getattr(pr, k), "named") for k in ("heart_d", "spine_a", "spine_d", "spine_c")})  # PROTO
     return out
 
 
