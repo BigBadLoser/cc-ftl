@@ -4,12 +4,12 @@ import type { ItemDef, Modifier, SkillName } from '../sim';
  * Implants (DESIGN.md "Injuries and cyberware", the implant table, #311): items a surgeon fits to a body part (crew/surgery.ts). First-pass numbers from the
  * user-approved table. Replacements set their part's condition (`capacity`, flesh = 1); augments add modifiers beside the flesh part. `load` is the cyber points
  * (heavily augmented at `HEAVY_LOAD`), `ionSec` the shutdown an ion hit will cause (slice 2b), 2 s per load point. Reflex boosters Mk II-III and dermal armour Mk II-III
- * are military: contraband (the Mk I booster is a civilian mover's aid). Placeholder art: the generic implant icon. Not yet in effect: the Mk III eye's dark sight and the Mk III lungs' thin-air work.
+ * are military: contraband (the Mk I booster is a civilian mover's aid). Each has its own icon (tools/blender/sprites/items_implants.py). Not yet in effect: the Mk III eye's dark sight and the Mk III lungs' thin-air work.
  */
 
 const add = (stat: Modifier['stat'], value: number): Modifier => ({ stat, op: 'add', value });
 const mul = (stat: Modifier['stat'], value: number): Modifier => ({ stat, op: 'mul', value });
-const base: Pick<ItemDef, 'tags' | 'stackSize' | 'art'> = { tags: ['implant'], stackSize: 4, art: 'item.implant' };
+const base: Pick<ItemDef, 'tags' | 'stackSize'> = { tags: ['implant'], stackSize: 4 };
 const ion = (load: number) => ({ load, ionSec: 2 * load });
 
 /** The neural chips: one item per skill and tier (a sensible few to start). */

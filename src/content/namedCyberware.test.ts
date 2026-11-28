@@ -7,10 +7,13 @@ import { operationsOf, surgeryChance } from '../sim/crew/surgery';
 import { stat } from '../sim/stats';
 import { playerCrew } from '../sim/story/world';
 import type { Sim } from '../sim/sim';
+import type { ItemDef } from '../sim/registry';
 import { cachedNewGame } from '../../test/support/content';
 import { cachedScenario } from '../../test/support/scenario';
 import { play } from './scenario';
 import { pickCrew } from './scenario/lib/crewPick';
+import { content } from './index';
+import { shippedManifest } from '../../test/support/manifest';
 
 const human = (sim: Sim): number => playerCrew(sim).filter((id) => sim.world.get(id, CrewC)?.species === 'species.human')[0] as number;
 const implants = (sim: Sim) => Object.entries(sim.content.items).flatMap(([id, item]) => (item.implant ? [{ id, def: item.implant, item }] : []));
@@ -69,5 +72,15 @@ describe('Mk tiers and named cyberware (#626)', () => {
     expect(stat(sim, id, 'melee')).toBeGreaterThanOrEqual(melee + 3);
     expect(stat(sim, id, 'carryCapacity')).toBeGreaterThan(carry);
     expect(sim.content.items['item.titan_arm']!.price ?? 0).toBeGreaterThan(sim.content.items['item.cyber_arm_3']!.price ?? 0);
+  });
+
+  it('every implant has its own icon at every stack size', () => {
+    const assets = shippedManifest().assets as Record<string, unknown>;
+    const items = content.items as Record<string, ItemDef>;
+    const ids = Object.entries(items).filter(([, item]) => item.implant).map(([id]) => id);
+    expect(ids.length).toBeGreaterThan(40);
+    const missing = ids.flatMap((id) => (['s', 'm', 'l', 'held'] as const).map((size) => `${id}.${size}`)).filter((k) => !(k in assets));
+    expect(missing).toEqual([]);
+    expect(ids.filter((id) => items[id]?.art)).toEqual([]);
   });
 });

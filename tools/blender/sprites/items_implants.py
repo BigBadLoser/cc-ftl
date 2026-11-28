@@ -11,7 +11,7 @@ from mathutils import Matrix
 from .items_kit import emit, jobs, tube
 
 LIGHTS = {1: "imSteel", 2: "imCyan", 3: "imViolet", "named": "imGold"}
-SKILLS = {"gunnery": "imRed", "piloting": "imBlue", "engineering": "imOrange", "medical": "imGreen", "science": "imWhite"}
+SKILLS = {"gunnery": "imRed", "piloting": "imBlue", "construction": "imOrange", "medicine": "imGreen", "science": "imWhite"}  # content skill ids
 BODY, BODY_D, JOINT, DARK = "gm", "steelD", "c3W2", "xnK"
 HEART, HEART_D, LUNG, LUNG_D, EYE, VEIN = "medRed", "red", "imLung", "imLungD", "medWhite", "imVein"
 TO_CAM = (0.62, 0.62, 0.48)
