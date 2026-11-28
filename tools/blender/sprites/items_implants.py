@@ -208,6 +208,9 @@ def table():
     out = {f"{line}_{n}": stack(fn, n) for line, fn in LINES.items() for n in (1, 2, 3)}
     out.update({f"chip_{s}_{n}": stack(chip(s), n) for s in SKILLS for n in (1, 2, 3)})
     out.update({k: stack(fn, "named") for k, fn in NAMED.items()})
+    from . import items_implants_proto as pr  # PROTO
+    out.update({f"proto_{k}": stack(getattr(pr, k), 2) for k in ("heart_d", "spine_a", "spine_d", "spine_c")})  # PROTO
+    out.update({f"protg_{k}": stack(getattr(pr, k), "named") for k in ("heart_d", "spine_a", "spine_d", "spine_c")})  # PROTO
     return out
 
 

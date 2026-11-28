@@ -4103,5 +4103,6 @@
   "imGreen": {"hex": "#4cff8a", "emissive": 2.4, "set": "implant"},
   "imWhite": {"hex": "#eef4ff", "emissive": 2.0, "set": "implant"},
   "imLung": {"hex": "#d77a8a", "set": "implant"},
-  "imLungD": {"hex": "#a85466", "set": "implant"}
+  "imLungD": {"hex": "#a85466", "set": "implant"},
+  "imVein": {"hex": "#4a68c0", "set": "implant"}
 }
