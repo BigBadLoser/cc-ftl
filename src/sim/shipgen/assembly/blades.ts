@@ -3,7 +3,7 @@ import type { BladeCombo, BladeKind, BladeSpec } from '../outlineRecipe';
 import type { RoomSpec } from '../plan';
 import type { RoomRole } from '../types';
 import { bladeRooms } from './bladeRooms';
-import { bladeShape, inPoly, noseShape, type Poly } from './bladeShapes';
+import { bladeShape, inPoly, mockBody, noseShape, type Poly } from './bladeShapes';
 
 /**
  * Raider blades (PROTOTYPE, #581): hull added along the body's sides once its rooms are cut, as on the approved mock
@@ -28,11 +28,32 @@ const CLOSE = 2;
 
 const N8: readonly (readonly [number, number])[] = [[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1]];
 
+type Body = { rows: string[]; roomOf: Int16Array; width: number; height: number };
+
+/**
+ * The blades of one of the spec's combos (drawn by `rng`) added to body `s`. With `budget` (the tiles the ship's engines
+ * carry), a combo whose hull comes out bigger gives way to another drawn in turn, the smallest of them where none fits.
+ */
 export function addBlades(
-  rng: Rng, spec: BladeSpec, s: { rows: string[]; roomOf: Int16Array; width: number; height: number }, axis: number,
-  roles0: readonly RoomRole[], specs0: readonly (RoomSpec | undefined)[], guns: readonly RoomSpec[],
+  rng: Rng, spec: BladeSpec, s: Body, axis: number,
+  roles0: readonly RoomRole[], specs0: readonly (RoomSpec | undefined)[], guns: readonly RoomSpec[], budget = Infinity,
 ): Bladed {
-  const combo = rng.pick(spec.combos as BladeCombo[]), { fore, aft, lead, horn, nose, n: mn, L: mL } = combo;
+  const left = [...spec.combos];
+  let best: Drawn | undefined;
+  while (left.length > 0) {
+    const combo = rng.pick(left), d = drawBlades(combo, s, axis, roles0);
+    left.splice(left.indexOf(combo), 1);
+    if (!best || d.area < best.area) best = d;
+    if (d.area <= budget) { best = d; break; }
+  }
+  return finish(best as Drawn, roles0, specs0, guns);
+}
+
+interface Drawn { cells: string[]; roomOf: Int16Array; body: Uint8Array; keep: Uint8Array; W: number; H: number; A: number; area: number }
+
+/** A combo's blades drawn round the body: the grid grown to hold them and what of them stays (`keep`, the body's tiles too). */
+function drawBlades(combo: BladeCombo, s: Body, axis: number, roles0: readonly RoomRole[]): Drawn {
+  const { fore, aft, lead, horn, nose, n: mn, L: mL, h: mh } = combo;
   // The body: its columns, and its half-beam at each.
   const body0 = (x: number, y: number): boolean => (s.rows[y]?.[x] ?? '.') !== '.';
   const cols = Array.from({ length: s.width }, (_, x) => { let t = -1; for (let y = 0; y < s.height; y++) if (body0(x, y)) t = Math.max(t, Math.abs(y - axis)); return t; });
@@ -42,11 +63,14 @@ export function addBlades(
   polys.push(poly.map(([u, v]) => [tip + u, v] as const));
   // The mock's ship scaled onto this one, tip to stern (a spike nose's tip six tiles ahead of the mock's bow).
   const tipM = nose === 'spike' ? -6 : 0, sc = (bx1 - tip) / (mn + mL + DRIVE - tipM), toX = (xm: number): number => Math.min(bx1 - 1, Math.max(bx0 + 1, Math.round(tip + (xm - tipM) * sc)));
+  // The mock's body as the least outline: where this body is slimmer than the mock's, hull (crawlway round the rooms) fills
+  // it out to the mock's beam, so the blades root where the mock's do.
+  for (const p of mockBody(nose, mn, mL, mh)) polys.push(p.map(([u, v]) => [tip + (u - tipM) * sc, v * sc] as const));
   const [fk, ak] = lead === 'fore' ? [combo.big, combo.small] : [combo.small, combo.big];
   // Each blade where the mock roots it (on the body's side there), pointing aft (+1) or fore (-1).
   const place = (kind: BladeKind | null, kk: number, xm: number, dir: number): void => {
     if (!kind) return;
-    const x = toX(xm), h = cols[x] ?? 0;
+    const x = toX(xm), h = Math.max(cols[x] ?? 0, (mh - 1) * sc);
     for (const p of bladeShape(kind, kk, sc)) polys.push(p.map(([u, v]) => [x + dir * u, h + v] as const));
   };
   place(fore, fk, mn + ROOT.fore, -1);
@@ -106,6 +130,14 @@ export function addBlades(
       if (inside(nx, ny) && open[j] && !keep[j]) { keep[j] = 1; todo.push(j); }
     }
   }
+  let area = 0;
+  for (let i = 0; i < W * H; i++) if (keep[i]) area++;
+  return { cells, roomOf, body, keep, W, H, A, area };
+}
+
+/** Lay the blade floor and walls into the drawn grid, then cut its rooms. */
+function finish({ cells, roomOf, body, keep, W, H, A }: Drawn, roles0: readonly RoomRole[], specs0: readonly (RoomSpec | undefined)[], guns: readonly RoomSpec[]): Bladed {
+  const at = (x: number, y: number): number => y * W + x, inside = (x: number, y: number): boolean => x >= 0 && y >= 0 && x < W && y < H;
   // The blades' wall (beside space, 8 ways) and floor.
   const floor = new Uint8Array(W * H);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {

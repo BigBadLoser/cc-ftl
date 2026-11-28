@@ -96,11 +96,11 @@ export interface BladeSpec { combos: readonly BladeCombo[]; guns?: boolean }
 
 /**
  * A mock ship (raider_kit_v18): its fore and aft blade (null for none), which end leads (its blade at `big`, the other at
- * `small`), whether a horn stands amidships, its nose, and the mock body's nose and body length (where its blades root).
+ * `small`), whether a horn stands amidships, its nose, and the mock body's nose length, body length and half-beam (where its blades root, and the body's least outline).
  */
 export interface BladeCombo {
   fore: BladeKind | null; aft: BladeKind | null; lead: 'fore' | 'aft'; horn: boolean; nose: RaiderNose;
-  n: number; L: number; big: number; small: number;
+  n: number; L: number; h: number; big: number; small: number;
 }
 
 /** A raider's nose (bladeShapes.ts): a long taper to a narrow prow, a fine point, a point on a spike, a blunt ram, a rounded bow. */

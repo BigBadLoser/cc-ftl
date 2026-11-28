@@ -85,3 +85,13 @@ export function noseShape(kind: RaiderNose, h: number): { poly: Poly; len: numbe
     : kind === 'ram' ? [[0, 0], [0, h - 3]] : [[0, 0], [0, h - 5], [2, h - 2]];
   return { poly: [...tip, [n, h], [n + 3, h], [n + 3, 0]], len: n };
 }
+
+/**
+ * The mock's body (raider_kit_v18) in its own tiles, bow tip at x = 0 (a spike's six ahead): its nose to half-beam `h` over
+ * `n`, the side to `n + L` with the stern's corners cut, and the drive block five tiles past it, narrower.
+ */
+export function mockBody(kind: RaiderNose, n: number, L: number, h: number): Poly[] {
+  const nose: Pt[] = kind === 'taper' ? [[0, 0], [0, 3], [n, h]] : kind === 'ram' ? [[0, 0], [0, h - 3], [3, h]]
+    : kind === 'point' ? [[0, 0], [0, 2], [n, h]] : kind === 'spike' ? [[-6, 0], [-6, 1], [0, 2], [n, h]] : [[0, 0], [0, h - 5], [2, h - 2], [5, h]];
+  return [[...nose, [n + L - 4, h], [n + L, h - 3], [n + L, 0]], [[n + L - 3, 0], [n + L - 3, h - 4], [n + L + 5, h - 4], [n + L + 5, 0]]];
+}

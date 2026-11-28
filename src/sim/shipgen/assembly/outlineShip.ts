@@ -301,7 +301,9 @@ export function assembleOutline(
   // A pusher's truss ahead of its hull (its centre row the grid's row 0).
   const body = { rows, roomOf: snap.roomOf, width: snap.width, height: snap.height }, roles = g.regions.map((r) => r.role);
   // A raider's blades along its sides (their own draws, so the hull's stay as they were).
-  const specs = g.regions.map((r) => r.spec), bladed = r.blades ? addBlades(new Rng(seedOf(seed, 3000 + n)), r.blades, body, -snap.y0, roles, specs, guns) : undefined;
+  // (Their combo one the engines carry: the tiles their hull capacities add to.)
+  const specs = g.regions.map((r) => r.spec), carry = specs.reduce((t, sp) => t + (sp?.mods ?? []).reduce((u, m) => u + (defs[m]?.engine?.hullCapacity ?? 0), 0), 0);
+  const bladed = r.blades ? addBlades(new Rng(seedOf(seed, 3000 + n)), r.blades, body, -snap.y0, roles, specs, guns, carry > 0 ? carry * (n < SLACK_TRIES ? SLACK : 1) : Infinity) : undefined;
   const shell = r.truss ? addTruss(rng, r.truss, body, -snap.y0, depth) : (bladed ?? body);
   return fitShell(
     rng, f, factionId, seed, role, 'sections', { crew: plan.crew } as Pick<ShipPlan, 'crew'>,
@@ -309,6 +311,12 @@ export function assembleOutline(
     `outline ${profile}`, defs, n, { bareHalls: true },
   );
 }
+
+/**
+ * How far past its engines' capacity a raider's blades may take its hull on its first attempts (the engine top-ups, a tier up
+ * or more, make up the rest where the stern holds them); later attempts take only blades the engines carry as planned.
+ */
+const SLACK = 1.3, SLACK_TRIES = 6;
 
 /** An outline ship of its faction's recipe `type`, by attempts. */
 export function generateOutline(f: FactionDef, factionId: string, seed: number, depth: number, defs: Record<string, ModuleDef>, type: string): GenResult {
