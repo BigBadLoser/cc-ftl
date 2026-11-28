@@ -214,6 +214,8 @@ export interface FactionDef {
   budget: ShipBudget;
   /** Highest engine and reactor tier this faction's ships carry (1 to 3, default 3): drones' sealed pods hold Mk I only. */
   maxCoreTier?: 1 | 2 | 3;
+  /** Lowest engine tier its ships carry, at any depth (default 1): raiders run Mk II from the first nodes, their blades heavy. */
+  minEngineTier?: 1 | 2 | 3;
   /** Outline ship recipes, keyed by type id (SHIPGEN_V4, "Ship recipes and layout parts"; PROTOTYPE, #581). */
   outline?: Readonly<Record<string, OutlineRecipe>>;
 }

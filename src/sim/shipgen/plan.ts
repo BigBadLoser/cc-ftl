@@ -176,16 +176,16 @@ export function reactorTier(defs: Record<string, ModuleDef>, demand: number, tie
 
 /**
  * The engine and reactor a ship at generation `depth` carries: for each, the highest tier whose blueprint danger tier (`minDanger`) the
- * depth reaches (the generation depth is the node's danger tier), up to the faction's `maxCoreTier`. One owner: plans, rooms, the hull's
- * engine count and the power budget follow it.
+ * depth reaches (the generation depth is the node's danger tier), up to the faction's `maxCoreTier`; its engine at least tier
+ * `minEngine` at any depth. One owner: plans, rooms, the hull's engine count and the power budget follow it.
  */
-export function coreKit(defs: Record<string, ModuleDef>, depth: number, maxTier = 3): CoreKit {
-  const top = (tiers: readonly string[]): string => {
+export function coreKit(defs: Record<string, ModuleDef>, depth: number, maxTier = 3, minEngine = 1): CoreKit {
+  const top = (tiers: readonly string[], min = 1): string => {
     let pick = tiers[0] as string;
-    for (const id of tiers.slice(1, maxTier)) if (defs[id] && depth >= (defs[id].blueprint?.minDanger ?? Infinity)) pick = id;
+    tiers.slice(1, maxTier).forEach((id, i) => { if (defs[id] && (i + 2 <= min || depth >= (defs[id].blueprint?.minDanger ?? Infinity))) pick = id; });
     return pick;
   };
-  return { engine: top(ENGINE_TIERS), reactor: top(REACTOR_TIERS) };
+  return { engine: top(ENGINE_TIERS, minEngine), reactor: top(REACTOR_TIERS) };
 }
 
 /**
@@ -287,7 +287,7 @@ export function planShip(rng: Rng, f: FactionDef, role: ShipRoleDef, depth: numb
   const hangars: RoomSpec[] = Array.from({ length: role.bays ?? (f.doctrine.boarding ? 1 : 0) }, () => ({
     role: 'hangar' as const, mods: ['module.vehicle_bay'], w: 5, h: 7, vehicle: true,
   }));
-  const kit = coreKit(defs, depth, f.maxCoreTier);
+  const kit = coreKit(defs, depth, f.maxCoreTier, f.minEngineTier);
   const engine = kit.engine;
   // The budget counts Mk I engines: a bigger tier stands in for as many as it out-evades.
   const evade = (id: string): number => (defs[id]?.engine?.evasionPerPower ?? 0) * -(defs[id]?.power ?? 0);

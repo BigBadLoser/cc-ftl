@@ -28,6 +28,7 @@ const architecture = (roles: FactionDef['architecture']['roles']): FactionDef['a
 export const raider = {
   ...base,
   name: 'Raider clan',
+  minEngineTier: 2,
   art: { ...scrapper.art, livery: 'livery.raider' },
   outline: raiderOutline,
   architecture: architecture([{ ...role('raider'), weight: { base: 5, perDepth: 0, max: 5 } }, { ...role('gunrunner'), weight: { base: 0, perDepth: 0.3, max: 2 } }]),
