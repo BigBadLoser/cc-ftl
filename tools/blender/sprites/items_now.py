@@ -262,7 +262,18 @@ def missiles(m, size):
 WEAPONS = {"sidearm": (1.45, (0.46, 0.3, 0.1, "steelD", "steel"), 1.0),
            "rifle": (0.72, (0.72, 0.28, 0.12, "jacketD", "jacket"), 0.4),
            "ion_pistol": (1.25, (0.5, 0.3, 0.1, "hbD", "hbM"), 0.85),
-           "blade": (1.1, (0.56, 0.24, 0.08, "rustD", "leather"), 0.62)}
+           "blade": (1.1, (0.56, 0.24, 0.08, "rustD", "leather"), 0.62),
+           # the ten later hand weapons (#49): one-handers at pistol scale, long guns at rifle scale, melee as the blade
+           "laser_pistol": (1.35, (0.48, 0.3, 0.1, "steelD", "steel"), 0.95),
+           "plasma_cutter": (1.25, (0.5, 0.3, 0.1, "hbD", "hbM"), 0.85),
+           "shotgun": (0.72, (0.72, 0.28, 0.12, "jacketD", "jacket"), 0.4),
+           "smg": (0.9, (0.6, 0.28, 0.12, "steelD", "steel"), 0.5),
+           "laser_rifle": (0.7, (0.72, 0.28, 0.12, "steelD", "steel"), 0.4),
+           "rail_rifle": (0.62, (0.76, 0.28, 0.12, "steelD", "steel"), 0.36),
+           "heavy_repeater": (0.62, (0.74, 0.32, 0.14, "jacketD", "jacket"), 0.36),
+           "flamethrower": (0.62, (0.74, 0.32, 0.14, "rustD", "leather"), 0.36),
+           "shock_baton": (1.0, (0.56, 0.24, 0.08, "steelD", "steel"), 0.6),
+           "breach_axe": (0.85, (0.62, 0.3, 0.08, "rustD", "leather"), 0.5)}
 
 
 def weapon(name):
