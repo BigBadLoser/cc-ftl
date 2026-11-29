@@ -1,5 +1,5 @@
 import { whereToSell } from './sellSnapshot';
-import { CrewC, JobC, ItemStackC, nodeOf, Struct, stackAt, NOOP_PROBE, type Command, type Probe, type Sim, type SimEvent } from '../sim';
+import { CrewC, JobC, canBuild, homeShip, ItemStackC, nodeOf, Struct, stackAt, NOOP_PROBE, type Command, type Probe, type Sim, type SimEvent } from '../sim';
 import type { FrameStats, Loop, Speed } from './loop';
 import type { UiFtl, UiTrade, UiYard, UiStory, UiCombat, UiBoarding, UiPrize, UiMining, UiShuttles, UiCrew, UiFab, UiResearch, UiModule, UiModuleDef, UiGoals, UiStranded, UiJobs, UiSite, UiStats, UiStock, UiStorage } from '../ui/api';
 import { buildFabs, buildStock, buildStorages } from './logisticsSnapshot';
@@ -331,7 +331,8 @@ export function createBridge(sim: Sim, getProbe: () => Probe = () => NOOP_PROBE)
       lastMods = mk;
       modules.set(ml);
     }
-    const bk = sim.story.blueprints.join(',');
+    // The build menu's locks: known blueprints, plus which locked modules a held salvaged kit lets through.
+    const bk = `${sim.story.blueprints.join(',')}|${Object.entries(sim.content.modules).filter(([, d]) => d.blueprint).map(([id]) => (canBuild(sim, homeShip(sim), id) ? 1 : 0)).join('')}`;
     if (bk !== lastBlueprints) {
       lastBlueprints = bk;
       moduleDefs.set(buildModuleDefs(sim));
