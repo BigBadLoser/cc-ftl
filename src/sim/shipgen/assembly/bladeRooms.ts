@@ -3,8 +3,8 @@ import type { RoomRole } from '../types';
 
 /**
  * A raider's blade rooms (PROTOTYPE, #581): rooms only where something stands. The blade floor is cut into rectangles
- * (each the largest left, a wall between two, on the upper side and mirrored below); the ship's guns take the ones nearest
- * the body that hold them (the airlocks stay in the body's docks, run out to the hull's outside), and every other goes
+ * (each the largest left, a wall between two, on the upper side and mirrored below); the ship's guns take the ones farthest
+ * from the body that hold them (the blades' tips) (the airlocks stay in the body's docks, run out to the hull's outside), and every other goes
  * back to floor: crawlway that follows the blade's
  * line, a hall each piece. Each gets a door to what it joins.
  */
@@ -44,14 +44,17 @@ export function bladeRooms(g: BladeGrid, roles0: readonly RoomRole[], specs0: re
   const bodyCols = [...body.keys()].filter((i) => body[i]);
   const gap = (c: Cut): number => Math.min(...bodyCols.map((i) => { const bx = i % W, by = (i - bx) / W; return Math.max(0, c.x - bx, bx - (c.x + c.w - 1)) + Math.max(0, c.y - by, by - (c.y + c.h - 1)); }));
   const taken = new Set<Cut>();
-  // The guns, two to a pair of cuts (top and bottom), the nearest the body that hold them, the larger first between equals.
+  // The guns, two to a pair of cuts (top and bottom), out at the blades' tips: the farthest from the body that hold them, the
+  // smaller first between equals.
   const holds = (c: Cut, sp: RoomSpec): boolean => (c.w >= sp.w && c.h >= sp.h) || (c.w >= sp.h && c.h >= sp.w);
-  const near = [...live].sort((a, b) => gap(a) - gap(b) || b.w * b.h - a.w * a.h);
+  const near = [...live].sort((a, b) => gap(b) - gap(a) || a.w * a.h - b.w * b.h);
   for (let i = 0; i < guns.length; i += 2) {
     const pair = guns.slice(i, i + 2), c = near.find((q) => !taken.has(q) && pair.every((sp) => holds(q, sp)));
     if (!c) break;
     taken.add(c);
     pair.forEach((sp, k) => { const r = k === 0 ? c.top : c.bottom; roles[r] = 'weapons'; specs[r] = sp; });
+    // (A lone gun's mirror a bare hall.)
+    if (pair.length === 1) roles[c.bottom] = 'hall';
   }
   // Every other cut back to blade floor (its wall too, where no kept room stands beside it): crawlway that follows the
   // blade's line, not a grid of rooms.
