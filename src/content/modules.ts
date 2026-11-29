@@ -413,7 +413,6 @@ export const modules = {
     asset: 'module.flak_cannon', footprint: [2, 2], solid: true, power: -8, powerPriority: 3,
     flammability: 0.2, maxHp: 80, buildWork: 200, weapon: 'weapon.flak', deploySec: 2,
     cost: [{ item: 'item.metal', count: 14 }, { item: 'item.electronics', count: 8 }],
-    blueprint: { tier: 1, minDanger: 1, price: 350 },
   },
   'module.massDriver': {
     scrap: 'weapons',

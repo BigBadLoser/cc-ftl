@@ -4,6 +4,7 @@ import { items } from './items';
 import { crewNames } from './names';
 import { modules as baseModules } from './modules';
 import { tierModules } from './tiers';
+import { lockWeapons } from './weaponGates';
 import { groundMounts } from './groundMounts';
 import { landingPads } from './landingPads';
 import { research, researchBands } from './research';
@@ -39,7 +40,8 @@ import { starterShips } from './ships/starterShips';
 import { rogueShipyard, rogueShipyardId } from './ships/rogue';
 import { debugShip, debugShipId } from './ships/debugShip';
 
-const modules = { ...baseModules, ...tierModules, ...groundMounts(baseModules), ...landingPads };
+const weaponMods = lockWeapons(baseModules);
+const modules = { ...weaponMods, ...tierModules, ...groundMounts(weaponMods), ...landingPads };
 
 export const content = {
   ships: { [starterShipId]: starterShip, [raiderShipId]: raiderShip, [raiderBoarderId]: raiderBoarder, [rogueShipyardId]: rogueShipyard, [debugShipId]: debugShip, ...Object.fromEntries(starterShips.map((s) => [s.id, s.template])) },

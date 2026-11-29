@@ -368,6 +368,8 @@ export type SimEvent =
   /** Crew was hired at a station (galaxy/recruit.ts). */
   /** A research project finished and its blueprints are known (sim/research). */
   | { type: 'research.done'; ship: number; project: string }
+  /** A player ship first held a study's find item (the study appeared) / a finished project revealed projects. */
+  | { type: 'research.found'; project: string } | { type: 'research.revealed'; projects: string[] }
   /** A blueprint was bought at a station (galaxy/blueprintShop.ts). */
   | { type: 'blueprint.bought'; def: string; port: string; cost: number }
   | { type: 'crew.hired'; crew: number; role: string; cost: number }

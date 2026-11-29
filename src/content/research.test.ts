@@ -18,10 +18,10 @@ const items: Record<string, unknown> = content.items;
 describe('research content', () => {
   it('every project unlocks a blueprint module (or a recipe blueprint), costs real items and gates Mk III behind Mk II', () => {
     const projects = Object.entries(content.research);
-    expect(projects.length).toBe(19);
+    expect(projects.length).toBe(24);
     const recipeBlueprints = new Set(Object.values(content.recipes as Record<string, RecipeDef>).flatMap((r) => (r.blueprint ? [r.blueprint] : [])));
     for (const [id, p] of projects) {
-      expect(p.unlocks.length, id).toBeGreaterThan(0);
+      expect(p.unlocks.length > 0 || !!p.find, id).toBe(true);
       for (const u of p.unlocks) expect(!!modules[u]?.blueprint || recipeBlueprints.has(u), `${id} ${u}`).toBe(true);
       for (const c of p.cost) expect(items[c.item], `${id} ${c.item}`).toBeDefined();
       for (const r of p.requires ?? []) expect(modules[r], `${id} ${r}`).toBeDefined();
@@ -33,6 +33,21 @@ describe('research content', () => {
       expect(mk2?.requires).toEqual([`module.${fam}`]);
       expect(mk3?.requires).toEqual([`module.${fam}.mk2`]);
       expect(mk3?.cost.length).toBeGreaterThan(mk2?.cost.length ?? 99);
+    }
+  });
+
+  it('every find and reveal names something real, and every hidden project is revealed by some project', () => {
+    const all = Object.entries(content.research);
+    const revealed = new Set(all.flatMap(([, p]) => p.reveals ?? []));
+    for (const [id, p] of all) {
+      if (p.find) {
+        expect(items[p.find], id).toBeDefined();
+        expect(p.cost.some((c) => c.item === p.find), `${id} consumes its find`).toBe(true);
+        expect(p.reveals?.length, id).toBeGreaterThan(0);
+      }
+      for (const r of p.reveals ?? []) expect(content.research[r]?.hidden, `${id} reveals ${r}`).toBe(true);
+      if (p.hidden) expect(revealed.has(id), `${id} is never revealed`).toBe(true);
+      expect((content.researchBands ?? []).some((b) => b.id === p.category), id).toBe(true);
     }
   });
 
@@ -70,7 +85,7 @@ describe('research content', () => {
     sim.events.drain();
     sim.enqueue({ type: 'research.queue', ship, project: 'research.reactor.mk3' });
     sim.step();
-    expect(sim.events.drain().map((e) => (e.type === 'command.rejected' ? e.reason : ''))).toContain('locked');
+    expect(sim.events.drain().map((e) => (e.type === 'command.rejected' ? e.reason : ''))).toContain('hidden');
     sim.enqueue({ type: 'research.queue', ship, project: 'research.reactor.mk2' });
     for (let i = 0; i < 20; i++) sim.step();
     expect(sim.world.get(ship, ResearchC)?.paid).toBe(true);

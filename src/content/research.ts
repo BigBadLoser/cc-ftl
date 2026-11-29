@@ -1,6 +1,7 @@
 import type { ResearchDef } from '../sim';
 import { upgradeResearch } from './upgrades';
-import { MK2_WORK, MK3_WORK, sized } from './researchPace';
+import { weaponResearch } from './researchWeapons';
+import { MK2_WORK, MK3_WORK, STUDY_TISSUE_WORK, STUDY_ARTIFACT_WORK, sized } from './researchPace';
 
 /**
  * Research projects: the Mk II and Mk III core modules, the alternative to buying their blueprints at a station. Costs are taken from the
@@ -31,6 +32,7 @@ function project(f: Family, n: 2 | 3): [string, ResearchDef] {
     category: f.band,
     unlocks: [`${f.base}.mk${n}`],
     requires: [n === 2 ? f.base : `${f.base}.mk2`],
+    ...(n === 3 ? { hidden: true as const } : {}),
   }];
 }
 
@@ -40,6 +42,7 @@ export const researchBands = [
   { id: 'defence', name: 'Defence' },
   { id: 'propulsion', name: 'Propulsion' },
   { id: 'automation', name: 'Automation' },
+  { id: 'discoveries', name: 'Discoveries' },
 ] as const;
 
 /** Drone blueprints (DESIGN.md "Drones"): each unlocks its fabricator recipe. They grow from the AI core, which runs them. */
@@ -52,7 +55,7 @@ const DRONES: Record<string, ResearchDef> = {
   'research.drone.medic': {
     name: 'Medic drone', description: 'A drone that stops the downed bleeding and heals the wounded slowly.', category: 'automation',
     cost: [{ item: 'item.electronics', count: 14 }, { item: DATA_CORE, count: 3 }, { item: 'item.alien_tissue', count: 2 }], work: sized(0.75),
-    unlocks: ['blueprint.drone_medic'], requires: ['module.aiCore'],
+    unlocks: ['blueprint.drone_medic'], requires: ['module.aiCore'], hidden: true,
   },
   'research.drone.defence': {
     name: 'Defence drone', description: 'A drone that guards the ship in a fight: it shoots down missiles, enemy drones and shuttles.', category: 'automation',
@@ -61,4 +64,20 @@ const DRONES: Record<string, ResearchDef> = {
   },
 };
 
-export const research: Record<string, ResearchDef> = { ...Object.fromEntries(FAMILIES.flatMap((f) => [project(f, 2), project(f, 3)])), ...DRONES, ...upgradeResearch };
+/**
+ * Studies: a find is studied as a project of its own (DESIGN.md "How finds add projects"). Each appears once the ship has held its item
+ * (`find`), consumes it, and reveals the projects that were hidden until then (`reveals`). They sit in the Discoveries band.
+ */
+const STUDIES: Record<string, ResearchDef> = {
+  'research.study.tissue': {
+    name: 'Study alien tissue', description: 'Examine a sample of alien tissue.', category: 'discoveries',
+    cost: [{ item: 'item.alien_tissue', count: 1 }], work: STUDY_TISSUE_WORK, unlocks: [], find: 'item.alien_tissue', reveals: ['research.drone.medic'],
+  },
+  'research.study.artifact': {
+    name: 'Study artifact', description: 'Examine an alien artifact.', category: 'discoveries',
+    cost: [{ item: 'item.artifact', count: 1 }], work: STUDY_ARTIFACT_WORK, unlocks: [], find: 'item.artifact',
+    reveals: FAMILIES.map((f) => `research.${f.base.slice('module.'.length)}.mk3`),
+  },
+};
+
+export const research: Record<string, ResearchDef> = { ...STUDIES, ...Object.fromEntries(FAMILIES.flatMap((f) => [project(f, 2), project(f, 3)])), ...DRONES, ...weaponResearch, ...upgradeResearch };

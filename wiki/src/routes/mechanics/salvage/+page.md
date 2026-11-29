@@ -63,9 +63,16 @@ Research is paid for with materials you find out in the world, not buy. None of 
 | **Alien tissue** | The floor beside the nest of an infested derelict. Wrecks with no aliens, and robot-infested ones, have none. |
 | **Artifact** | Wreck caches in deep space only (danger tier 6 and up), one at a time and rare. |
 
-Mk II modules, drones and weapon upgrades need data cores. Mk III modules need more cores and two artifacts, and the
+Mk II modules, drones, weapon upgrades and the locked ship guns need data cores. Mk III modules need more cores and two artifacts, and the
 Medic drone needs two alien tissue. One researcher takes about 35 to 40 minutes on a Mk II project and about an hour and
 three quarters on a Mk III one; science skill and a second research module speed it up. See [Research](../../reference/research/).
+
+### Studying finds
+
+Some projects are not in the research tree at first. The first time your ship holds an alien tissue sample or an artifact, a **Study** project
+for it appears in the **Discoveries** band, and the log says so. A study takes about 20 minutes (tissue) or 40 minutes (artifact) for one
+researcher, uses up the find, and, once done, reveals new projects in the tree. Keep the first one you pick up: the study stays listed even
+after the item is gone.
 
 ## Salvage orders
 

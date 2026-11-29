@@ -1,7 +1,7 @@
 import type { Rng } from '../rng';
 import { ENEMY_DRONES_BASE, ENEMY_DRONE_MIN_DEPTH, ENEMY_DRONE_SECOND_DEPTH } from '../tuning';
 import type { ModuleDef } from '../registry';
-import type { FactionDef, HullFamilyDef, RoomRole, Scaled, ShipBudget, ShipRoleDef, Weighted } from './types';
+import type { FactionDef, HullFamilyDef, RoomRole, Scaled, ShipBudget, ShipRoleDef, WeaponLine, Weighted } from './types';
 
 /** min(max, floor(base + perDepth * depth)). */
 export const scaled = (s: Scaled, depth: number): number => Math.min(s.max, Math.floor(s.base + s.perDepth * depth));
@@ -24,6 +24,12 @@ export function pickWeighted<T>(rng: Rng, items: readonly Weighted<T>[]): T {
     if (r < 0) return i.value;
   }
   return (items[items.length - 1] as Weighted<T>).value;
+}
+
+/** The gun a ship at `depth` carries from one of a faction's weapon lists: lines whose `minDanger` the depth has not reached are out (all stay if none would be left). */
+export function pickGun(rng: Rng, lines: readonly WeaponLine[], depth: number): string {
+  const open = lines.filter((l) => (l.minDanger ?? 0) <= depth);
+  return pickWeighted(rng, open.length ? open : lines);
 }
 
 /** Shuffle in place with the generator's RNG. */
@@ -164,7 +170,7 @@ export function planShip(rng: Rng, f: FactionDef, role: ShipRoleDef, depth: numb
   const guns: string[] = [];
   for (let i = 0; i < Math.max(1, b.weapons); i++) {
     const heavy = f.weapons.heavy.length > 0 && rng.int(0, 99) < b.heavyPct;
-    guns.push(pickWeighted(rng, heavy ? f.weapons.heavy : f.weapons.light));
+    guns.push(pickGun(rng, heavy ? f.weapons.heavy : f.weapons.light, depth));
   }
   guns.sort((a, c) => sizeOf(defs, c) - sizeOf(defs, a));
   const weapons: RoomSpec[] = [];

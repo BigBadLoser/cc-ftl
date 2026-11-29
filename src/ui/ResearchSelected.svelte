@@ -7,7 +7,7 @@
   import ItemIcon from './ItemIcon.svelte';
   import { researchTime } from './researchLayout';
 
-  let { api, node, labs, onAdd }: { api: UiApi; node: UiResearchNode | undefined; labs: number; onAdd: (id: string) => void } = $props();
+  let { api, node, onAdd }: { api: UiApi; node: UiResearchNode | undefined; onAdd: (id: string) => void } = $props();
   let rev = $state(0);
   // svelte-ignore state_referenced_locally
   const thumbs = createThumbs(api, () => rev++);
@@ -19,7 +19,7 @@
   <h3>Selected</h3>
   {#if node}
     <div class="hd">
-      <div class="thumb">{#if thumb && thumb.w}<img src={thumb.url} alt="" />{/if}</div>
+      <div class="thumb">{#if node.find}<ItemIcon {api} item={node.find} size={64} />{:else if thumb && thumb.w}<img src={thumb.url} alt="" />{/if}</div>
       <div><div class="nm">{node.name}</div><div class="sub">{node.sub}</div></div>
     </div>
     <div class="stats">
@@ -37,7 +37,7 @@
     {#if node.pos !== null}
       <div class="btn" data-testid="research-in-queue">In queue · #{node.pos + 1}</div>
     {:else}
-      <button class="btn" disabled={labs === 0} data-testid="research-add" onclick={() => onAdd(node.id)}>Add to queue</button>
+      <button class="btn" disabled={!!node.blocker} title={node.blocker === 'noLab' ? 'No research module' : undefined} data-testid="research-add" onclick={() => onAdd(node.id)}>{node.find ? 'Study' : 'Add to queue'}</button>
     {/if}
   {:else}<p class="none">Nothing to research yet.</p>{/if}
 </div>

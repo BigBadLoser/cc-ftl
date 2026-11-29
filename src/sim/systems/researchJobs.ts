@@ -3,7 +3,7 @@ import { ModuleC } from '../modules/components';
 import { destroyJob } from '../crew/jobEnd';
 import { shipIdOf } from '../regions';
 import { ResearchC } from '../research/components';
-import { isDone, labsOf, projectOf, researchJobs, startHead } from '../research/research';
+import { isDone, labsOf, noticeFinds, projectOf, researchJobs, startHead } from '../research/research';
 import type { Sim } from '../sim';
 import { PLAN_INTERVAL } from '../tuning';
 import { accessTile } from '../modules/footprint';
@@ -15,6 +15,7 @@ import { accessTile } from '../modules/footprint';
  */
 export function researchJobsSystem(sim: Sim): void {
   if (sim.tick % PLAN_INTERVAL !== 0) return;
+  noticeFinds(sim);
   const active = new Set<number>();
   for (const ship of sim.world.query(ResearchC)) {
     const r = sim.world.get(ship, ResearchC);

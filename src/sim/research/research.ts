@@ -1,7 +1,7 @@
 import { JobC } from '../crew/components';
 import { ModuleC } from '../modules/components';
 import { isKnown, learn } from '../modules/blueprints';
-import { nearestSource, reservations, sourcesOf, type Reservations } from '../items/stock';
+import { nearestSource, reservations, sourcesOf, totalStock, type Reservations } from '../items/stock';
 import { spillItems, takeFromStack } from '../items/stacks';
 import { storageTake } from '../items/storage';
 import { shipIdOf } from '../regions';
@@ -26,8 +26,39 @@ export function labsOf(sim: Sim, ship: number): number[] {
   });
 }
 
-/** A project is finished (nothing left to learn) once every blueprint it unlocks is known. */
-export const isDone = (sim: Sim, def: ResearchDef): boolean => def.unlocks.every((u) => isKnown(sim, u));
+/**
+ * The one answer to "does the player see this project": it is not `hidden` until a finished project revealed it, and a study (`find`) is not
+ * seen until the ship has held the find item once. The queue command, the research snapshot and the tree all ask this.
+ */
+export function projectVisible(sim: Sim, id: string): boolean {
+  const def = projectOf(sim, id);
+  if (!def) return false;
+  if (def.hidden && !sim.story.revealed.includes(id)) return false;
+  return !def.find || sim.story.discovered.includes(def.find);
+}
+
+/** A project is finished (nothing left to learn) once every blueprint it unlocks is known and every project it reveals is revealed. */
+export const isDone = (sim: Sim, def: ResearchDef): boolean => def.unlocks.every((u) => isKnown(sim, u)) && (def.reveals ?? []).every((r) => sim.story.revealed.includes(r));
+
+/**
+ * Notice finds: the first time a player ship holds a study's `find` item it is discovered for good and the study appears. A cheap scan
+ * (a few stock sums) on the research system's cadence, so it works with no UI open.
+ */
+export function noticeFinds(sim: Sim): void {
+  for (const [id, def] of Object.entries(sim.content.research ?? {})) {
+    if (!def.find || sim.story.discovered.includes(def.find) || totalStock(sim, def.find) <= 0) continue;
+    sim.story.discovered.push(def.find);
+    sim.events.emit({ type: 'research.found', project: id });
+  }
+}
+
+/** Reveal projects (idempotent); emits one event naming those that were new. */
+function reveal(sim: Sim, ids: readonly string[]): void {
+  const fresh = ids.filter((id) => !sim.story.revealed.includes(id));
+  if (fresh.length === 0) return;
+  sim.story.revealed.push(...fresh);
+  sim.events.emit({ type: 'research.revealed', projects: fresh });
+}
 
 /** Every module a project requires is known, or unlocked by one of the `ahead` projects (those queued before it). */
 export function requiresMet(sim: Sim, def: ResearchDef, ahead: readonly string[]): boolean {
@@ -45,6 +76,7 @@ export function queueBlocker(sim: Sim, ship: number, project: string): string | 
   if (!def) return 'badProject';
   if (!isPlayers(sim, ship)) return 'badShip';
   if (sim.world.get(ship, ResearchC)?.queue.includes(project)) return 'queued';
+  if (!projectVisible(sim, project)) return 'hidden';
   if (isDone(sim, def)) return 'alreadyKnown';
   if (!requiresMet(sim, def, sim.world.get(ship, ResearchC)?.queue ?? [])) return 'locked';
   if (labsOf(sim, ship).length === 0) return 'noLab';
@@ -118,6 +150,7 @@ export function addProgress(sim: Sim, ship: number, work: number): boolean {
   r.progress += work;
   if (r.progress >= def.work) {
     for (const u of def.unlocks) learn(sim, u);
+    reveal(sim, def.reveals ?? []);
     r.queue.shift();
     r.progress = 0;
     r.paid = false;

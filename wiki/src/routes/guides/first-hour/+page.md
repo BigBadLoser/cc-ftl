@@ -51,7 +51,7 @@ and a shuttle first (see [Trading](#Trading)).
 
 <GuideShot name="first-hour/hud" alt="The game screen at the start of a new game, with the main HUD areas numbered" />
 
-1. **Screens:** the starmap, ship overview, the Crew window (priorities and schedules), ship stock, jobs and, once you have a lab, research.
+1. **Screens:** the starmap, ship overview, the Crew window (priorities and schedules), ship stock, jobs and research (the flask button, or **T**; rebind it in the Esc menu under Controls). The research screen always opens and shows the whole tree, but you can only queue projects once the ship has a research module.
 2. **Crew bar:** one card per crew member, with their role and status. Click a card to select them.
 3. **Time:** the clock, pause and three speeds, sharing a frame with the **ship's log**. The log records everything that happens; only emergencies (fire, a breach, thin air, a downed crew member of yours, a disabled ship, a lost shuttle, a lost AI core, creatures or stranded boarders aboard) also raise an urgent alert, and when the list is full the emergencies keep their place while join requests and arrival warnings give way. A game hour is <Stat kind="tuning" id="GAME_HOUR_SEC" unit="seconds" />, and the ship clock matters for crew schedules.
 4. **Goals:** what to do next (see Goals below).

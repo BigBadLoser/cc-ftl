@@ -102,11 +102,11 @@ Sprites exist for many goods that have no item def (copper, alloy, nanites, stim
 | Name | id | What it does | Status | Where |
 |---|---|---|---|---|
 | Burst laser | `weapon.burstLaser` | Three light shots, each strips a shield layer or chips hull | In game | src/content/weapons.ts:9; module.burstLaser; render/turretView.ts |
-| Mass driver | `weapon.massDriver` | One heavy slug, pierces one shield layer, breaches walls | In game | src/content/weapons.ts:15; module.massDriver; used by raiders and navy, not by any starter |
-| Missile | `weapon.missile` | Guided, ignores shields, point defence can shoot it down, uses item.missile | In game | src/content/weapons.ts:24; module.missileLauncher; Lancer starter |
+| Mass driver | `weapon.massDriver` | One heavy slug, pierces one shield layer, breaches walls | In game | src/content/weapons.ts:15; module.massDriver (known from the start); raiders and navy |
+| Missile | `weapon.missile` | Guided, ignores shields, point defence can shoot it down, uses item.missile | In game | src/content/weapons.ts:24; module.missileLauncher (locked: research or blueprint; the Lancer starts knowing it); Lancer, navy, mercenaries, cartel |
 | Ion cannon | `weapon.ion` | Drains a shield layer, or disables the module hit for 10 s | In game | src/content/weapons.ts:33; module.ionCannon; sim/systems/ion.ts |
 | Incendiary | `weapon.incendiary` | Little damage, ignites the impact tile and neighbours | In game | src/content/weapons.ts:39; module.incendiaryLauncher; sim/systems/fire.ts |
-| Flak cannon | `weapon.flak` | Scrap-shot spread, each pellet strips a shield layer | Partial: blueprint gated | src/content/weapons.ts:46; module.flakCannon; needs research.weapon.flak; no ship fields it |
+| Flak cannon | `weapon.flak` | Scrap-shot spread, each pellet strips a shield layer | In game: blueprint gated | src/content/weapons.ts:46; module.flakCannon; research.weapon.flak or a bought blueprint; raiders and pirate dens field it |
 
 ## Crops
 

@@ -56,6 +56,7 @@ export const ACTIONS = [
   a('cam.zoomOut', 'camera', 'Zoom out', ['Minus', 'NumpadSubtract']),
 
   a('view.starmap', 'screens', 'Starmap', ['KeyM']),
+  a('view.research', 'screens', 'Research', ['KeyT']),
 
   a('crew.draft', 'crew', 'Draft / stand down selected crew', ['KeyR'], 'world', { shares: ['build.rotate', 'combat.weapon4'] }),
   a('build.rotate', 'crew', 'Rotate module', ['KeyR'], 'build', { shares: ['crew.draft'] }),

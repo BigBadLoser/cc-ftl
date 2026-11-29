@@ -17,7 +17,7 @@ All top-level components are imported by something. The game is desktop only. UI
 | Power panel | `PowerPanel, PriorityTable` | Power supply, draw priorities | In game | src/ui/PowerPanel.svelte |
 | Jobs panel, cards, tracker | `JobsPanel, JobCards, JobsTracker, SchedulePane` | Work priorities per crew, station job cards, schedules | In game | src/ui/JobsPanel.svelte, SchedulePane.svelte |
 | Stock drawer and storage | `StockDrawer, StoragePanel, FabPanel` | Ship stock, storage filters, fabricator queue | In game | src/ui/StockDrawer.svelte |
-| Research overlay | `ResearchOverlay, ResearchTree, Queue, Sidebar, Selected` | Tree by band, queue, costs | In game | src/ui/Research*.svelte |
+| Research overlay | `ResearchOverlay, ResearchTree, Queue, Sidebar, Selected` | Tree by band, queue, costs; nav button always shown, rebindable key (T), read-only without a research module | In game | src/ui/Research*.svelte |
 | Starmap | `StarmapView, Drawer, Info, News, Stats, Sell, Encounter, JumpConfirm, DeployPicker` | Map, route, news, encounter choices, jump confirm | In game | src/ui/Starmap*.svelte |
 | Node strip, nav strip, POI markers | `NodeStrip, NavStrip, PoiMarkers` | Where you are, bearings to things | In game | src/ui/NodeStrip.svelte |
 | Comms and hail | `HailWindow, comms/*, SignalWindow` | Hail transcript, decision bar, sensor panel | In game | src/ui/comms/* |

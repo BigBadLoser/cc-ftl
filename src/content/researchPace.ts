@@ -19,3 +19,6 @@ export const MK2_WORK = workFor(37.5);
 export const MK3_WORK = workFor(105);
 /** Work for a project a `share` of a Mk II project's size. */
 export const sized = (share: number): number => Math.round(MK2_WORK * share);
+/** Studying a find (DESIGN.md "Research (discussion 1)"): 20 minutes for tissue, 40 for an artifact, real minutes for one researcher. */
+export const STUDY_TISSUE_WORK = workFor(20);
+export const STUDY_ARTIFACT_WORK = workFor(40);

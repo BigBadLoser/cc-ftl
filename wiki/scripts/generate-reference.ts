@@ -339,12 +339,16 @@ await writeIndex('factions', 'Factions', 'Factions encountered across the galaxy
 // Research projects.
 for (const [id, def] of Object.entries(research).sort()) {
   const unlocked = (def.unlocks ?? []).map(mid => named(...unlockRef(mid))).join(', ');
-  entry('research', id, unlocked ? 'Unlocks ' + unlocked : 'Research project', [['Work', String(def.work)], ['Materials', materialLabel(def.cost)]], def.unlocks?.[0] ? previews[def.unlocks[0]]?.url : undefined, def.category);
+  const studyOf = Object.values(research).find(p => p.reveals?.includes(id));
+  const revealedBy = def.hidden && studyOf?.find ? 'Revealed by studying ' + named('items', studyOf.find) : '';
+  entry('research', id, revealedBy || (def.find ? 'Study of ' + named('items', def.find) : unlocked ? 'Unlocks ' + unlocked : 'Research project'), [['Work', String(def.work)], ['Materials', materialLabel(def.cost)]], def.unlocks?.[0] ? previews[def.unlocks[0]]?.url : undefined, def.category);
   await writeEntry('research', id, [
     ...stats([['Category', label(def.category ?? 'general')], ['Research work', def.work + ' ticks']]), '',
     '## Required materials', '', ...bulletsOfMaterials(def.cost, 'research'), '',
+    ...(def.hidden && studyOf?.find ? ['## Discovery', '', 'Hidden until you study ' + link('items', studyOf.find, 'research') + '.', ''] : []),
+    ...(def.find ? ['## Discovery', '', 'A study: it appears once your ship has held ' + link('items', def.find, 'research') + ', and uses it up.', ''] : []),
     '## Prerequisites', '', ...(def.requires?.length ? def.requires.map(m => '- ' + link('modules', m, 'research')) : ['None']), '',
-    '## Unlocks', '', ...(def.unlocks?.length ? def.unlocks.map(m => '- ' + link(...unlockRef(m), 'research')) : ['None']),
+    '## Unlocks', '', ...(def.unlocks?.length ? def.unlocks.map(m => '- ' + link(...unlockRef(m), 'research')) : [def.find ? 'New research projects, once the study is done.' : 'None']),
   ]);
 }
 await writeIndex('research', 'Research', 'Project costs, prerequisites, and unlocked equipment.');
