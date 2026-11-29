@@ -71,6 +71,7 @@ Player-facing changes, newest first. Each dated entry is a deploy of the live ga
 
 ### Changed
 
+- Hand weapon icons: each of the ten newer hand weapons has its own icon instead of borrowing the sidearm, rifle or blade. A weapon's icon is the single weapon; on the floor one weapon lies loose and two or more sit in a weapon crate, coloured so the weapon on its lid stands out. ([#635](https://github.com/BigBadLoser/cc-ftl/pull/635))
 - Research screen: the research button is always in the top-left strip, and a new rebindable key (T by default) opens and closes the screen. Without a research module you can browse the tree, but nothing can be queued until you build one. ([#634](https://github.com/BigBadLoser/cc-ftl/pull/634))
 - Door vents now start open on every new door, so air evens out across the ship by default; they still shut by themselves on fire, smoke, bad air, heat, cold or a power loss. Airlock doors have no vent. ([#592](https://github.com/BigBadLoser/cc-ftl/pull/592))
 - Breathing: crew now use up oxygen faster than they breathe out CO₂, so a ship without life support runs low on oxygen first, with about an hour of warning before the air starts to hurt. Air also costs less to simulate again, so busy stations and fleets run lighter. ([#589](https://github.com/BigBadLoser/cc-ftl/pull/589))
