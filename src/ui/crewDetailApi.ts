@@ -66,7 +66,7 @@ export interface UiGearSlot {
   slot: 'weapon' | 'suit' | 'hands' | 'implant';
   label: string;
   /** What fills it (`id`: the item id, for its sprite), or null for an empty slot. */
-  item: { id: string; name: string; count?: number; natural?: boolean; card: UiItemCard | null } | null;
+  item: { id: string; name: string; count?: number; natural?: boolean; named?: true; card: UiItemCard | null } | null;
 }
 
 export interface UiCrewDetail {
@@ -185,6 +185,8 @@ export interface UiBodyPart {
   /** The fitted implants' names, drawn in cyan (the one place cyan is used), or null. */
   implant: string | null;
   card: UiInjuryCard | null;
+  /** The row's one obvious action (sim `suggestedOperation`): a button (Replace, Repair, Amputate) or the faint "heals" label; absent for none. */
+  action?: { kind: 'fit' | 'repair' | 'amputate'; label: string } | { kind: 'heals'; label: string };
 }
 
 /** The hover card of an injured part: what is wrong, the care it needs, what it does, and how it happened, per injury. */
@@ -209,6 +211,17 @@ export interface UiOperations {
   live: boolean;
 }
 
+/** One implant line in the fit list ("Cyber heart") with its Mk tiers; a named piece has one entry with `tier` null (no chooser). */
+export interface UiImplantLine {
+  id: string;
+  name: string;
+  named?: true;
+  tip?: string;
+  /** The item to fit when no tier was chosen: the best tier in stock (undefined when none is). */
+  best?: string;
+  tiers: { id: string; tier: 1 | 2 | 3 | null; stock: number; odds?: string }[];
+}
+
 export interface UiOperationOption {
   kind: 'fit' | 'repair' | 'amputate' | 'remove';
   label: string;
@@ -217,6 +230,8 @@ export interface UiOperationOption {
   disabled?: string;
   /** The best free surgeon's odds, in words ("success 82% at a table, 62% at a bed"); per implant on `implants`. */
   odds?: string;
-  /** fit: the implants that fit, with stock; remove: the fitted ones (`note` instead of the stock). */
-  implants?: { id: string; name: string; stock: number; note?: string; odds?: string }[];
+  /** fit: one entry per implant line that fits (named cyberware only while in stock); pick a tier on it. */
+  lines?: UiImplantLine[];
+  /** remove: the fitted implants (`note` instead of the stock). */
+  implants?: { id: string; name: string; stock: number; note?: string; odds?: string; named?: true; tip?: string }[];
 }

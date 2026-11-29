@@ -8,7 +8,7 @@ import { TICK_HZ } from '../time';
 import { canBeInjured, injuriesOf, partDestroyed } from './body';
 import { DownedC, JobC, PositionC, PrioritiesC, RecoveringC, type Job } from './components';
 import { isIncapacitated, refusesWork } from './helpers';
-import { implantDef, implantOn, partTakes } from './implants';
+import { implantDef, implantOn, implantTier, partTakes } from './implants';
 import { DERMAL_PART, OperationsC, type Operation, type OperationKind } from './implantTypes';
 import { STRANDED_RETRY_SEC } from './tuningInjury';
 import {
@@ -80,6 +80,31 @@ export function stockFor(sim: Sim, id: number, op: Pick<Operation, 'kind' | 'ite
   if (op.kind !== 'fit') return true;
   const pos = sim.world.get(id, PositionC);
   return !!pos && !!op.item && shipStoreCount(sim, shipIdOf(sim, pos), op.item) > 0;
+}
+
+/** What a body part's row offers: an operation kind (`fit` is Replace), `heals` (a minor injury that mends on its own: a label, no action), or nothing. */
+export type SuggestedOperation = OperationKind | 'heals' | null;
+
+/** Is a replacement for the (lost) part in the patient's ship stock, one that could be fitted now? */
+function replacementInStock(sim: Sim, id: number, part: string): boolean {
+  return Object.entries(sim.content.items).some(([item, d]) => d.implant?.kind === 'replacement' && !operationError(sim, id, { kind: 'fit', part, item }) && stockFor(sim, id, { kind: 'fit', item }));
+}
+
+/**
+ * The one obvious operation for a body part (the Health tab's button): a lost limb is amputated, then (or when amputated) replaced, a lost organ replaced, a serious injury
+ * repaired, all only when the operation applies, nothing is queued on the part, and (a replacement) one is in stock. A minor injury is `heals`. The one owner of "what
+ * does this part need"; the app maps it to rows.
+ */
+export function suggestedOperation(sim: Sim, id: number, part: string): SuggestedOperation {
+  const def = partDef(sim, part);
+  if (!def || !canBeInjured(sim, id) || operationsOf(sim, id).some((o) => o.part === part)) return null;
+  const mine = injuriesOf(sim, id).filter((i) => i.part === part);
+  if (partDestroyed(sim, id, part)) {
+    if (def.group === 'limb' && !operationError(sim, id, { kind: 'amputate', part })) return 'amputate';
+    return replacementInStock(sim, id, part) ? 'fit' : null;
+  }
+  if (mine.some((i) => i.sev === 'serious') && !operationError(sim, id, { kind: 'repair', part })) return 'repair';
+  return mine.some((i) => i.sev === 'minor') && !mine.some((i) => i.sev === 'serious') ? 'heals' : null;
 }
 
 /** The patient's queue (empty for none). */
@@ -164,7 +189,7 @@ export function giveUpSurgery(sim: Sim, id: number): void {
 
 /** How hard the operation is (taken off the chance): by implant tier for fitting and removing, plus a dying patient's urgency. */
 function difficulty(sim: Sim, id: number, op: Pick<Operation, 'kind' | 'part' | 'item'>): number {
-  const tier = implantDef(sim, op.item ?? '')?.tier ?? 1;
+  const tier = implantTier(implantDef(sim, op.item ?? ''));
   const base = op.kind === 'fit' || op.kind === 'remove' ? (tier - 1) * SURGERY_TIER_DIFFICULTY : op.kind === 'repair' ? SURGERY_REPAIR_DIFFICULTY : 0;
   return base + (isUrgent(sim, id, op) ? SURGERY_URGENT_DIFFICULTY : 0);
 }
@@ -181,7 +206,7 @@ export const botchShare = (where: 'rig' | 'bed'): number => (where === 'bed' ? S
 /** Seconds of a surgeon's work the operation takes at work speed 1. */
 export function operationSec(sim: Sim, id: number, op: Pick<Operation, 'kind' | 'part' | 'item'>): number {
   if (isUrgent(sim, id, op)) return SURGERY_URGENT_SEC;
-  const tier = implantDef(sim, op.item ?? '')?.tier ?? 1;
+  const tier = implantTier(implantDef(sim, op.item ?? ''));
   const by: Record<OperationKind, number> = { fit: SURGERY_FIT_SEC + (tier - 1) * SURGERY_FIT_TIER_SEC, remove: SURGERY_REMOVE_SEC, repair: SURGERY_REPAIR_SEC, amputate: SURGERY_AMPUTATE_SEC };
   return by[op.kind];
 }
