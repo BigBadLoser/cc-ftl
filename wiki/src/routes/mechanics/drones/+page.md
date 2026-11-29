@@ -32,7 +32,7 @@ medic drone only patches the downed: it doesn't get them up. Rescue to a bed and
 
 1. **Build the hardware.** A **drone bay** and an **AI core** are in the build menu from the start; no blueprint needed.
 2. **Research** the drone you want: Repair drone, Medic drone or Defence drone, in the automation branch. It needs a lab and
-   a known AI core, and costs electronics and data cores (the Medic drone also takes alien tissue); see [Research materials](../salvage/#research-materials). See [Research](../../reference/research/).
+   a known AI core, and costs electronics and data cores (the Medic drone also takes alien tissue); see [Research materials](../salvage/). See [Research](../../reference/research/).
 3. **Build** it at a fabricator from parts and electronics (the recipe appears once researched).
 4. **Store it.** The drone is an item. A free pad in a drone bay takes one from ship storage by itself.
 
