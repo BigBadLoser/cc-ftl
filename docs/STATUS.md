@@ -31,6 +31,10 @@ Slice 2 (merged in #351): the seven behaviour upgrades in `content/upgradesBehav
 `projectile.arc`), `WeaponDef.look` (render tint/blast/trail, carried on `weapon.fired`; `render/shotLook.ts`), plus patched shots, shield rule, speed, effects. Nuke is black-market
 only and tagged contraband (no recipe, research or enemy carries). Lab panel `shots`. Numbers are a first pass.
 Done: the art (#346: item sprites and UI icons for all ten, neutral shot sprites tinted by `shotLook`), so #338 is complete.
+Locked ship weapons (#380 step 2): only the burst laser and mass driver are known at the start; flak, incendiary, ion and missile each have a project in the Defence band
+(`content/researchWeapons.ts`) and a station blueprint, both from one table (`content/weaponGates.ts`). Raiders fly flak and incendiary, navy and mercenaries missiles and ion
+(`FactionDef.weapons`; a line's `minDanger` keeps incendiary off raiders below danger 3, `pickGun` in `shipgen/plan.ts`). The Lancer starts knowing the missile launcher
+(`ShipTemplate.blueprints`, seeded in `newGame`). Locked weapons are built only with their blueprint.
 
 ## Food and farming (#59, merged in #366)
 

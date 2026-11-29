@@ -64,6 +64,12 @@ function moduleFacts(d: ModuleDef): UiModuleDef['facts'] {
 const TIER_NAME: Record<number, string> = { 1: 'Mk I', 2: 'Mk II', 3: 'Mk III' };
 const familyOf = (id: string): string => id.replace(/\.mk\d$/, '');
 
+/** Where a locked module comes from: its research project, if one unlocks it, and the stations that sell its blueprint. */
+function lockHint(sim: Sim, id: string, d: ModuleDef): string {
+  const venue = `${blueprintVenue(d)} stations`;
+  return Object.values(sim.content.research ?? {}).some((r) => r.unlocks.includes(id)) ? `Research it, or buy the blueprint at ${venue}` : `Blueprint: ${venue}`;
+}
+
 export function buildModuleDefs(sim: Sim): UiModuleDef[] {
   const mods = sim.content.modules;
   return Object.entries(mods).filter(([, d]) => d.buildable !== false && !isGroundMount(d) && !isLandingPad(d)).map(([id, d]) => {
@@ -84,7 +90,7 @@ export function buildModuleDefs(sim: Sim): UiModuleDef[] {
       group: d.buildGroup ?? (tiered ? family : null),
       variantLabel: d.variantLabel ?? null,
       locked: !isBlueprintKnown(sim, id),
-      lockHint: d.blueprint ? `Blueprint: ${blueprintVenue(d) === 'military' ? 'military' : 'research'} stations` : null,
+      lockHint: d.blueprint ? lockHint(sim, id, d) : null,
     };
   });
 }

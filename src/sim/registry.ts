@@ -28,8 +28,7 @@ export interface ShipTemplate {
   apart?: true;
   /** Faction of the ship (default 'player' for newGame, 'hostile' for debug.spawnEnemy). */
   faction?: Faction;
-  /** Role ids of the crew to spawn. */
-  crew?: string[];
+  /** Role ids of the crew to spawn. */ crew?: string[]; /** Blueprints (module def ids) known from the first tick when a game starts on this ship (a starter's own gear). */ blueprints?: string[];
   /** Enemy targeting doctrine (default 'random'). */
   doctrine?: 'weapons' | 'shields' | 'random';
   /**

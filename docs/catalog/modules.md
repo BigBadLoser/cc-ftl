@@ -2,7 +2,7 @@
 
 Every ship module, furniture piece and sealed container. 84 module defs are registered (`content.modules` = `modules.ts` + `furniture.ts` + `tiers.ts` + `landingPads.ts` + `groundMounts.ts`);
 the build catalog test (`src/app/buildCatalog.test.ts`) requires every def to be reachable from a build tab, so any def here can be built by the player (except the landing pad and the ground turret mounts, which the prefab asteroid bases stand and the player never builds)
-(Mk II/III and the flak cannon first need a blueprint). "Buildable only" means nothing places it on a ship, so it appears only if the player builds it.
+(Mk II/III and the flak cannon, incendiary launcher, ion cannon and missile launcher first need a blueprint: research or a bought blueprint; the Lancer starts knowing the missile launcher; the burst laser and mass driver are known from the start). "Buildable only" means nothing places it on a ship, so it appears only if the player builds it.
 Five sprite families have no def: cryo pod (not the prisoner holding: that is the stasis wheel), comms/medical/sensor consoles and workbench.
 
 | Name | id | What it does | Status | Where |
@@ -24,11 +24,11 @@ Five sprite families have no def: cryo pod (not the prisoner holding: that is th
 | Small container | `container.2x4` | A sealed cargo container clamped to the frame. | In game (not buildable) | src/content/modules.ts:201; spawned only by shipgen/containerCells.ts on derelicts/freighters; sim/containers; detachable cargo |
 | Large container | `container.3x6` | A large sealed cargo container clamped to the frame. | In game (not buildable) | src/content/modules.ts:209; spawned only by shipgen/containerCells.ts; sim/containers |
 | Burst laser | `module.burstLaser` | Fast light laser. | In game | src/content/modules.ts:221; all starters, factions; sim/systems/firing.ts, weaponCharge.ts; render/turretView.ts |
-| Flak cannon | `module.flakCannon` | Fires hull scrap in a wide spread: every pellet that hits a shield strips a layer. | Partial: blueprint only | src/content/modules.ts:231; needs research.weapon.flak or a bought blueprint; no ship fields one; weapons.ts:46 |
-| Mass driver | `module.massDriver` | Heavy kinetic gun. | In game | src/content/modules.ts:242; faction ships (raider, navy) and stations; buildable |
-| Missile launcher | `module.missileLauncher` | Heavy launcher for guided missiles that point defence can shoot down. | In game | src/content/modules.ts:252; Lancer, factions; uses item.missile |
-| Ion cannon | `module.ionCannon` | Disables systems with ion charges instead of destroying them. | In game | src/content/modules.ts:262; faction ships and stations; sim/systems/ion.ts |
-| Incendiary launcher | `module.incendiaryLauncher` | Throws incendiary rounds that start fires aboard the target. | In game | src/content/modules.ts:272; faction ships and stations; sim/systems/fire.ts |
+| Flak cannon | `module.flakCannon` | Fires hull scrap in a wide spread: every pellet that hits a shield strips a layer. | In game: blueprint gated | src/content/weaponGates.ts; research.weapon.flak or a bought blueprint; raiders and pirate dens field it; weapons.ts:46 |
+| Mass driver | `module.massDriver` | Heavy kinetic gun. | In game | src/content/modules.ts:242; known from the start; faction ships (raider, navy) and stations; buildable |
+| Missile launcher | `module.missileLauncher` | Heavy launcher for guided missiles that point defence can shoot down. | In game: blueprint gated | src/content/modules.ts:252; src/content/weaponGates.ts (research.weapon.missile or a bought blueprint; the Lancer starts knowing it); Lancer, navy, mercenaries, cartel, stations; uses item.missile |
+| Ion cannon | `module.ionCannon` | Disables systems with ion charges instead of destroying them. | In game: blueprint gated | src/content/modules.ts:262; src/content/weaponGates.ts (research.weapon.ion or a bought blueprint); navy, mercenaries, drones, stations; sim/systems/ion.ts |
+| Incendiary launcher | `module.incendiaryLauncher` | Throws incendiary rounds that start fires aboard the target. | In game: blueprint gated | src/content/modules.ts:272; src/content/weaponGates.ts (research.weapon.incendiary or a bought blueprint); raiders (from danger 3), zealots, scrappers, stations; sim/systems/fire.ts |
 | Engine | `module.engine` | Pushes the ship and adds evasion in a fight. | In game | src/content/modules.ts:286; all ships; sim/systems/helm.ts, ftl/*; tiers in tiers.ts |
 | Airlock | `module.airlock` | Cycles crew between the ship and open space or a docked craft. | In game | src/content/modules.ts:303; all ships; sim/systems/airlock.ts, eva/*; render/airlockArt.ts |
 | Shield generator | `module.shieldGen` | Projects shield layers that absorb incoming shots and recharge over time. | In game | src/content/modules.ts:324; all starters, factions; sim/systems/shields.ts |

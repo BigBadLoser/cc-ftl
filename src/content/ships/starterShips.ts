@@ -19,5 +19,5 @@ export interface StarterShip {
 export const starterShips: StarterShip[] = [
   { id: wayfarerShipId, name: 'Wayfarer', title: 'Spine Hauler', tagline: 'Balanced', blurb: 'A long-hauler with a gun, a shield, a shuttle and a lounge. Four crew, one of each role.', template: wayfarerShip },
   { id: prospectorShipId, name: 'Prospector', title: 'Claw', tagline: 'Hauler and miner', blurb: 'A big hold, an ore refinery, a mining pod and one light gun. Three crew.', template: prospectorShip },
-  { id: lancerShipId, name: 'Lancer', title: 'Dart', tagline: 'Fighter', blurb: 'A missile in the point and a laser in each tail fin, a Mk II shield and a small magazine. Four crew, two of them gunners.', template: lancerShip },
+  { id: lancerShipId, name: 'Lancer', title: 'Dart', tagline: 'Fighter', blurb: 'A missile in the point and a laser in each tail fin, a Mk II shield and a small magazine. Four crew, two of them gunners.', template: { ...lancerShip, blueprints: ['module.missileLauncher'] } },
 ];

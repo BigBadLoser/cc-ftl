@@ -78,6 +78,11 @@ export interface Weighted<T> {
   weight: number;
 }
 
+/** A weapon line of a faction's table: `minDanger` keeps it out of ships generated below that danger tier (a locked gun the start area should not meet). */
+export interface WeaponLine extends Weighted<string> {
+  minDanger?: number;
+}
+
 /** A ship role within a faction: what it is for, which archetypes fit, and how it bends the budget. */
 export interface ShipRoleDef {
   id: string;
@@ -192,7 +197,7 @@ export interface FactionDef {
   /** Salvage sources: the factions whose generators build navy- and drone-origin donors, and the families they use. */
   salvage?: Partial<Record<'navy' | 'drone', { faction: FactionDef; families: readonly string[] }>>;
   metrics?: MetricBands;
-  weapons: { light: readonly Weighted<string>[]; heavy: readonly Weighted<string>[] };
+  weapons: { light: readonly WeaponLine[]; heavy: readonly WeaponLine[] };
   /** Module upgrades (item ids) its weapons may carry, each with its chance per weapon (upgrades/loadout.ts): navy precise, pirates crude, zealots fire-based. */
   upgrades?: readonly { item: string; chance: number }[];
   /**

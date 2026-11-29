@@ -5,6 +5,7 @@ import { Sim } from './sim';
 import { populateNode } from './galaxy/populate';
 import { startGalaxy } from './galaxy/travel';
 import { PLAYER_START } from './tuning';
+import { learn } from './modules/blueprints';
 import { defaultPicks, rollStartingCrew, type CrewPick } from './crew/roll';
 
 /** Fallback crew for templates that list none. */
@@ -33,6 +34,7 @@ export function newGame(seed: number, content: ContentRegistry, shipId = 'ship.s
   spawnShip(sim, { crew: DEFAULT_CREW, ...template, ...(rolls ? { crew: rolls.map((r) => r.role) } : {}) }, {
     faction: 'player', x: PLAYER_START.x, y: PLAYER_START.y, ...(rolls ? { rolls } : {}),
   });
+  for (const b of template.blueprints ?? []) learn(sim, b);
   startGalaxy(sim);
   // Modules spawn unpowered and the first tick has not run: allocate power now, so nothing (the "Low power" alert) reads a ship that is dark only because the game has not started.
   powerSystem(sim);
