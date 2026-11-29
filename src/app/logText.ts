@@ -95,6 +95,8 @@ export function createDescriber(sim: Sim) {
       case 'core.torn': return { kind: 'warning', tone: isPlayers(sim, e.ship) ? 'bad' : 'good', text: isPlayers(sim, e.ship) ? 'Your AI core was torn out: robots shut down' : `${shipName(e.ship)} lost its AI core`, ...onShip(e.ship) };
       case 'core.hacked': return { kind: 'warning', tone: isPlayers(sim, e.ship) ? (e.by === PLAYER ? 'good' : 'bad') : 'good', text: isPlayers(sim, e.ship) ? (e.by === PLAYER ? 'AI core hacked' : 'Your AI core was hacked: robots shut down') : `${shipName(e.ship)}'s AI core hacked`, ...onShip(e.ship) };
       case 'research.done': return { kind: 'production', tone: 'good', text: `Research finished: ${sim.content.research?.[e.project]?.name ?? 'a project'}` };
+      case 'research.found': return { kind: 'production', tone: 'good', text: `New research: ${sim.content.research?.[e.project]?.name ?? 'a project'}` };
+      case 'research.revealed': return { kind: 'production', tone: 'good', text: `Research revealed: ${e.projects.map((p) => sim.content.research?.[p]?.name ?? 'a project').join(', ')}` };
       case 'goal.done': return { kind: 'story', tone: 'good', text: `Goal done: ${e.title}` };
       case 'goal.actDone': return { kind: 'story', tone: 'good', text: `Chapter done: ${e.title}` };
       case 'combat.vented': return isPlayers(sim, e.ship) ? { kind: 'warning', tone: 'info', text: 'Weapons vented their heat' } : null;

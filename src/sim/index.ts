@@ -15,7 +15,7 @@ export { ModuleC, DeployC, type Module, type Deploy } from './modules/components
 export { isDeployed } from './modules/deploy';
 export { isKnown as isBlueprintKnown, isBuildable, blueprintVenue } from './modules/blueprints';
 export { ResearchC, type Research } from './research/components';
-export { labsOf, projectOf, stockOn, queueBlocker, isDone as isResearchDone } from './research/research';
+export { labsOf, projectOf, stockOn, queueBlocker, projectVisible, isDone as isResearchDone } from './research/research';
 export { portBlueprints, gatedBlueprints, OFF_SPECIALITY_STOCK, type BlueprintOffer } from './galaxy/blueprintShop';
 export { footprintTiles, accessTile, rotatedSize, openTilesOf, hullRow, hullSide, hullOutward, inFootprint } from './modules/footprint';
 export { spawnModule, removeModule, placementError } from './modules/spawn';

@@ -3,24 +3,26 @@
 Two ways to unlock content: **research** (a research module works a queued project, paid from stock, `src/sim/research`) or a **blueprint** bought at a research or
 navy station (`sim/galaxy/blueprintShop.ts`). Mk II/III core modules, drones, the four locked ship weapons (flak, incendiary, ion, missile: the burst laser and mass driver are known from the start, the Lancer also knows missiles: `ShipTemplate.blueprints`) and the weapon upgrades are gated this way. Weapon upgrades are
 items that go in a weapon module's slot (`sim/upgrades`). Research costs are real materials found in the world (`item.data_core`, `item.alien_tissue`, `item.artifact`: pools in `src/content/loot.ts`, see items.md); pace is in `src/content/researchPace.ts` (Mk II about 37 min, Mk III 1 h 45 min for one researcher at 1x).
-Planned: finds that add projects, scanners and cloaking (issue #380).
+Finds add projects: a study of a find reveals hidden projects (`ResearchDef.find` / `hidden` / `reveals`). Planned: scanners and cloaking (issue #380).
 
-## Research projects (`content.research`, 22)
+## Research projects (`content.research`, 24)
 | Name | id | What it does | Status | Where |
 |---|---|---|---|---|
 | Reactor Mk II | `research.reactor.mk2` | Unlocks module.reactor.mk2 | In game | src/content/research.ts:25-39 (project()); sim/research/*; ui/ResearchTree.svelte |
-| Reactor Mk III | `research.reactor.mk3` | Unlocks module.reactor.mk3 (needs Mk II) | In game | src/content/research.ts:25-39 (project()); sim/research/*; ui/ResearchTree.svelte |
+| Reactor Mk III | `research.reactor.mk3` | Unlocks module.reactor.mk3 (needs Mk II; hidden until the artifact study is done) | In game | src/content/research.ts:25-39 (project()); sim/research/*; ui/ResearchTree.svelte |
 | Shield gen Mk II | `research.shieldGen.mk2` | Unlocks module.shieldGen.mk2 | In game | src/content/research.ts:25-39 (project()); sim/research/*; ui/ResearchTree.svelte |
-| Shield gen Mk III | `research.shieldGen.mk3` | Unlocks module.shieldGen.mk3 (needs Mk II) | In game | src/content/research.ts:25-39 (project()); sim/research/*; ui/ResearchTree.svelte |
+| Shield gen Mk III | `research.shieldGen.mk3` | Unlocks module.shieldGen.mk3 (needs Mk II; hidden until the artifact study is done) | In game | src/content/research.ts:25-39 (project()); sim/research/*; ui/ResearchTree.svelte |
 | Engine Mk II | `research.engine.mk2` | Unlocks module.engine.mk2 | In game | src/content/research.ts:25-39 (project()); sim/research/*; ui/ResearchTree.svelte |
-| Engine Mk III | `research.engine.mk3` | Unlocks module.engine.mk3 (needs Mk II) | In game | src/content/research.ts:25-39 (project()); sim/research/*; ui/ResearchTree.svelte |
+| Engine Mk III | `research.engine.mk3` | Unlocks module.engine.mk3 (needs Mk II; hidden until the artifact study is done) | In game | src/content/research.ts:25-39 (project()); sim/research/*; ui/ResearchTree.svelte |
 | Repair drone | `research.drone.repair` | Unlocks recipe.drone_repair | In game | src/content/research.ts:48; sim/research/*; ui/ResearchTree.svelte |
-| Medic drone | `research.drone.medic` | Unlocks recipe.drone_medic | In game | src/content/research.ts:53; sim/research/*; ui/ResearchTree.svelte |
+| Medic drone | `research.drone.medic` | Unlocks recipe.drone_medic (hidden until the tissue study is done) | In game | src/content/research.ts:53; sim/research/*; ui/ResearchTree.svelte |
 | Defence drone | `research.drone.defence` | Unlocks recipe.drone_defence | In game | src/content/research.ts:58; sim/research/*; ui/ResearchTree.svelte |
 | Flak cannon | `research.weapon.flak` | Unlocks module.flakCannon (needs the burst laser; 14 electronics, 3 data cores) | In game | src/content/researchWeapons.ts; sim/research/*; ui/ResearchTree.svelte |
 | Incendiary launcher | `research.weapon.incendiary` | Unlocks module.incendiaryLauncher (14 electronics, 3 data cores) | In game | src/content/researchWeapons.ts; sim/research/*; ui/ResearchTree.svelte |
 | Ion cannon | `research.weapon.ion` | Unlocks module.ionCannon (16 electronics, 4 data cores) | In game | src/content/researchWeapons.ts; sim/research/*; ui/ResearchTree.svelte |
 | Missile launcher | `research.weapon.missile` | Unlocks module.missileLauncher (needs the mass driver; 18 electronics, 4 data cores) | In game | src/content/researchWeapons.ts; sim/research/*; ui/ResearchTree.svelte |
+| Study alien tissue | `research.study.tissue` | A study: appears once the ship has held alien tissue, consumes 1, 20 min, reveals the Medic drone | In game | src/content/research.ts (STUDIES); sim/research/research.ts (projectVisible, noticeFinds); ui/ResearchTree.svelte |
+| Study artifact | `research.study.artifact` | A study: appears once the ship has held an artifact, consumes 1, 40 min, reveals the three Mk III projects | In game | src/content/research.ts (STUDIES); sim/research/research.ts |
 | Coolant (upgrade) | `research.upgrade.coolant` | Unlocks recipe.upg_coolant | In game | src/content/upgrades.ts:48; sim/research/*; ui/ResearchTree.svelte |
 | Capacitor (upgrade) | `research.upgrade.capacitor` | Unlocks recipe.upg_capacitor | In game | src/content/upgrades.ts:52; sim/research/*; ui/ResearchTree.svelte |
 | Housing (upgrade) | `research.upgrade.housing` | Unlocks recipe.upg_housing | In game | src/content/upgrades.ts:56; sim/research/*; ui/ResearchTree.svelte |
@@ -58,6 +60,6 @@ Nine `recipe.upg_*` (coolant, capacitor, housing, prism, focus, frag, rail, chai
 |---|---|---|---|---|
 | Blueprint shop | `-` | Buy blueprints; price grows with danger; Mk III needs standing | In game | sim/galaxy/blueprintShop.ts; ui/BlueprintList.svelte |
 | Research module | `module.research` | Bench where crew work projects; several speed it up | Partial: buildable only | no ship template or room places one; see modules.md |
-| Research bands | `researchBands` | Power, Defence, Propulsion, Automation tabs | In game | src/content/research.ts:45; ui/ResearchBand.svelte |
-| Research overhaul, remaining steps | `-` | Finds that add projects, scanners and cloaking (materials and locked ship weapons are in game) | Planned | issue #380 |
+| Research bands | `researchBands` | Power, Defence, Propulsion, Automation, Discoveries (shown only once a study is visible) | In game | src/content/research.ts:45; ui/ResearchBand.svelte |
+| Research overhaul, remaining steps | `-` | Scanners and cloaking (materials, locked ship weapons and finds as study projects are in game) | Planned | issue #380 |
 | Reactor, shield, engine art tiers | `-` | Mk II/III art: every tier has its own sprites | In game | content/tiers.ts; engine: tools/blender/experiments/engine_kestrel_h185/tier_kb.py (#105) |

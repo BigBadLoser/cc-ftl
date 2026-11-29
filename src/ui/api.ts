@@ -342,7 +342,7 @@ export interface UiResearchNode {
   name: string;
   band: string;
   parents: string[];
-  project: boolean;
+  project: boolean; find?: string; // the find item of a study (`ResearchDef.find`): labelled "study" instead of "research", its icon shown
   status: 'known' | 'open' | 'queued' | 'active' | 'locked';
   pos: number | null; blocker: string | null; /* `queueBlocker`'s reason the sim would refuse it now */
   /** The module def the node is about (its art, footprint, stats). */

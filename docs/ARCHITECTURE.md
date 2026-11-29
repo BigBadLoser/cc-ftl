@@ -1418,6 +1418,15 @@ scrap home per game hour on the `salvageEvaFixture` wreck with 6 and 4 crew; `np
 The acceptance: the mean is at least the baseline and each seed at least 90% of its own. The slice plans, baseline history, save-shape log and risks
 moved to the [status archive](STATUS_ARCHIVE.md).
 
+## Research, `src/sim/research/`
+
+A ship's queue of projects (`ResearchC`); crew work the head at research modules (`researchJobsSystem`). A project is data (`ResearchDef`): `cost`, `work`, `unlocks`,
+`requires`. Three general fields grow the tree with discovery, with no special cases: `hidden` (not shown or queueable until revealed), `reveals` (ids a finished project
+reveals) and `find` (an item id: a *study*, invisible until a player ship has held that item once). State is two arrays in `StoryState`, next to `blueprints`:
+`revealed` and `discovered`. `projectVisible` is the one answer to "does the player see this project": the queue command (`hidden`), the research snapshot and so the
+tree all ask it. `noticeFinds` runs on the research system's cadence (a few `totalStock` sums, no UI needed) and emits `research.found`; finishing a project emits
+`research.revealed`. `isDone` also needs every `reveals` id revealed, so a study with no `unlocks` is done once it has revealed its projects. Content: `content/research.ts` (`STUDIES`).
+
 ## Drones, `src/sim/drones/`
 
 Design: DESIGN.md "Drones". Issue #318. Slice 1 (inside the ship) is built.

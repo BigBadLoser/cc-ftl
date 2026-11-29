@@ -30,7 +30,7 @@ Counts are table rows per status (each row is one entry, so a row that groups se
 | [stations](catalog/stations.md) | Station kinds, services, shipyard, black markets | 17 | 5 | 0 | 0 | 0 | 1 |
 | [combat](catalog/combat.md) | Ship combat, boarding, capture, hand weapons, cover | 30 | 12 | 1 | 0 | 0 | 0 |
 | [drones-vehicles-robots](catalog/drones-vehicles-robots.md) | Drones, shuttles, pods, robots | 14 | 1 | 0 | 0 | 0 | 4 |
-| [research-upgrades](catalog/research-upgrades.md) | Research, blueprints, weapon upgrades | 34 | 2 | 0 | 0 | 0 | 1 |
+| [research-upgrades](catalog/research-upgrades.md) | Research, blueprints, weapon upgrades | 36 | 2 | 0 | 0 | 0 | 1 |
 | [economy](catalog/economy.md) | Trade, traders, jobs, contraband, hauling, production | 38 | 0 | 0 | 1 | 0 | 2 |
 | [events-story](catalog/events-story.md) | Events, scenes, goals, lessons, story engine | 27 | 0 | 0 | 0 | 0 | 5 |
 | [galaxy-starmap](catalog/galaxy-starmap.md) | Map generator, structures, jumps, fleets, wars, heat, starmap UI | 25 | 2 | 0 | 0 | 0 | 2 |
