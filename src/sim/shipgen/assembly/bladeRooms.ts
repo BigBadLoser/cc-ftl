@@ -25,6 +25,7 @@ export function bladeRooms(g: BladeGrid, roles0: readonly RoomRole[], specs0: re
   const setFloor = (x: number, y: number, r: number): void => { for (const yy of [y, mirror(y)]) { const i = at(x, yy); cells[i] = '_'; roomOf[i] = r; floor[i] = 0; } };
   const setWall = (x: number, y: number): void => { for (const yy of [y, mirror(y)]) { const i = at(x, yy); cells[i] = '#'; floor[i] = 0; } };
   docksOut(g, roles0);
+  bridgeForward(g, roles0);
   const cuts: Cut[] = [];
   for (;;) {
     const r = largestRect(free, W, A);
@@ -76,6 +77,32 @@ export function bladeRooms(g: BladeGrid, roles0: readonly RoomRole[], specs0: re
   }
   connect(cells, roomOf, roles, roles0.length, W, H, body);
   return { roles, specs };
+}
+
+/**
+ * The bridge takes the forward compartment: in its rows, the hull ahead of it (the body's bow wall, the nose's crawlway) to
+ * the outer wall becomes bridge floor (a tile off the hull's edge), walled off above and below.
+ */
+function bridgeForward({ cells, roomOf, floor, W, H }: BladeGrid, roles0: readonly RoomRole[]): void {
+  const d = roles0.indexOf('bridge');
+  if (d < 0) return;
+  const at = (x: number, y: number): number => y * W + x, ok = (x: number, y: number): boolean => x >= 0 && y >= 0 && x < W && y < H;
+  const hull = (x: number, y: number): boolean => ok(x, y) && cells[at(x, y)] !== '.';
+  let x0 = W, y0 = H, y1 = -1;
+  for (let i = 0; i < W * H; i++) if (roomOf[i] === d && cells[i] === '_') { const x = i % W, y = (i - x) / W; x0 = Math.min(x0, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+  if (y1 < 0) return;
+  // (Not into another room's floor.)
+  const other = (x: number, y: number): boolean => { const i = at(x, y); return cells[i] === '_' && (roomOf[i] ?? -1) >= 0 && roomOf[i] !== d && !floor[i]; };
+  const interior = (x: number, y: number): boolean => [-1, 0, 1].every((dy) => [-1, 0, 1].every((dx) => hull(x + dx, y + dy)));
+  let front = x0;
+  for (let y = y0; y <= y1; y++) {
+    // The bridge's own first tile in this row, then on forward while the hull goes on.
+    let x = -1;
+    for (let xx = 0; xx < W; xx++) if (roomOf[at(xx, y)] === d && cells[at(xx, y)] === '_') { x = xx; break; }
+    if (x < 0) continue;
+    for (x--; x >= 0 && interior(x, y) && !other(x, y); x--) { const i = at(x, y); cells[i] = '_'; roomOf[i] = d; floor[i] = 0; front = Math.min(front, x); }
+  }
+  for (const y of [y0 - 1, y1 + 1]) for (let x = front - 1; x < x0; x++) if (hull(x, y) && !other(x, y)) { const i = at(x, y); cells[i] = '#'; roomOf[i] = -1; floor[i] = 0; }
 }
 
 /** How deep a slanted hull edge before an airlock is trimmed to make its face flat. */
