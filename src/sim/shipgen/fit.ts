@@ -16,6 +16,8 @@ export function rotsOf(defId: string, def: ModuleDef): number[] {
 /** A placement preference, not a rule: an airlock looks best on a side of the hull (facing +y or -y). */
 const SIDE_AIRLOCK = 3;
 const preferred = (def: ModuleDef, rot: number): number => (def.airlock && rot % 2 === 0 ? SIDE_AIRLOCK : 0);
+/** Score per tile an engine set outboard stands from the ship's centre line (over hugging walls and chance). */
+const OUTBOARD = 3;
 
 /** How snugly a footprint hugs walls (tiles of its rim that touch a wall or another room), plus a little noise. */
 function hugScore(lay: Layout, def: ModuleDef, x: number, y: number, rot: number, room: number): number {
@@ -39,7 +41,7 @@ function hugScore(lay: Layout, def: ModuleDef, x: number, y: number, rot: number
  * Returns the placement or null.
  */
 export function placeOne(
-  lay: Layout, rng: Rng, defId: string, rooms: readonly number[], opts: { rots?: number[]; spread?: boolean; sealed?: boolean; ok?: () => boolean } = {},
+  lay: Layout, rng: Rng, defId: string, rooms: readonly number[], opts: { rots?: number[]; spread?: boolean; sealed?: boolean; ok?: () => boolean; outboard?: number } = {},
 ): PlacedModule | null {
   const def = lay.defs[defId];
   if (!def) return null;
@@ -60,6 +62,7 @@ export function placeOne(
           if (lay.fitError(defId, x, y, rot, room)) continue;
           let score = hugScore(lay, def, x, y, rot, room) + preferred(def, rot) + rng.next() * 1.5;
           if (opts.spread) score += distToModules(lay, x + w / 2, y + h / 2) * 0.6;
+          if (opts.outboard !== undefined) score += Math.abs(y + h / 2 - opts.outboard) * OUTBOARD;
           cands.push({ pm: { def: defId, x, y, rot }, score });
         }
       }

@@ -308,7 +308,7 @@ export function assembleOutline(
   return fitShell(
     rng, f, factionId, seed, role, 'sections', { crew: plan.crew } as Pick<ShipPlan, 'crew'>,
     { ...shell, roles: bladed?.roles ?? roles, specs: bladed?.specs ?? specs },
-    `outline ${profile}`, defs, n, { bareHalls: true },
+    `outline ${profile}`, defs, n, { bareHalls: true, ...(r.blades ? { outboardEngines: true } : {}) },
   );
 }
 

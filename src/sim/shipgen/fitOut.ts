@@ -30,6 +30,8 @@ export interface FinishOpts {
   entries?: ReadonlySet<number>;
   /** Corridors stay bare (no benches, planters or vending on a small warship's walls). */
   bareHalls?: boolean;
+  /** Engines stand at their rooms' outboard edges, as far from the ship's centre line as the room allows (a raider's). */
+  outboardEngines?: boolean;
 }
 
 /** Rooms, in order, that take a piece of the plan's equipment its own room had no space for (`fitOut`, #577). */
@@ -60,7 +62,7 @@ const rank = (id: string, d: ModuleDef): number => {
 /** Place every room's planned modules in that room; a reason string when something essential does not fit. */
 export function fitOut(
   rng: Rng, f: FactionDef, rows: string[], roomOf: Int16Array, roles: RoomRole[], specs: (RoomSpec | undefined)[], defs: Record<string, ModuleDef>,
-  o: Pick<FinishOpts, 'immobile' | 'ground' | 'entries' | 'bareHalls'> = {},
+  o: Pick<FinishOpts, 'immobile' | 'ground' | 'entries' | 'bareHalls' | 'outboardEngines'> = {},
 ): Fitted {
   const lay = new Layout(rows, roomOf, roles, defs);
   for (const e of o.entries ?? []) lay.entries.add(e);
@@ -129,11 +131,13 @@ export function fitOut(
     }
     return false;
   };
+  // (The ship's centre line, for engines set outboard.)
+  const hullRows = rows.flatMap((r, y) => (/[^.]/.test(r) ? [y] : [])), axis = o.outboardEngines ? ((hullRows[0] ?? 0) + (hullRows[hullRows.length - 1] ?? 0)) / 2 : undefined;
   for (const j of jobs) {
     wanted[j.def] = (wanted[j.def] ?? 0) + 1;
     if (furnished.has(j.room)) continue;
     const engine = roles[j.room] === 'engine';
-    const pm = (engine && twin(j.room) ? lay.modules[lay.modules.length - 1] : null) ?? placeOne(lay, rng, j.def, [j.room], { rots: rots(j.def), spread: !!defs[j.def]?.weapon, ...(j.spec.sealed ? { sealed: true } : {}), ...(j.spec.gap ? { ok: apart(j.spec.gap) } : {}) })
+    const pm = (engine && twin(j.room) ? lay.modules[lay.modules.length - 1] : null) ?? placeOne(lay, rng, j.def, [j.room], { rots: rots(j.def), spread: !!defs[j.def]?.weapon, ...(engine && axis !== undefined ? { outboard: axis } : {}), ...(j.spec.sealed ? { sealed: true } : {}), ...(j.spec.gap ? { ok: apart(j.spec.gap) } : {}) })
       ?? (j.spec.sealed ? null : placeOne(lay, rng, j.def, elsewhere(j.def, j.room), { rots: rots(j.def), spread: !!defs[j.def]?.weapon }));
     if (!pm) continue;
     placed[j.def] = (placed[j.def] ?? 0) + 1;

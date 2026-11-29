@@ -3,8 +3,8 @@ import type { RoomRole } from '../types';
 
 /**
  * A raider's blade rooms (PROTOTYPE, #581): rooms only where something stands. The ship's guns stand in the blades' tips,
- * each gun room the tip itself, as far in from its point as the gun needs (upper side, mirrored below); the airlocks stay in
- * the body's docks, run out to the hull's outside; the bridge takes the forward compartment. The rest is crawlway that
+ * each gun room the tip itself, as far in from its point as the gun needs (upper side, mirrored below); the one airlock
+ * stands astern between the engines; the bridge takes the forward compartment. The rest is crawlway that
  * follows the blades' line, a hall each piece. Each gets a door to what it joins.
  */
 
@@ -24,7 +24,7 @@ export function bladeRooms(g: BladeGrid, roles0: readonly RoomRole[], specs0: re
   const free = (x: number, y: number): boolean => x >= 0 && y >= 0 && x < W && y < A && !!floor[at(x, y)];
   const setFloor = (x: number, y: number, r: number): void => { for (const yy of [y, mirror(y)]) { const i = at(x, yy); cells[i] = '_'; roomOf[i] = r; floor[i] = 0; } };
   const setWall = (x: number, y: number): void => { for (const yy of [y, mirror(y)]) { const i = at(x, yy); cells[i] = '#'; floor[i] = 0; } };
-  docksOut(g, roles0);
+  const dock = sternDock(g, roles, specs);
   bridgeForward(g, roles0);
   // How far each free floor tile (upper side) is from the body, walking the floor: the blades' tips are the farthest.
   const far = new Int32Array(W * H).fill(-1), q: number[] = [];
@@ -97,7 +97,7 @@ export function bladeRooms(g: BladeGrid, roles0: readonly RoomRole[], specs0: re
       for (const [nx, ny] of [[cx + 1, cy], [cx - 1, cy], [cx, cy + 1], [cx, cy - 1]] as const) if (free(nx, ny)) { setFloor(nx, ny, top); roomOf[at(nx, mirror(ny))] = bottom; stack.push([nx, ny]); }
     }
   }
-  connect(cells, roomOf, roles, roles0.length, W, H, body);
+  connect(cells, roomOf, roles, roles0.length, W, H, body, dock < 0 ? [] : [dock]);
   return { roles, specs };
 }
 
@@ -127,44 +127,30 @@ function bridgeForward({ cells, roomOf, floor, W, H }: BladeGrid, roles0: readon
   for (const y of [y0 - 1, y1 + 1]) for (let x = front - 1; x < x0; x++) if (hull(x, y) && !other(x, y)) { const i = at(x, y); cells[i] = '#'; roomOf[i] = -1; floor[i] = 0; }
 }
 
-/** How deep a slanted hull edge before an airlock is trimmed to make its face flat. */
-const TRIM = 4;
-
 /**
- * Each of the body's airlocks run out to the hull's outside: its dock's columns on through whatever hull stands beyond its
- * outer wall (a blade's included), floor walled either side, to where the hull ends; there the face is made flat, the wall
- * row filled across and a slanted edge just past it (`TRIM` deep at most) cut back.
+ * A raider's one airlock, astern between its engines: the body's side docks (the cross corridor's ends) become plain
+ * corridor, and the spine's last three columns at the stern wall a dock, a door between (the blades keep its stern clear,
+ * blades.ts). The dock's room (-1 where the spine does not reach the stern).
  */
-function docksOut({ cells, roomOf, floor, W, H, A }: BladeGrid, roles0: readonly RoomRole[]): void {
-  const at = (x: number, y: number): number => y * W + x, ok = (x: number, y: number): boolean => x >= 0 && y >= 0 && x < W && y < H;
-  const hull = (x: number, y: number): boolean => ok(x, y) && cells[at(x, y)] !== '.';
-  const wall = (x: number, y: number): void => { if (!ok(x, y)) return; const i = at(x, y); cells[i] = '#'; roomOf[i] = -1; floor[i] = 0; };
-  roles0.forEach((role, d) => {
-    if (role !== 'dock') return;
-    let x0 = W, x1 = -1, y0 = H, y1 = -1;
-    for (let i = 0; i < W * H; i++) if (roomOf[i] === d && cells[i] === '_') { const x = i % W, y = (i - x) / W; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
-    if (x1 < 0) return;
-    const out = y1 < A ? -1 : 1, span = [...Array(x1 - x0 + 3).keys()].map((k) => x0 - 1 + k);
-    let y = out < 0 ? y0 - 1 : y1 + 1;
-    // On while the row past is all hull.
-    for (; span.every((x) => hull(x, y + out)); y += out) {
-      for (let x = x0; x <= x1; x++) { const i = at(x, y); cells[i] = '_'; roomOf[i] = d; floor[i] = 0; }
-      wall(x0 - 1, y); wall(x1 + 1, y);
-    }
-    if (y === (out < 0 ? y0 - 1 : y1 + 1)) return;
-    // The face: this row wall across; past it, what hull a slanted edge leaves before the airlock cut back to space.
-    for (const x of span) wall(x, y);
-    for (let k = 1; k <= TRIM; k++) for (let x = x0; x <= x1; x++) {
-      const yy = y + k * out;
-      if (!hull(x, yy)) continue;
-      const i = at(x, yy); cells[i] = '.'; roomOf[i] = -1; floor[i] = 0;
-      for (const [dx, dy] of [[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1]] as const) if (ok(x + dx, yy + dy) && cells[at(x + dx, yy + dy)] !== '.') wall(x + dx, yy + dy);
-    }
-  });
+function sternDock({ cells, roomOf, W, A }: BladeGrid, roles: RoomRole[], specs: (RoomSpec | undefined)[]): number {
+  const at = (x: number, y: number): number => y * W + x;
+  roles.forEach((r, d) => { if (r === 'dock') { roles[d] = 'hall'; specs[d] = undefined; } });
+  let xe = -1;
+  for (let x = W - 1; x >= 0 && xe < 0; x--) if (cells[at(x, A)] === '_') xe = x;
+  const spine = roomOf[at(xe, A)] ?? -1;
+  if (xe < 3 || roles[spine] !== 'hall' || cells[at(xe + 1, A)] !== '#') return -1;
+  for (let y = A - 1; y <= A + 1; y++) for (let x = xe - 3; x <= xe; x++) if (cells[at(x, y)] !== '_' || roomOf[at(x, y)] !== spine) return -1;
+  const d = roles.length;
+  roles.push('dock'); specs.push({ role: 'dock', mods: ['module.airlock'], w: 3, h: 3 });
+  for (let y = A - 1; y <= A + 1; y++) {
+    for (let x = xe - 2; x <= xe; x++) roomOf[at(x, y)] = d;
+    cells[at(xe - 3, y)] = y === A ? 'D' : '#'; roomOf[at(xe - 3, y)] = -1;
+  }
+  return d;
 }
 
-function connect(cells: string[], roomOf: Int16Array, roles: RoomRole[], first: number, W: number, H: number, body: Uint8Array): void {
-  const reached = new Set<number>(Array.from({ length: first }, (_, i) => i));
+function connect(cells: string[], roomOf: Int16Array, roles: RoomRole[], first: number, W: number, H: number, body: Uint8Array, also: readonly number[] = []): void {
+  const reached = new Set<number>([...Array.from({ length: first }, (_, i) => i), ...also]);
   const fl = (i: number): number => (cells[i] === '_' ? (roomOf[i] as number) : -1);
   const wall = (...is: number[]): boolean => is.every((i) => cells[i] === '#');
   // Joins `to` from `from` across the wall tiles `ws` (the door first), the rest `to`'s floor.
