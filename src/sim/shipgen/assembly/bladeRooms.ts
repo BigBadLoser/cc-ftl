@@ -1,7 +1,7 @@
 import type { RoomSpec } from '../plan';
 import type { RoomRole } from '../types';
 import { bladeCorridor } from './bladeCorridor';
-import { compartments, parts } from './compartments';
+import { compartments, swallow } from './compartments';
 
 /**
  * A raider's blade rooms (PROTOTYPE, #581): rooms only where something stands. The ship's guns stand in the blades' tips,
@@ -56,7 +56,12 @@ export function bladeRooms(g: BladeGrid, roles0: readonly RoomRole[], specs0: re
       if (room) break;
     }
     if (!room) break;
-    const top = roles.length, bottom = top + 1, inRoom = new Set(room);
+    // (Strips a tile wide and scraps beside it, between its walls and the hull, its own.)
+    const inRoom = new Set(room), pool: number[] = [];
+    for (let y = 0; y < A; y++) for (let x = 0; x < W; x++) if (free(x, y)) pool.push(at(x, y));
+    swallow(inRoom, pool, W, SCRAP);
+    room = [...inRoom];
+    const top = roles.length, bottom = top + 1;
     roles.push('weapons', pair.length === 2 ? 'weapons' : 'hall');
     specs.push(sp, pair[1]);
     for (const i of room) { const x = i % W; setFloor(x, (i - x) / W, top); roomOf[at(x, mirror((i - x) / W))] = bottom; }
@@ -110,14 +115,9 @@ export function bladeRooms(g: BladeGrid, roles0: readonly RoomRole[], specs0: re
     const inPiece = new Set(piece), flankAll = new Set(piece.filter((i) => (far[i] ?? 0) < FLANK)), flank: number[] = sources.filter((i) => flankAll.has(i));
     for (let n = 0, seen = new Set(flank); n < flank.length; n++) for (const j of [1, -1, W, -W].map((d) => (flank[n] as number) + d)) if (flankAll.has(j) && !seen.has(j)) { seen.add(j); flank.push(j); }
     const inHall = new Set([...flank, ...bladeCorridor(piece, W, flank.length > 0 ? flank : sources, tip)]);
-    // (Scraps of floor too small for a room, between the corridor and the hull, the corridor's too.)
+    // (Scraps of floor too small for a room, and strips a tile wide, between the corridor and the hull, the corridor's too.)
+    if (inHall.size > 0) swallow(inHall, piece, W, SCRAP);
     const ring = (): number[] => [...inHall].flatMap((i) => [i - 1, i + 1, i - W, i + W, i - W - 1, i - W + 1, i + W - 1, i + W + 1]).filter((j) => inPiece.has(j) && !inHall.has(j));
-    for (let pass = 0; pass < 2 && inHall.size > 0; pass++) {
-      const wall = new Set(ring());
-      for (const scrap of parts(piece.filter((i) => !inHall.has(i) && !wall.has(i)), W)) if (scrap.length < SCRAP) for (const i of scrap) { inHall.add(i); for (const j of [i - 1, i + 1, i - W, i + W]) if (wall.has(j)) inHall.add(j); }
-      // (Wall left standing alone in it, a pillar, its floor too.)
-      for (const j of ring()) if ([j - 1, j + 1, j - W, j + W].filter((k) => inHall.has(k)).length >= 3) inHall.add(j);
-    }
     if (inHall.size > 0) {
       const top = roles.length, bottom = top + 1;
       roles.push('hall', 'hall');
@@ -139,6 +139,16 @@ export function bladeRooms(g: BladeGrid, roles0: readonly RoomRole[], specs0: re
         }
         for (const i of part) { const px = i % W, py = (i - px) / W; setFloor(px, py, top); roomOf[at(px, mirror(py))] = bottom; }
       }
+    }
+  }
+  // (A tile of a blade room's floor with one floor neighbour of its own room or none, a nub in a stair of the hull, wall.)
+  for (let nub = true; nub;) {
+    nub = false;
+    for (let y = 0; y < A; y++) for (let x = 0; x < W; x++) {
+      const i = at(x, y), r = roomOf[i] ?? -1;
+      if (cells[i] !== '_' || r < roles0.length) continue;
+      if ([i + 1, i - 1, i + W, i - W].filter((j) => cells[j] === '_' && roomOf[j] === r).length > 1) continue;
+      setWall(x, y); for (const yy of [y, mirror(y)]) roomOf[at(x, yy)] = -1; nub = true;
     }
   }
   connect(cells, roomOf, roles, roles0.length, W, H, body, dock < 0 ? [] : [dock]);
