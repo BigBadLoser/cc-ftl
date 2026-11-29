@@ -95,7 +95,7 @@ export function buildResearch(sim: Sim): UiResearch {
     const st = resolve(id);
     nodes.set(id, {
       id, name: d.name, band: d.category, parents: (d.requires ?? []).map(nodeOf), project: true, study: !!d.find, status: st, pos: pos < 0 ? null : pos,
-      module: d.unlocks[0] ?? '', sub: sub(unlocked), stats: unlocked ? statLines(unlocked, below) : [],
+      module: d.unlocks[0] ?? '', sub: d.find ? 'Study of a find' : sub(unlocked), stats: unlocked ? statLines(unlocked, below) : [],
       cost: d.cost.map((c) => ({ item: c.item, name: sim.content.items[c.item]?.name ?? c.item, count: c.count, have: have(c.item) })),
       seconds: Math.round(d.work / TICK_HZ), progress: st === 'active' && r ? Math.min(1, r.progress / d.work) : 0,
       ...(d.col !== undefined ? { col: d.col } : {}), ...(d.row !== undefined ? { row: d.row } : {}),
