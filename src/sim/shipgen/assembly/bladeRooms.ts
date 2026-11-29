@@ -25,6 +25,7 @@ export function bladeRooms(g: BladeGrid, roles0: readonly RoomRole[], specs0: re
   const free = (x: number, y: number): boolean => x >= 0 && y >= 0 && x < W && y < A && !!floor[at(x, y)];
   const setFloor = (x: number, y: number, r: number): void => { for (const yy of [y, mirror(y)]) { const i = at(x, yy); cells[i] = '_'; roomOf[i] = r; floor[i] = 0; } };
   const setWall = (x: number, y: number): void => { for (const yy of [y, mirror(y)]) { const i = at(x, yy); cells[i] = '#'; floor[i] = 0; } };
+  corridorsOut(g, roles0);
   const dock = sternDock(g, roles, specs);
   bridgeForward(g, roles0);
   // How far each free floor tile (upper side) is from the body, walking the floor: the blades' tips are the farthest.
@@ -145,6 +146,26 @@ function bridgeForward({ cells, roomOf, floor, W, H }: BladeGrid, roles0: readon
   const thin: number[] = [];
   for (let y = y0; y <= y1; y++) for (let x = front; x < x0; x++) if (mine(x, y) && ![-1, 0, 1].some((dy) => [-1, 0, 1].some((dx) => block(x + dx, y + dy)))) thin.push(at(x, y));
   for (const i of thin) { cells[i] = '#'; roomOf[i] = -1; }
+}
+
+/**
+ * The cross corridor run on out through the blades: each end (the body's side docks) on through the hull beyond its outer
+ * wall, its columns floor and walled either side, while the hull goes on past; the hull's outer wall closes it.
+ */
+function corridorsOut({ cells, roomOf, floor, W, H, A }: BladeGrid, roles0: readonly RoomRole[]): void {
+  const at = (x: number, y: number): number => y * W + x, hull = (x: number, y: number): boolean => x >= 0 && y >= 0 && x < W && y < H && cells[at(x, y)] !== '.';
+  const wall = (x: number, y: number): void => { const i = at(x, y); cells[i] = '#'; roomOf[i] = -1; floor[i] = 0; };
+  roles0.forEach((role, d) => {
+    if (role !== 'dock') return;
+    let x0 = W, x1 = -1, y0 = H, y1 = -1;
+    for (let i = 0; i < W * H; i++) if (roomOf[i] === d && cells[i] === '_') { const x = i % W, y = (i - x) / W; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+    if (x1 < 0) return;
+    const out = y1 < A ? -1 : 1, span = [...Array(x1 - x0 + 3).keys()].map((k) => x0 - 1 + k);
+    for (let y = out < 0 ? y0 - 1 : y1 + 1; span.every((x) => hull(x, y + out)); y += out) {
+      for (let x = x0; x <= x1; x++) { const i = at(x, y); cells[i] = '_'; roomOf[i] = d; floor[i] = 0; }
+      wall(x0 - 1, y); wall(x1 + 1, y);
+    }
+  });
 }
 
 /**
