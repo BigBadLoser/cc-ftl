@@ -25,6 +25,7 @@ describe('research snapshot: hidden projects and studies', () => {
     const study = buildResearch(sim).nodes.find((n) => n.id === 'research.study.artifact');
     expect(study?.find).toBe('item.artifact');
     expect(study?.status).toBe('open');
+    expect(study?.seconds).toBe(40 * 60);
     expect(ids(sim)).not.toContain('research.reactor.mk3');
     sim.story.revealed.push('research.reactor.mk3');
     expect(ids(sim)).toContain('research.reactor.mk3');
