@@ -1,4 +1,4 @@
-import type { ItemQty, ScrapType } from '../registry';
+import type { ItemQty, ModuleDef, ScrapType } from '../registry';
 import { spillItems } from '../items/stacks';
 import { stochasticRound } from '../stochastic';
 import { SALVAGE_FRAC } from '../tuning';
@@ -25,11 +25,26 @@ export function expectedYield(cost: readonly ItemQty[] | undefined): number {
   return total <= 1 ? 0 : Math.min(total * SALVAGE_FRAC, total - 1);
 }
 
-/** Strip a part: drop its scrap (of `type`) on or near a tile. Returns the units made (lost ones included when the deck has no room). */
-export function spillScrap(sim: Sim, ship: number, x: number, y: number, type: ScrapType, cost: readonly ItemQty[] | undefined): number {
+/** What a stripped part's `salvageExtra` turns up: each entry rolls its chance on the sim rng (nothing is rolled when there are none). */
+export function salvageExtras(sim: Sim, extra: ModuleDef['salvageExtra']): ItemQty[] {
+  const out: ItemQty[] = [];
+  for (const e of extra ?? []) {
+    if (!sim.rng.chance(e.chance)) continue;
+    const [lo, hi] = e.count ?? [1, 1];
+    out.push({ item: e.item, count: sim.rng.int(lo, hi) });
+  }
+  return out;
+}
+
+/**
+ * Strip a part: drop its scrap (of `type`) on or near a tile, and any `extra` finds (a computer's data core). Returns the scrap units made (lost ones
+ * included when the deck has no room).
+ */
+export function spillScrap(sim: Sim, ship: number, x: number, y: number, type: ScrapType, cost: readonly ItemQty[] | undefined, extra?: ModuleDef['salvageExtra']): number {
   const order = sim.world.get(ship, SalvageOrderC);
   if (order) order.done++; // one stripping job finished (even a floor that yields nothing)
   const n = salvageYield(sim, cost);
   if (n > 0) spillItems(sim, ship, x, y, scrapItem(type), n);
+  for (const f of salvageExtras(sim, extra)) spillItems(sim, ship, x, y, f.item, f.count);
   return n;
 }

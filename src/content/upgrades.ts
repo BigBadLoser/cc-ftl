@@ -1,4 +1,5 @@
 import type { ItemDef, RecipeDef, ResearchDef } from '../sim';
+import { sized } from './researchPace';
 import { behaviourItems, behaviourRecipes, behaviourResearch } from './upgradesBehaviour';
 
 /**
@@ -42,24 +43,24 @@ export const upgradeRecipes = {
   ...behaviourRecipes,
 } satisfies Record<string, RecipeDef>;
 
-const cost = (e: number, parts: number) => [{ item: 'item.electronics', count: e }, { item: 'item.parts', count: parts }];
+const cost = (e: number, cores: number) => [{ item: 'item.electronics', count: e }, { item: 'item.data_core', count: cores }];
 
 export const upgradeResearch = {
   'research.upgrade.coolant': {
     name: 'Coolant jacket', description: 'A weapon upgrade: the gun adds 30% less heat to the ship per volley.', category: 'defence',
-    cost: cost(10, 3), work: 1500, unlocks: ['blueprint.upg_coolant'], requires: [],
+    cost: cost(10, 2), work: sized(0.625), unlocks: ['blueprint.upg_coolant'], requires: [],
   },
   'research.upgrade.capacitor': {
     name: 'Quick capacitor', description: 'A weapon upgrade: the gun charges 15% faster.', category: 'defence',
-    cost: cost(12, 3), work: 1500, unlocks: ['blueprint.upg_capacitor'], requires: [],
+    cost: cost(12, 2), work: sized(0.625), unlocks: ['blueprint.upg_capacitor'], requires: [],
   },
   'research.upgrade.housing': {
     name: 'Hardened housing', description: 'A weapon upgrade: the gun takes half damage from hits and ion.', category: 'defence',
-    cost: cost(10, 4), work: 1500, unlocks: ['blueprint.upg_housing'], requires: [],
+    cost: cost(10, 3), work: sized(0.625), unlocks: ['blueprint.upg_housing'], requires: [],
   },
   'research.weapon.flak': {
     name: 'Flak cannon', description: 'A gun that fires hull scrap: a spread of weak pellets that each strip a shield layer, and shoot down drones.', category: 'defence',
-    cost: cost(14, 4), work: 1800, unlocks: ['module.flakCannon'], requires: [],
+    cost: cost(14, 3), work: sized(0.75), unlocks: ['module.flakCannon'], requires: [],
   },
   ...behaviourResearch,
 } satisfies Record<string, ResearchDef>;

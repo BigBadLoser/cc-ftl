@@ -3,13 +3,16 @@
 Resources, trade goods, hand weapons, the fabricator/scrapper/refinery/galley recipes, ship weapons (`weapons.ts`), crops and ores.
 Module upgrade items (`item.upg_*`) and their recipes are in `research-upgrades.md`. Items declare what they turn into with fields
 (`vehicle`, `drone`, `hand`, `cargo`), which is why a plain id search misses some of their uses.
-Sprites exist for many goods that have no item def (copper, alloy, nanites, stim, medkit, torpedo, artifact and about 25 more): see "Art only" at the end.
+Sprites exist for many goods that have no item def (copper, alloy, nanites, stim, medkit, torpedo and about 25 more): see "Art only" at the end.
 
 ## Items
 | Name | id | What it does | Status | Where |
 |---|---|---|---|---|
 | Implants (cyber arm, leg, eye, lungs, heart Mk I-III; spinal frame Mk I-III; neural chips Mk I-III for gunnery, piloting, engineering, medical, science; reflex booster Mk I-III; dermal armour Mk I-III; every line has all three tiers) | `item.cyber_*`, `item.spinal_frame_*`, `item.chip_*`, `item.reflex_booster_*`, `item.dermal_armor_*` | Fitted by surgery (#311); priced, no source yet | Partial | src/content/implants.ts; own icons per line and Mk (tier = light colour), tools/blender/sprites/items_implants.py |
 | Named cyberware (Halcyon Heart, Neural co-processor, Hawkeye Lens, Titan Arm, Strider Leg, Abyss Lungs, Atlas Frame, Quicksilver, Carapace Weave): no Mk tier, found only | `item.halcyon_heart`, `item.chip_coprocessor`, `item.hawkeye_lens`, `item.titan_arm`, `item.strider_leg`, `item.abyss_lungs`, `item.atlas_frame`, `item.quicksilver`, `item.carapace_weave` | Fitted by surgery like any implant (operates as Mk III, never an urgent pick), shown in the named gold; no source yet | Partial | src/content/implants.ts `named`; sim/crew/implants.ts `isNamedImplant`; icons: their line's model in gold |
+| Data core | `item.data_core` | Research material, never made: from wreck caches (tier 0 up), now and then loose on a wreck, small stacks in lost cargo (deeper), and a chance when a derelict's console, helm or research module is stripped | In game | src/content/items.ts; pools in src/content/loot.ts; `salvageExtra` in modules.ts; sim/loot, sim/salvage/yield.ts |
+| Alien tissue | `item.alien_tissue` | Research material: a pile beside the nest of an infested derelict | In game | src/content/items.ts; pool `wreck.nest` in loot.ts; sim/shipgen/ruinHooks.ts |
+| Artifact | `item.artifact` | Research material: only in wreck caches from danger tier 6 (deep space), one at a time, rare | In game | src/content/items.ts; pool `wreck.cache` in loot.ts; sim/shipgen/ruinLoot.ts |
 | Hull scrap | `item.scrap_hull` | Stripped from derelicts | In game | src/content/items.ts:7; flak ammo; scrapper -> metal. sim/shipgen/salvage.ts, recipes.ts |
 | Tech scrap | `item.scrap_tech` | Stripped from derelicts | In game | src/content/items.ts:8; scrapper -> electronics, parts |
 | Energy scrap | `item.scrap_energy` | Stripped from derelicts | In game | src/content/items.ts:9; scrapper -> parts, electronics, metal |
@@ -115,17 +118,14 @@ No def, no reference in `src/` (only manifest and `tools/blender`). Not obtainab
 | Name | id | What it does | Status | Where |
 |---|---|---|---|---|
 | Ai chip | `item.ai_chip` | Sprite only | Art only | public/assets/1x/manifest.json |
-| Alien tissue | `item.alien_tissue` | Sprite only | Art only | public/assets/1x/manifest.json |
 | Alloy | `item.alloy` | Sprite only | Art only | public/assets/1x/manifest.json |
 | Ammo cells | `item.ammo_cells` | Sprite only | Art only | public/assets/1x/manifest.json |
-| Artifact | `item.artifact` | Sprite only | Art only | public/assets/1x/manifest.json |
 | Carbon | `item.carbon` | Sprite only | Art only | public/assets/1x/manifest.json |
 | Circuit | `item.circuit` | Sprite only | Art only | public/assets/1x/manifest.json |
 | Consumer goods | `item.consumer_goods` | Sprite only | Art only | public/assets/1x/manifest.json |
 | Contraband | `item.contraband` | Sprite only | Art only | public/assets/1x/manifest.json |
 | Coolant | `item.coolant` | Sprite only | Art only | public/assets/1x/manifest.json |
 | Copper | `item.copper` | Sprite only | Art only | public/assets/1x/manifest.json |
-| Data core | `item.data_core` | Sprite only | Art only | public/assets/1x/manifest.json |
 | Explosive | `item.explosive` | Sprite only | Art only | public/assets/1x/manifest.json |
 | Gas canister | `item.gas_canister` | Sprite only | Art only | public/assets/1x/manifest.json |
 | Glass | `item.glass` | Sprite only | Art only | public/assets/1x/manifest.json |

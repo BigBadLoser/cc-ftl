@@ -24,7 +24,7 @@ Counts are table rows per status (each row is one entry, so a row that groups se
 | Area | Covers | In game | Partial | Art only | Defined, unused | Debug only | Planned |
 |---|---|---|---|---|---|---|---|
 | [modules](catalog/modules.md) | Modules, furniture, containers, tiers; module art with no def | 49 | 21 | 5 | 2 | 0 | 0 |
-| [items](catalog/items.md) | Items, recipes, ship weapons, hand weapons, crops, ores; item sprites with no def | 70 | 10 | 31 | 0 | 0 | 0 |
+| [items](catalog/items.md) | Items, recipes, ship weapons, hand weapons, crops, ores; item sprites with no def | 73 | 10 | 28 | 0 | 0 | 0 |
 | [crew](catalog/crew.md) | Species, roles, skills, backgrounds, traits, needs, mood, breaks, bonds, schedules, injuries, surgery, implants | 100 | 8 | 0 | 0 | 0 | 3 |
 | [ships-factions](catalog/ships-factions.md) | Ship templates, generator styles, galaxy factions, hull families, derelicts | 36 | 5 | 0 | 0 | 5 | 2 |
 | [stations](catalog/stations.md) | Station kinds, services, shipyard, black markets | 17 | 5 | 0 | 0 | 0 | 1 |
@@ -53,7 +53,7 @@ Things people believe exist and do not (or only partly), and the reverse.
 - **Black markets:** only `bm.lesser` is ever attached to a station. The cartel market, machine bazaar and hiring hall are defined and tested but never spawned. `item.ai_core`, `item.robot_parts`, `item.drone_tech` are sold there and consumed by nothing.
 - **Station fuel and repair services:** listed as tags on trade and military stations; no code implements a repair service, and fuel is simply bought as an item.
 - **Agri station:** greenhouses with hydroponics beds; an asteroid outpost's beds are set to a crop and its crew farm them (detached greenhouses by EVA); on a space station the beds start unset.
-- **Ten hand weapons with art** (laser pistol, shotgun, SMG, plasma cutter...): no item defs (issue #49). Likewise about 32 goods with item sprites (copper, nanites, stim, torpedo, artifact...). Research costs use `item.parts` and `item.rare_ore` as stand-ins for data cores and artifacts.
+- **Ten hand weapons with art** (laser pistol, shotgun, SMG, plasma cutter...): no item defs (issue #49). Likewise about 29 goods with item sprites (copper, nanites, stim, torpedo...).
 - **Cover in combat:** targets do get cover from solid modules, but crew never seek it (issue #50).
 - **Lessons:** the engine is general, but only two lessons exist (combat, hail).
 - **Research module:** no ship template or ship generator places one, so research on a ship needs the player to build one first (research stations and breaker shops on stations do carry the research module and scrapper). Same for the radiator, large hydroponics bed, bunk, scrap bin and armory/tank storage ("buildable only").

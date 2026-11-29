@@ -67,10 +67,11 @@ function work(sim: Sim, crew: number, job: Job, speed: number): WorkResult {
     case 'module': return timed(job, speed, () => finishModule(sim, job));
     case 'moduleDecon': return timed(job, speed, () => {
       const m = sim.world.get(job.target ?? 0, ModuleC);
-      const cost = m && sim.content.modules[m.def]?.cost;
+      const mdef = m && sim.content.modules[m.def];
+      const cost = mdef?.cost;
       stripUpgrade(sim, job.target ?? 0); // another ship's weapon: a damaged one may lose its upgrade (the player's own comes out whole)
       removeModule(sim, job.target ?? 0);
-      if (m && job.scrap) spillScrap(sim, shipIdOf(sim, job), m.x, m.y, job.scrap, cost); // salvage: scrap, not the refund
+      if (m && job.scrap) spillScrap(sim, shipIdOf(sim, job), m.x, m.y, job.scrap, cost, mdef?.salvageExtra); // salvage: scrap and finds, not the refund
       else if (m) refundCost(sim, shipIdOf(sim, job), m.x, m.y, cost); // after the tiles are free
       // Taking a module apart on a ship that is not the player's is salvage (the goal chain counts it).
       if (m && !playerShips(sim).has(shipIdOf(sim, job))) bumpStat(sim, 'gathered');

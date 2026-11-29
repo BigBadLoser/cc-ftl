@@ -15,6 +15,13 @@ import type { UiResearchNode } from './api';
  *  - cross-band and skip-column (a parent more than one column left): the vertical runs in the gutter 22 px left of the child, and the long
  *    horizontal runs in the gap between two rows, where no node ever stands.
  */
+/** How long a project takes, for a label: seconds under a minute, then minutes, then hours and minutes ("37 min", "1 h 45 min"). */
+export function researchTime(seconds: number): string {
+  if (seconds < 60) return `${seconds} s`;
+  const m = Math.round(seconds / 60);
+  return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}`;
+}
+
 export const NODE_W = 170;
 export const NODE_H = 40;
 export const COL = 230;
