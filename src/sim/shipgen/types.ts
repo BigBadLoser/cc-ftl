@@ -200,6 +200,11 @@ export interface FactionDef {
   weapons: { light: readonly WeaponLine[]; heavy: readonly WeaponLine[] };
   /** Module upgrades (item ids) its weapons may carry, each with its chance per weapon (upgrades/loadout.ts): navy precise, pirates crude, zealots fire-based. */
   upgrades?: readonly { item: string; chance: number }[];
+  /**
+   * Hand weapons its armed crew (and boarders) may carry from danger `minDanger` up, each with its chance per fighter at full strength
+   * (sim/fight/npcArms.ts): pirates shotguns and flames, the navy lasers, mercenaries heavy kit. Absent or below every `minDanger` = the role's loadout.
+   */
+  arms?: readonly { item: string; minDanger: number; chance: number }[];
   shields: readonly Weighted<string>[];
   /** Crate stock: each crate rolls each entry in [min, max]. */
   stock: readonly { item: string; min: number; max: number }[];
