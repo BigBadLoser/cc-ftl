@@ -1,4 +1,5 @@
 import { hash32 } from '../galaxy/hash';
+import { lootCount, pickLoot } from '../loot/loot';
 import { Rng } from '../rng';
 import { bfs, modTiles, moduleMap, N4, shuffle, solidMap, touchesSpace, walkable } from './ruinGrid';
 import type { RuinCache, RuinCtx, RuinItem, RuinRoom } from './ruinTypes';
@@ -34,11 +35,15 @@ export function lootStage(c: RuinCtx): void {
   const n = Math.round(3 + c.intensity * 6);
   for (const i of piles.slice(0, n)) {
     if (!free(i)) continue;
-    const item = c.rng.pick(['item.scrap_hull', 'item.scrap_tech', 'item.scrap_energy', 'item.scrap_comfort', 'item.metal', 'item.parts', 'item.electronics', 'item.polymer']);
-    drop(i, item, c.rng.int(2, 12), c.meta.items);
+    const e = pickLoot(c.loot['wreck.loose'] ?? [], c.tier, c.rng.next());
+    const u = c.rng.next();
+    if (e) drop(i, e.item, lootCount(e, u), c.meta.items);
   }
   const guns = combat ? c.rng.int(1, 3) : c.rng.int(0, 1);
-  for (const i of floor.filter(free).slice(0, guns)) drop(i, c.rng.pick(['item.sidearm', 'item.rifle', 'item.blade', 'item.ion_pistol']), 1, c.meta.items);
+  for (const i of floor.filter(free).slice(0, guns)) {
+    const e = pickLoot(c.loot['wreck.guns'] ?? [], c.tier, c.rng.next());
+    if (e) drop(i, e.item, lootCount(e, 0), c.meta.items);
+  }
   caches(c, free, drop);
   debris(c, free);
   // A weapon upgrade now and then among the debris (a gun bay thrown clear), more often on a combat wreck. Last, and on an rng of its own (seeded
@@ -98,12 +103,16 @@ function caches(c: RuinCtx, free: (i: number) => boolean, drop: (i: number, item
     const spots = r.tiles.filter((i) => free(i) && (all[i] as number) >= 0);
     if (!spots.length) continue;
     const items: RuinItem[] = [];
-    const loot = shuffle(c, ['item.rifle', 'item.missile', 'item.electronics', 'item.parts', 'item.sidearm', 'item.metal']);
     const k = c.rng.int(2, 3);
-    spots.slice(0, k).forEach((i, n) => {
-      const item = loot[n] as string;
-      drop(i, item, item === 'item.rifle' || item === 'item.sidearm' ? c.rng.int(1, 2) : c.rng.int(6, 20), items);
-    });
+    const taken = new Set<string>(); // each spot of a cache holds a different item
+    for (const i of spots.slice(0, k)) {
+      const e = pickLoot(c.loot['wreck.cache'] ?? [], c.tier, c.rng.next(), (item) => !taken.has(item));
+      const n = c.rng.next();
+      if (!e) break;
+      taken.add(e.item);
+      drop(i, e.item, lootCount(e, n), items);
+    }
+    if (!items.length) continue;
     const at = items[0] as RuinItem;
     const access = cacheAccess(c, at.y * c.width + at.x) ?? 'eva';
     c.meta.caches.push({ room: r.id, x: at.x, y: at.y, items, access });

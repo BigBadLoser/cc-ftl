@@ -5,6 +5,7 @@
   import { createThumbs } from './buildThumbs';
   import Icon from './Icon.svelte';
   import ItemIcon from './ItemIcon.svelte';
+  import { researchTime } from './researchLayout';
 
   let { api, node, labs, onAdd }: { api: UiApi; node: UiResearchNode | undefined; labs: number; onAdd: (id: string) => void } = $props();
   let rev = $state(0);
@@ -12,7 +13,6 @@
   const thumbs = createThumbs(api, () => rev++);
   onMount(() => thumbs.start());
   const thumb = $derived(node && rev >= 0 ? thumbs.get(node.module) : undefined);
-  const dur = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 </script>
 
 <div class="sel" data-testid="research-selected">
@@ -33,7 +33,7 @@
         <span class:short={c.have < c.count} use:tip={{ text: `${c.name}: have ${c.have}, need ${c.count}` }}><ItemIcon {api} item={c.item} size={18} />{c.name} {c.have}/{c.count}</span>
       {/each}
     </div>
-    <div class="row"><Icon name="clock" size={14} /> {dur(node.seconds)} at one crew</div>
+    <div class="row"><Icon name="clock" size={14} /> {researchTime(node.seconds)} at one crew</div>
     {#if node.pos !== null}
       <div class="btn" data-testid="research-in-queue">In queue · #{node.pos + 1}</div>
     {:else}

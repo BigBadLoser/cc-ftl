@@ -21,6 +21,8 @@ export interface SalvageCount {
   scrap: number;
   /** What a scrapper makes of that scrap, from the content recipe (an average; the rare extras are left out). */
   materials: ItemQty[];
+  /** Items some of these parts may also hold (their defs' `salvageExtra`), left out of the averages. */
+  finds: string[];
 }
 
 /**
@@ -32,10 +34,15 @@ export function salvageCounts(sim: Sim, ship: number): Record<ScrapType, Salvage
   for (const type of SCRAP_TYPES) {
     const parts = partsOf(sim, ship, [type]);
     let scrap = 0;
-    for (const id of parts.modules) scrap += expectedYield(sim.content.modules[sim.world.get(id, ModuleC)!.def]?.cost);
+    const finds = new Set<string>();
+    for (const id of parts.modules) {
+      const def = sim.content.modules[sim.world.get(id, ModuleC)!.def];
+      scrap += expectedYield(def?.cost);
+      for (const e of def?.salvageExtra ?? []) finds.add(e.item);
+    }
     for (const t of parts.walls) scrap += expectedYield(sim.content.structCosts[structCostKey(t.kind) ?? '']);
     scrap += parts.floors.length * expectedYield(sim.content.structCosts[structCostKey(Struct.Floor) ?? '']);
-    out[type] = { parts: partCount(parts), scrap, materials: materialsFor(sim, type, scrap) };
+    out[type] = { parts: partCount(parts), scrap, materials: materialsFor(sim, type, scrap), finds: [...finds] };
   }
   return out;
 }

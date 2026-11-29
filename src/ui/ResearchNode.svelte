@@ -1,10 +1,9 @@
 <script lang="ts">
-  import { NODE_H, NODE_W, type PlacedNode } from './researchLayout';
+  import { NODE_H, NODE_W, researchTime, type PlacedNode } from './researchLayout';
 
   let { placed, selected, live, onPick }: { placed: PlacedNode; selected: boolean; live: boolean; onPick: () => void } = $props();
   const n = $derived(placed.node);
-  const dur = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-  const sub = $derived(n.status === 'known' ? 'Known' : n.status === 'locked' ? 'Locked' : n.status === 'active' ? 'Researching' : n.status === 'queued' ? 'Queued' : `${dur(n.seconds)} · research`);
+  const sub = $derived(n.status === 'known' ? 'Known' : n.status === 'locked' ? 'Locked' : n.status === 'active' ? 'Researching' : n.status === 'queued' ? 'Queued' : `${researchTime(n.seconds)} · research`);
 </script>
 
 <button class="node {n.status}" class:sel={selected} disabled={!live} style:left="{placed.x}px" style:top="{placed.y}px" style:width="{NODE_W}px" style:height="{NODE_H}px" data-testid="node-{n.id}" data-status={n.status} onclick={onPick}>

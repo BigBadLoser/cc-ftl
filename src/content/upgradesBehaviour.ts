@@ -1,4 +1,5 @@
 import type { Effect, ItemDef, RecipeDef, ResearchDef } from '../sim';
+import { sized } from './researchPace';
 import { weapons } from './weapons';
 
 /**
@@ -115,16 +116,16 @@ export const behaviourRecipes = {
   'recipe.upg_thermite': recipe('thermite', 'thermite', [10, 4, 10]),
 } satisfies Record<string, RecipeDef>;
 
-const cost = (e: number, parts: number) => [{ item: 'item.electronics', count: e }, { item: 'item.parts', count: parts }];
+const cost = (e: number, cores: number) => [{ item: 'item.electronics', count: e }, { item: 'item.data_core', count: cores }];
 const project = (id: string, name: string, description: string, c: ReturnType<typeof cost>): ResearchDef => ({
-  name, description, category: 'defence', cost: c, work: 2400, unlocks: [`blueprint.upg_${id}`], requires: [],
+  name, description, category: 'defence', cost: c, work: sized(1), unlocks: [`blueprint.upg_${id}`], requires: [],
 });
 
 export const behaviourResearch = {
-  'research.upgrade.prism': project('prism', 'Prism splitter', 'A burst laser upgrade: five shots instead of three, each 40% weaker, and the gun runs 50% hotter.', cost(16, 5)),
-  'research.upgrade.focus': project('focus', 'Heavy focus', 'A burst laser upgrade: two heavier shots that each pass one shield layer, at a slower charge.', cost(16, 5)),
-  'research.upgrade.frag': project('frag', 'Frag slug', 'A mass driver upgrade: a wider blast and harder module and crew hits, but the slug no longer passes a shield layer.', cost(14, 6)),
-  'research.upgrade.rail': project('rail', 'Rail coil', 'A mass driver upgrade: the slug passes two shield layers and flies much faster, and the gun runs very hot.', cost(18, 6)),
-  'research.upgrade.chain': project('chain', 'Chain coil', 'An ion cannon upgrade: the bolt arcs from the module it hits as lightning into the crew nearby, and the gun runs 40% hotter.', cost(18, 5)),
-  'research.upgrade.thermite': project('thermite', 'Thermite', 'An incendiary upgrade: real hull damage on top of the fire, so the shell breaches as well as burns, and the gun runs hotter.', cost(14, 6)),
+  'research.upgrade.prism': project('prism', 'Prism splitter', 'A burst laser upgrade: five shots instead of three, each 40% weaker, and the gun runs 50% hotter.', cost(16, 3)),
+  'research.upgrade.focus': project('focus', 'Heavy focus', 'A burst laser upgrade: two heavier shots that each pass one shield layer, at a slower charge.', cost(16, 3)),
+  'research.upgrade.frag': project('frag', 'Frag slug', 'A mass driver upgrade: a wider blast and harder module and crew hits, but the slug no longer passes a shield layer.', cost(14, 4)),
+  'research.upgrade.rail': project('rail', 'Rail coil', 'A mass driver upgrade: the slug passes two shield layers and flies much faster, and the gun runs very hot.', cost(18, 4)),
+  'research.upgrade.chain': project('chain', 'Chain coil', 'An ion cannon upgrade: the bolt arcs from the module it hits as lightning into the crew nearby, and the gun runs 40% hotter.', cost(18, 3)),
+  'research.upgrade.thermite': project('thermite', 'Thermite', 'An incendiary upgrade: real hull damage on top of the fire, so the shell breaches as well as burns, and the gun runs hotter.', cost(14, 4)),
 } satisfies Record<string, ResearchDef>;

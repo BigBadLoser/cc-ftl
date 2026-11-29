@@ -19,7 +19,7 @@ const defs = content.modules as Record<string, ModuleDef>;
 const FACTIONS = ['faction.navy', 'faction.civilian', 'faction.scrapper'] as const;
 const CAUSES: RuinCause[] = ['combat', 'decay'];
 const ruined = (f: string, seed: number, intensity: number, cause?: RuinCause): RuinResult =>
-  ruin(generateShip(factions[f as keyof typeof factions] as FactionDef, f, seed, 2, defs).template, seed, { defs, intensity, ...(cause ? { cause } : {}) });
+  ruin(generateShip(factions[f as keyof typeof factions] as FactionDef, f, seed, 2, defs).template, seed, { defs, loot: content.loot, tier: 2, intensity, ...(cause ? { cause } : {}) });
 
 /**
  * Walkable tiles reached from every walkable tile touching space (breach entries) or beside an airlock, doors all passable
@@ -112,7 +112,7 @@ describe('derelict ruin pass', () => {
       '#########....',
       '.....====....',
     ];
-    const r = ruin({ name: 'thin', rows, modules: [] }, 3, { defs, intensity: 0.1, cause: 'decay' });
+    const r = ruin({ name: 'thin', rows, modules: [] }, 3, { defs, loot: content.loot, intensity: 0.1, cause: 'decay' });
     const tiles = r.template.rows.flatMap((row, y) => [...row].flatMap((ch, x) => (ch === '.' || ch === '=' ? [] : [{ x, y }])));
     expect(widthViolations(footprintFromTiles(tiles))).toEqual([]);
     expect(tiles.length).toBeGreaterThan(0);

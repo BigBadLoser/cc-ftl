@@ -7,6 +7,7 @@ import { tierModules } from './tiers';
 import { groundMounts } from './groundMounts';
 import { landingPads } from './landingPads';
 import { research, researchBands } from './research';
+import { loot } from './loot';
 import { recipes } from './recipes';
 import { crops } from './crops';
 import { roles } from './roles';
@@ -72,6 +73,7 @@ export const content = {
   creatures,
   ores,
   injuries,
+  loot,
   research,
   researchBands: [...researchBands],
 } satisfies ContentRegistry;

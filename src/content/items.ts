@@ -18,6 +18,11 @@ export const items = {
   'item.polymer': { name: 'Polymer', tags: ['refined', 'building'], stackSize: 50, price: 9, flammability: 0.6 },
   // Robot spare parts: mend robots (25 hp each), salvaged from robot wrecks.
   'item.parts': { name: 'Spare parts', tags: ['refined', 'components'], stackSize: 50, price: 12 },
+  // Research materials (DESIGN.md "Research"): found, never made (sim/loot pools in content/loot.ts). Data cores come from derelicts, caches, lost cargo and stripped
+  // computers; alien tissue from the nest of an infested derelict; artifacts only from deep-space caches. Their art is the `items` sheet.
+  'item.data_core': { name: 'Data core', description: 'A salvaged memory core: research material.', tags: ['research', 'components'], stackSize: 10, price: 60, tier: 1 },
+  'item.alien_tissue': { name: 'Alien tissue', description: 'A sample cut from an alien nest: research material.', tags: ['research', 'organic'], stackSize: 5, price: 90, tier: 2 },
+  'item.artifact': { name: 'Artifact', description: 'A relic of unknown make from deep space: research material.', tags: ['research', 'rare'], stackSize: 2, price: 600, tier: 3 },
   // Raw ores from asteroid rock: refined at a refinery (metal, electronics). Ice is used as is.
   'item.iron_ore': { name: 'Iron ore', tags: ['raw', 'ore'], stackSize: 100, price: 4 },
   'item.rare_ore': { name: 'Rare ore', tags: ['raw', 'ore'], stackSize: 50, price: 12 },
