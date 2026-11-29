@@ -23,7 +23,7 @@ describe('research snapshot: hidden projects and studies', () => {
     const sim = newGame(3, content);
     sim.story.discovered.push('item.artifact');
     const study = buildResearch(sim).nodes.find((n) => n.id === 'research.study.artifact');
-    expect(study?.study).toBe(true);
+    expect(study?.find).toBe('item.artifact');
     expect(study?.status).toBe('open');
     expect(ids(sim)).not.toContain('research.reactor.mk3');
     sim.story.revealed.push('research.reactor.mk3');
