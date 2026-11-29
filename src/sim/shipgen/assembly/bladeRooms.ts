@@ -95,8 +95,7 @@ export function bladeRooms(g: BladeGrid, roles0: readonly RoomRole[], specs0: re
       const i = piece[n] as number, cx = i % W, cy = (i - cx) / W;
       for (const [nx, ny] of [[cx + 1, cy], [cx - 1, cy], [cx, cy + 1], [cx, cy - 1]] as const) if (free(nx, ny) && !seen.has(at(nx, ny))) { seen.add(at(nx, ny)); piece.push(at(nx, ny)); }
     }
-    const root = piece.reduce((b, i) => ((far[i] ?? 0) < (far[b] ?? 0) ? i : b), piece[0] as number);
-    const { rooms, walls } = compartments(piece, W, root);
+    const { rooms, walls } = compartments(piece, W);
     for (const i of walls) setWall(i % W, (i - (i % W)) / W);
     for (const room of rooms) {
       // (Each connected part of it its own room.)
@@ -140,6 +139,12 @@ function bridgeForward({ cells, roomOf, floor, W, H }: BladeGrid, roles0: readon
     for (x--; x >= 0 && interior(x, y) && !other(x, y); x--) { const i = at(x, y); cells[i] = '_'; roomOf[i] = d; floor[i] = 0; front = Math.min(front, x); }
   }
   for (const y of [y0 - 1, y1 + 1]) for (let x = front - 1; x < x0; x++) if (hull(x, y) && !other(x, y)) { const i = at(x, y); cells[i] = '#'; roomOf[i] = -1; floor[i] = 0; }
+  // (What it grew narrower than three tiles, a spike into the nose's point, wall again.)
+  const mine = (x: number, y: number): boolean => ok(x, y) && roomOf[at(x, y)] === d && cells[at(x, y)] === '_';
+  const block = (x: number, y: number): boolean => [-1, 0, 1].every((dy) => [-1, 0, 1].every((dx) => mine(x + dx, y + dy)));
+  const thin: number[] = [];
+  for (let y = y0; y <= y1; y++) for (let x = front; x < x0; x++) if (mine(x, y) && ![-1, 0, 1].some((dy) => [-1, 0, 1].some((dx) => block(x + dx, y + dy)))) thin.push(at(x, y));
+  for (const i of thin) { cells[i] = '#'; roomOf[i] = -1; }
 }
 
 /**
