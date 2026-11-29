@@ -1,5 +1,6 @@
 import type { RoomSpec } from '../plan';
 import type { RoomRole } from '../types';
+import { bladeCorridor } from './bladeCorridor';
 import { compartments } from './compartments';
 
 /**
@@ -96,7 +97,20 @@ export function bladeRooms(g: BladeGrid, roles0: readonly RoomRole[], specs0: re
       const i = piece[n] as number, cx = i % W, cy = (i - cx) / W;
       for (const [nx, ny] of [[cx + 1, cy], [cx - 1, cy], [cx, cy + 1], [cx, cy - 1]] as const) if (free(nx, ny) && !seen.has(at(nx, ny))) { seen.add(at(nx, ny)); piece.push(at(nx, ny)); }
     }
-    const { rooms, walls } = compartments(piece, W);
+    // Its corridor where it is wide enough (bladeCorridor.ts), from a corridor across its root toward its tip; the rest
+    // cut into compartments, walked through past the corridor's end.
+    const hallAt = (i: number): boolean => cells[i] === '_' && roles[roomOf[i] ?? -1] === 'hall';
+    const sources = piece.filter((i) => [1, -1, W, -W].some((d) => cells[i + d] === '#' && hallAt(i + 2 * d)));
+    const tip = piece.reduce((b, i) => ((far[i] ?? 0) > (far[b] ?? 0) ? i : b), piece[0] as number);
+    const hall = bladeCorridor(piece, W, sources, tip), inHall = new Set(hall);
+    if (hall.length > 0) {
+      const top = roles.length, bottom = top + 1;
+      roles.push('hall', 'hall');
+      for (const i of hall) { const px = i % W, py = (i - px) / W; setFloor(px, py, top); roomOf[at(px, mirror(py))] = bottom; }
+      for (const i of hall) for (const j of [i - 1, i + 1, i - W, i + W, i - W - 1, i - W + 1, i + W - 1, i + W + 1]) if (!inHall.has(j) && free(j % W, (j - (j % W)) / W)) setWall(j % W, (j - (j % W)) / W);
+    }
+    const rest = piece.filter((i) => free(i % W, (i - (i % W)) / W));
+    const { rooms, walls } = compartments(rest, W);
     for (const i of walls) setWall(i % W, (i - (i % W)) / W);
     for (const room of rooms) {
       // (Each connected part of it its own room.)
