@@ -7,7 +7,7 @@
               as the crystal veins (palette set "crystal")
   fuel        orange jerry cans with a hazard band and a glowing cap; barrels from .m up
   missile     slim grey missiles with red noses on a cradle; the large stack a two-high rack
-  sidearm, rifle, ion_pistol, blade   the crew's weapon model lying on its side; .m two of them, .l on a weapon crate
+  hand weapons   the crew's weapon model lying on its side (.s); two or more are a weapon crate with one on its lid (.l)
 
 Grid frame and scale as items.py (STACK_K, HELD_K); each stack fits inside one tile."""
 import math
@@ -258,6 +258,7 @@ def missiles(m, size):
 
 # ---- hand weapons ------------------------------------------------------------------------------------------------------
 
+# A weapon has no medium stack: one lies loose (.s, its UI icon too), two or more are the crate (.l).
 # weapon: (scale on the deck, crate (length, width, height, side, top), held scale[, side it lies on]). The crate's colour is
 # picked against the weapon's own, so the weapon on its lid reads: grey guns on olive or brown, pale and bright ones on steel or slate.
 WEAPONS = {"sidearm": (1.45, (0.46, 0.3, 0.1, "jacketD", "jacket"), 1.0),
@@ -288,9 +289,6 @@ def weapon(name):
             gun_flat(m, build, (0, 0, 0), 0.4, hk)
         elif size == "s":
             gun_flat(m, build, (0, 0, 0), 0.35, k, side)
-        elif size == "m":
-            gun_flat(m, build, (-0.04, -0.11, 0), 0.25, k, side)
-            gun_flat(m, build, (0.04, 0.12, 0), 0.5, k, side)
         else:                                                           # a weapon crate, one of them on its lid
             m.box((0, 0, 0), (cl, cw, ch), cs, top=ct, rz=0.35, base=True, bevel=0.01)
             for s in (-1, 1):
@@ -303,4 +301,4 @@ def weapon(name):
 
 SPRITES = (jobs("parts", parts) + jobs("iron_ore", iron_ore) + jobs("rare_ore", rare_ore)
            + jobs("energy_crystal", energy_crystal) + jobs("fuel", fuel)
-           + jobs("missile", missiles) + [j for w in WEAPONS for j in jobs(w, weapon(w))])
+           + jobs("missile", missiles) + [j for w in WEAPONS for j in jobs(w, weapon(w), ("s", "l"))])
