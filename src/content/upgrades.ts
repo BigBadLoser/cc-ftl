@@ -58,9 +58,5 @@ export const upgradeResearch = {
     name: 'Hardened housing', description: 'A weapon upgrade: the gun takes half damage from hits and ion.', category: 'defence',
     cost: cost(10, 3), work: sized(0.625), unlocks: ['blueprint.upg_housing'], requires: [],
   },
-  'research.weapon.flak': {
-    name: 'Flak cannon', description: 'A gun that fires hull scrap: a spread of weak pellets that each strip a shield layer, and shoot down drones.', category: 'defence',
-    cost: cost(14, 3), work: sized(0.75), unlocks: ['module.flakCannon'], requires: [],
-  },
   ...behaviourResearch,
 } satisfies Record<string, ResearchDef>;

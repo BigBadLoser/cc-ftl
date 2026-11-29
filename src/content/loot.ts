@@ -55,3 +55,6 @@ export const loot = {
 
 /** What stripping a computer (console, helm, research module) may turn up besides scrap: a data core at `chance`. Used as a module's `salvageExtra`. */
 export const cores = (chance: number): NonNullable<ModuleDef['salvageExtra']> => [{ item: 'item.data_core', chance }];
+
+/** What stripping a researched-only weapon may turn up besides scrap: its salvaged kit at `chance` (`ItemDef.kitFor`), which installs it without the blueprint. Used as a module's `salvageExtra`. */
+export const kit = (item: string, chance = 0.25): NonNullable<ModuleDef['salvageExtra']> => [{ item, chance }];

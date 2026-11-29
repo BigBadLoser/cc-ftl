@@ -108,6 +108,14 @@ them.
 
 The charge time is for a gunner at skill 0. Every number below is from the game's data and follows rebalances.
 
+**Which guns you start with.** You know the **burst laser** and the **mass driver** from the start. The ion cannon, the
+incendiary launcher, the missile launcher and the flak cannon are **locked** in the build menu until you have their
+blueprint: research the project in the **Defence** band of the research tree (it costs electronics and data cores), or
+buy the blueprint at a military station. Enemies already carry them: raiders fly flak and incendiary launchers, the navy
+and mercenaries missiles and ion cannons. Ammo for them (missiles, hull scrap) is always for sale. A locked gun
+stripped from a wreck may also leave a **salvaged kit**; deliver the kit to the build site and your crew build that one
+gun without its blueprint, using the kit up. Building more of them needs the research.
+
 - **Burst laser** (charges in <Stat kind="weapons" id="weapon.burstLaser" field="chargeSec" unit="s" />): three quick
   shots. Each strips one shield layer; with the shields down it chips hull and modules.
 - **Mass driver** (<Stat kind="weapons" id="weapon.massDriver" field="chargeSec" unit="s" />): one heavy slug that

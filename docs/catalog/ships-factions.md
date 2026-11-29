@@ -10,7 +10,7 @@ fleets, stations) picks one or more *generator styles* to build its hulls. Only 
 |---|---|---|---|---|
 | Wayfarer (Spine Hauler) | `ship.wayfarer` | Balanced start: gun, shield, shuttle, lounge, 4 crew | In game | src/content/ships/wayfarer.ts:11; offered by starterShips.ts / ui/title/ShipPick.svelte |
 | Prospector (Claw) | `ship.prospector` | Miner start: big hold, ore refinery, mining pod, 3 crew | In game | src/content/ships/prospector.ts:11; starterShips.ts |
-| Lancer (Dart) | `ship.lancer` | Fighter start: missile + 2 lasers, Mk II shield, 4 crew | In game | src/content/ships/lancer.ts:10; starterShips.ts |
+| Lancer (Dart) | `ship.lancer` | Fighter start: mass driver + 2 lasers, Mk II shield, 4 crew | In game | src/content/ships/lancer.ts:10; starterShips.ts |
 | Starter ship | `ship.starter` | Original starter; the default for `newGame()` and the sim tests, not offered in the picker | Debug only | src/content/ships/starter.ts:9; sim/newGame.ts default |
 | Debug hull | `ship.debug` | Roomy test hull (55x33): the Wayfarer's systems in three columns of rooms off a 2-wide corridor, with bare floor to spare; `?scenario=stasis` starts on it, `?starter=debug` starts any game on it | Debug only | src/content/ships/debugShip.ts; not in starterShips.ts; app/saves.ts `starterOf` |
 | Raider | `ship.raider` | Hand-made hostile used by debug spawns | Debug only | src/content/ships/raider.ts; main.ts, content/scenario/hooks/log.ts. Real raiders are generated |

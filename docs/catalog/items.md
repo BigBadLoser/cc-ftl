@@ -12,6 +12,7 @@ Sprites exist for many goods that have no item def (copper, alloy, nanites, stim
 | Named cyberware (Halcyon Heart, Neural co-processor, Hawkeye Lens, Titan Arm, Strider Leg, Abyss Lungs, Atlas Frame, Quicksilver, Carapace Weave): no Mk tier, found only | `item.halcyon_heart`, `item.chip_coprocessor`, `item.hawkeye_lens`, `item.titan_arm`, `item.strider_leg`, `item.abyss_lungs`, `item.atlas_frame`, `item.quicksilver`, `item.carapace_weave` | Fitted by surgery like any implant (operates as Mk III, never an urgent pick), shown in the named gold; no source yet | Partial | src/content/implants.ts `named`; sim/crew/implants.ts `isNamedImplant`; icons: their line's model in gold |
 | Data core | `item.data_core` | Research material, never made: from wreck caches (tier 0 up), now and then loose on a wreck, small stacks in lost cargo (deeper), and a chance when a derelict's console, helm or research module is stripped | In game | src/content/items.ts; pools in src/content/loot.ts; `salvageExtra` in modules.ts; sim/loot, sim/salvage/yield.ts |
 | Alien tissue | `item.alien_tissue` | Research material: a pile beside the nest of an infested derelict | In game | src/content/items.ts; pool `wreck.nest` in loot.ts; sim/shipgen/ruinHooks.ts |
+| Salvaged weapon kits (flak cannon, incendiary launcher, ion cannon, missile launcher) | `item.kit.flakCannon`, `item.kit.incendiaryLauncher`, `item.kit.ionCannon`, `item.kit.missileLauncher` | Stripping a locked weapon off a derelict may leave one (25%); delivered to a build site it builds that one weapon without its blueprint and is used up (`ItemDef.kitFor`, `kitNeeded` in sim/modules/blueprints.ts). Placeholder art (the spare parts') | In game | src/content/items.ts; salvageExtra from src/content/weaponGates.ts |
 | Artifact | `item.artifact` | Research material: only in wreck caches from danger tier 6 (deep space), one at a time, rare | In game | src/content/items.ts; pool `wreck.cache` in loot.ts; sim/shipgen/ruinLoot.ts |
 | Hull scrap | `item.scrap_hull` | Stripped from derelicts | In game | src/content/items.ts:7; flak ammo; scrapper -> metal. sim/shipgen/salvage.ts, recipes.ts |
 | Tech scrap | `item.scrap_tech` | Stripped from derelicts | In game | src/content/items.ts:8; scrapper -> electronics, parts |
@@ -87,11 +88,11 @@ Sprites exist for many goods that have no item def (copper, alloy, nanites, stim
 | Name | id | What it does | Status | Where |
 |---|---|---|---|---|
 | Burst laser | `weapon.burstLaser` | Three light shots, each strips a shield layer or chips hull | In game | src/content/weapons.ts:9; module.burstLaser; render/turretView.ts |
-| Mass driver | `weapon.massDriver` | One heavy slug, pierces one shield layer, breaches walls | In game | src/content/weapons.ts:15; module.massDriver; used by raiders and navy, not by any starter |
-| Missile | `weapon.missile` | Guided, ignores shields, point defence can shoot it down, uses item.missile | In game | src/content/weapons.ts:24; module.missileLauncher; Lancer starter |
+| Mass driver | `weapon.massDriver` | One heavy slug, pierces one shield layer, breaches walls | In game | src/content/weapons.ts:15; module.massDriver (known from the start); raiders, navy and the Lancer starter |
+| Missile | `weapon.missile` | Guided, ignores shields, point defence can shoot it down, uses item.missile | In game | src/content/weapons.ts:24; module.missileLauncher (locked: research, blueprint or kit); navy, mercenaries, cartel; no starter |
 | Ion cannon | `weapon.ion` | Drains a shield layer, or disables the module hit for 10 s | In game | src/content/weapons.ts:33; module.ionCannon; sim/systems/ion.ts |
 | Incendiary | `weapon.incendiary` | Little damage, ignites the impact tile and neighbours | In game | src/content/weapons.ts:39; module.incendiaryLauncher; sim/systems/fire.ts |
-| Flak cannon | `weapon.flak` | Scrap-shot spread, each pellet strips a shield layer | Partial: blueprint gated | src/content/weapons.ts:46; module.flakCannon; needs research.weapon.flak; no ship fields it |
+| Flak cannon | `weapon.flak` | Scrap-shot spread, each pellet strips a shield layer | In game: blueprint gated | src/content/weapons.ts:46; module.flakCannon; research.weapon.flak, a bought blueprint or a salvaged kit; raiders and pirate dens field it |
 
 ## Crops
 

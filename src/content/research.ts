@@ -1,5 +1,6 @@
 import type { ResearchDef } from '../sim';
 import { upgradeResearch } from './upgrades';
+import { weaponResearch } from './researchWeapons';
 import { MK2_WORK, MK3_WORK, sized } from './researchPace';
 
 /**
@@ -61,4 +62,4 @@ const DRONES: Record<string, ResearchDef> = {
   },
 };
 
-export const research: Record<string, ResearchDef> = { ...Object.fromEntries(FAMILIES.flatMap((f) => [project(f, 2), project(f, 3)])), ...DRONES, ...upgradeResearch };
+export const research: Record<string, ResearchDef> = { ...Object.fromEntries(FAMILIES.flatMap((f) => [project(f, 2), project(f, 3)])), ...DRONES, ...weaponResearch, ...upgradeResearch };

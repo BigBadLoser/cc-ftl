@@ -1,4 +1,4 @@
-import { CrewC, DeadC, blueprintVenue, hullLoad, isBlueprintKnown, ModuleC, PositionC, roomTiles, type ModuleDef, type Sim } from '../sim';
+import { CrewC, DeadC, blueprintVenue, hullLoad, canBuild, ModuleC, PositionC, roomTiles, type ModuleDef, type Sim } from '../sim';
 import { moduleNameOf } from '../sim/upgrades/stats';
 import { buildRobotBay } from './robotSnapshot';
 import { buildDroneBay } from './droneSnapshot';
@@ -66,6 +66,7 @@ const familyOf = (id: string): string => id.replace(/\.mk\d$/, '');
 
 export function buildModuleDefs(sim: Sim): UiModuleDef[] {
   const mods = sim.content.modules;
+  const ship = homeShip(sim);
   return Object.entries(mods).filter(([, d]) => d.buildable !== false && !isGroundMount(d) && !isLandingPad(d)).map(([id, d]) => {
     const family = familyOf(id);
     const tiered = !!d.blueprint || Object.keys(mods).some((o) => o !== id && familyOf(o) === id);
@@ -83,7 +84,7 @@ export function buildModuleDefs(sim: Sim): UiModuleDef[] {
       tier: tiered ? TIER_NAME[d.blueprint?.tier ?? 1] ?? null : null,
       group: d.buildGroup ?? (tiered ? family : null),
       variantLabel: d.variantLabel ?? null,
-      locked: !isBlueprintKnown(sim, id),
+      locked: !canBuild(sim, ship, id),
       lockHint: d.blueprint ? `Blueprint: ${blueprintVenue(d) === 'military' ? 'military' : 'research'} stations` : null,
     };
   });
