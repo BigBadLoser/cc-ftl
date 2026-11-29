@@ -187,7 +187,7 @@ describe('new urgent alerts', () => {
     const home = homeShip(sim);
     const core = sim.world.query(ModuleC).find((i) => sim.content.modules[sim.world.get(i, ModuleC)!.def]?.aiCore && shipIdOf(sim, sim.world.get(i, ModuleC)) === home);
     if (core === undefined) return; // this start has no AI core
-    sim.world.add(core, HackedC, { by: 'rogue', tick: 0, hacker: 0 });
+    sim.world.add(core, HackedC, { by: 'rogue', tick: 0 });
     const back = deserialize(serialize(sim), content);
     const al = createAlerts(back);
     al.sync();

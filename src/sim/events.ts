@@ -213,7 +213,6 @@ export type SimEvent =
   /** Zealot raiders held a ship's AI core long enough: it was torn out and lost (its robots go inert). */
   | { type: 'core.torn'; ship: number }
   /** A held hack lent the robot to `faction` (or it went back to its own side). */
-  | { type: 'robot.flipped'; crew: number; faction: Faction }
   /** A robot bay finished assembling a robot (its home bay). */
   | { type: 'robot.assembled'; crew: number; bay: number; ship: number }
   | { type: 'vehicle.assembled'; vehicle: number; bay: number; ship: number }

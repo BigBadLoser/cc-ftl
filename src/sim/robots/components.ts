@@ -8,7 +8,7 @@ import type { Faction } from '../combat/components';
 export interface CoreLink {
   /** Home ship (`ShipC` entity id). */
   ship: number;
-  /** The faction the robot was built for; a held hack lends it to the hacker's side, and it returns to this. */
+  /** The faction the robot was built for; it only ever acts for this side. */
   faction: Faction;
 }
 export const CoreLinkC = defineComponent<CoreLink>('coreLink');
@@ -32,13 +32,12 @@ export interface Wreck {
 export const WreckC = defineComponent<Wreck>('wreck');
 
 /**
- * On an AI core module that was hacked: it no longer runs anything for its owners. While `hacker` (a crew member of
- * `by`) stays at the core, its linked robots fight for `by`; once the hacker leaves (0) they go inert. Re-hackable.
+ * On an AI core module that was hacked: it is shut down for good (#630). Its linked robots go inert and stay inert; robots never
+ * switch sides. `by` is the side whose crew hacked it.
  */
 export interface Hacked {
   by: Faction;
   tick: number;
-  hacker: number;
 }
 export const HackedC = defineComponent<Hacked>('hacked');
 

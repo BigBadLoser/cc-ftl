@@ -362,8 +362,6 @@ export const MEND_MIN_SKILL = 2;
 export const EMPTY_CHARGE_MULT = 0.3;
 /** A robot heads for its bay to be repaired below this hp fraction (when the ship has repair items). */
 export const BAY_REPAIR_BELOW = 0.5;
-/** Hold: a hacker keeps a hacked core while within this many tiles (Chebyshev) of its footprint. */
-export const HACK_HOLD_RADIUS = 1;
 
 // --- EVA ---
 /** Air (kPa) under which a tile counts as thin: unsuited crew avoid it, a suit's tank is in use there. */

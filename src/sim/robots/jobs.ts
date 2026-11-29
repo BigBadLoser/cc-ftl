@@ -34,7 +34,7 @@ function mendWanted(sim: Sim, robot: number, shipId: number): boolean {
 
 /**
  * Keep or drop a robot job (autojobs). null = not a robot job. mend follows its robot; salvage lasts while the wreck
- * does; hack lasts while its (drafted, standing-by) hacker still holds it and the core is not hacked yet.
+ * does; hack lasts while its (drafted, standing-by) hacker still works it and the core is not hacked yet.
  */
 export function keepRobotJob(sim: Sim, jobId: number, job: Job): boolean | null {
   const target = job.target ?? 0;
@@ -49,7 +49,7 @@ export function keepRobotJob(sim: Sim, jobId: number, job: Job): boolean | null 
   if (job.kind === 'salvage') return sim.world.has(target, WreckC) && !sim.world.has(target, CarriedC);
   if (job.kind === 'hack') {
     const by = job.reservedBy;
-    const ok = sim.world.has(target, ModuleC) && !sim.world.get(target, HackedC)?.hacker && by !== 0
+    const ok = sim.world.has(target, ModuleC) && !sim.world.has(target, HackedC) && by !== 0
       && sim.world.get(by, AssignmentC)?.jobId === jobId && sim.world.get(by, DraftedC)?.target === null;
     return ok;
   }
@@ -122,15 +122,15 @@ export function performSalvage(sim: Sim, job: Job, speed: number): WorkResult {
   return 'done';
 }
 
-/** Hack: progress at workSpeed x (1 + SKILL_STEP x (hacking - HACK_MIN_SKILL)); when complete the core is hacked for the hacker's side. */
+/** Hack: progress at workSpeed x (1 + SKILL_STEP x (hacking - HACK_MIN_SKILL)); when complete the core is shut down for good (#630). */
 export function performHack(sim: Sim, crew: number, job: Job, speed: number): WorkResult {
   const core = job.target ?? 0;
   const m = sim.world.get(core, ModuleC);
-  if (!m || sim.world.get(core, HackedC)?.hacker) return 'done';
+  if (!m || sim.world.has(core, HackedC)) return 'done';
   job.progress = Math.min(job.work, job.progress + speed * (1 + SKILL_STEP * Math.max(0, skillOf(sim, crew, 'hacking') - HACK_MIN_SKILL)));
   if (job.progress < job.work) return 'working';
   const by = sim.world.get(crew, AllegianceC)?.faction ?? 'player';
-  sim.world.add(core, HackedC, { by, tick: sim.tick, hacker: crew });
+  sim.world.add(core, HackedC, { by, tick: sim.tick });
   sim.events.emit({ type: 'core.hacked', moduleId: core, ship: shipIdOf(sim, m), by });
   return 'done';
 }

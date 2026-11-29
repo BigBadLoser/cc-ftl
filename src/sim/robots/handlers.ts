@@ -46,7 +46,7 @@ export const robotHandlers: { [T in RobotCommand]: Handler<T> } = {
     const m = sim.world.get(cmd.module, ModuleC);
     const def = m && sim.content.modules[m.def];
     if (!m || !def?.aiCore || m.hp <= 0) return reject(sim, cmd.type, 'badTarget');
-    if (sim.world.get(cmd.module, HackedC)?.hacker) return reject(sim, cmd.type, 'alreadyHacked');
+    if (sim.world.has(cmd.module, HackedC)) return reject(sim, cmd.type, 'alreadyHacked');
     if (!factionsHostile(sim.world.get(cmd.id, AllegianceC)?.faction, shipById(sim, shipIdOf(sim, m))?.faction)) return reject(sim, cmd.type, 'notHostile');
     if (shipIdOf(sim, pos) !== shipIdOf(sim, m)) return reject(sim, cmd.type, 'notAboard');
     let plan: { x: number; y: number; steps: { x: number; y: number }[] } | null = null;

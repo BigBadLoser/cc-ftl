@@ -69,7 +69,7 @@ const fireless = new WeakMap<object, number>();
  *  - rescue (medical): one per downed, unstabilized crew member while a free bed exists (a prisoner ranks last and a still-fighting enemy is never taken by the other side's crew: crew/care.ts);
  *  - aid (medical): one per bleeding crew member on their feet, following them, dropped once the bleeding stops (crew/body.ts `isBleeding`);
  *  - tend (medical): one per medical bed with a patient in it, dropped when they leave it (crew/treatment.ts `bedsToTend`);
- *  - robots (robots/jobs): mend damaged robots, salvage wrecks; ordered hacks are dropped once their hacker lets go.
+ *  - robots (robots/jobs): mend damaged robots, salvage wrecks; ordered hacks are dropped once their hacker stops.
  * Jobs are keyed by (kind, tile) or (kind, target) so none is duplicated.
  */
 export function autoJobsSystem(sim: Sim): void {

@@ -212,7 +212,7 @@ describe('AI control and capture', () => {
     for (const r of robotsOn(sim, 2)) expect(sim.world.has(r, InertC)).toBe(true);
   });
 
-  it('an engineer hacks the core (a job, not instant): its robots fight for the player while the hacker holds it, then go inert', () => {
+  it('an engineer hacks the core (a job, not instant): it shuts down for good and its robots go inert, never switching sides', () => {
     const sim = setup();
     const eng = crewOn(sim, 1).find((i) => roleOf(sim, i) === 'role.engineer')!;
     const c = sim.world.get(core(sim), ModuleC)!;
@@ -223,23 +223,20 @@ describe('AI control and capture', () => {
     run(sim, 100);
     expect(sim.world.has(core(sim), HackedC)).toBe(false);
     const out = run(sim, 1000, () => sim.world.has(core(sim), HackedC));
-    expect(sim.world.get(core(sim), HackedC)).toMatchObject({ by: 'player', hacker: eng });
+    expect(sim.world.get(core(sim), HackedC)).toMatchObject({ by: 'player' });
     expect(eventsOf(out, 'core.hacked')).toHaveLength(1);
-    const flip = run(sim, 2);
-    expect(eventsOf(flip, 'robot.flipped')).toHaveLength(robots.length);
-    for (const r of robots) {
-      expect(sim.world.get(r, AllegianceC)!.faction).toBe('player');
-      expect(sim.world.has(r, InertC)).toBe(false);
-    }
-    sim.enqueue({ type: 'crew.hack', id: crewOn(sim, 1)[0]!, module: core(sim) });
-    expect(eventsOf(run(sim, 1), 'command.rejected')).toHaveLength(1); // held: nothing to hack
-    teleport(sim, eng, 2, ...local(sim, 2, 15, 5)); // the hacker walks away: the hold breaks
+    for (const r of robots) sim.world.remove(r, StunC);
     run(sim, 2);
-    expect(sim.world.get(core(sim), HackedC)!.hacker).toBe(0);
     for (const r of robots) {
       expect(sim.world.get(r, AllegianceC)!.faction).toBe('rogue');
       expect(sim.world.has(r, InertC)).toBe(true);
     }
+    sim.enqueue({ type: 'crew.hack', id: crewOn(sim, 1)[0]!, module: core(sim) });
+    expect(eventsOf(run(sim, 1), 'command.rejected')).toHaveLength(1); // shut down: nothing left to hack
+    teleport(sim, eng, 2, ...local(sim, 2, 15, 5)); // the hacker walks away: the core stays down
+    run(sim, 20);
+    expect(sim.world.has(core(sim), HackedC)).toBe(true);
+    for (const r of robots) expect(sim.world.has(r, InertC)).toBe(true);
   });
 });
 
