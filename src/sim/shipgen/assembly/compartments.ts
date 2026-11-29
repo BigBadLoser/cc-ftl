@@ -28,17 +28,17 @@ function bestCut(part: readonly number[], W: number): { line: number[]; parts: n
     for (let c = lo + 2; c <= hi - 2; c++) {
       const line = part.filter((_, k) => (axis === 0 ? xs[k] : ys[k]) === c);
       if (line.length === 0) continue;
-      const on = new Set(line), parts = components(part.filter((i) => !on.has(i)), W);
-      if (parts.length < 2 || parts.some((p) => p.length < MIN)) continue;
-      const big = Math.max(...parts.map((p) => p.length)), score = line.length * 4 + big / 4;
-      if (!best || score < best.score) best = { line, parts, score };
+      const on = new Set(line), split = parts(part.filter((i) => !on.has(i)), W);
+      if (split.length < 2 || split.some((p) => p.length < MIN)) continue;
+      const big = Math.max(...split.map((p) => p.length)), score = line.length * 4 + big / 4;
+      if (!best || score < best.score) best = { line, parts: split, score };
     }
   }
   return best;
 }
 
 /** `tiles` split into their 4-connected parts. */
-function components(tiles: readonly number[], W: number): number[][] {
+export function parts(tiles: readonly number[], W: number): number[][] {
   const left = new Set(tiles), out: number[][] = [];
   for (const t of tiles) {
     if (!left.has(t)) continue;

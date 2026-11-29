@@ -1,7 +1,7 @@
 import type { RoomSpec } from '../plan';
 import type { RoomRole } from '../types';
 import { bladeCorridor } from './bladeCorridor';
-import { compartments } from './compartments';
+import { compartments, parts } from './compartments';
 
 /**
  * A raider's blade rooms (PROTOTYPE, #581): rooms only where something stands. The ship's guns stand in the blades' tips,
@@ -15,6 +15,9 @@ export interface BladeGrid { cells: string[]; roomOf: Int16Array; floor: Uint8Ar
 
 /** Floor steps from the body inside which a gun room may not reach (the blade's root stays crawlway). */
 const ROOT = 2;
+
+/** A side corridor's width (floor tiles out from the body's wall), and the smallest scrap of floor left a room of its own. */
+const FLANK = 3, SCRAP = 15;
 
 /** Steps a gun room grows past where it first holds its gun. */
 const SLACK = 1;
@@ -102,12 +105,24 @@ export function bladeRooms(g: BladeGrid, roles0: readonly RoomRole[], specs0: re
     const hallAt = (i: number): boolean => cells[i] === '_' && roles[roomOf[i] ?? -1] === 'hall';
     const sources = piece.filter((i) => [1, -1, W, -W].some((d) => cells[i + d] === '#' && hallAt(i + 2 * d)));
     const tip = piece.reduce((b, i) => ((far[i] ?? 0) > (far[b] ?? 0) ? i : b), piece[0] as number);
-    const hall = bladeCorridor(piece, W, sources, tip), inHall = new Set(hall);
-    if (hall.length > 0) {
+    // The side corridor first: along the outside of the body's wall (FLANK wide), from where it meets a corridor; the
+    // blade's own corridor branches off it.
+    const inPiece = new Set(piece), flankAll = new Set(piece.filter((i) => (far[i] ?? 0) < FLANK)), flank: number[] = sources.filter((i) => flankAll.has(i));
+    for (let n = 0, seen = new Set(flank); n < flank.length; n++) for (const j of [1, -1, W, -W].map((d) => (flank[n] as number) + d)) if (flankAll.has(j) && !seen.has(j)) { seen.add(j); flank.push(j); }
+    const inHall = new Set([...flank, ...bladeCorridor(piece, W, flank.length > 0 ? flank : sources, tip)]);
+    // (Scraps of floor too small for a room, between the corridor and the hull, the corridor's too.)
+    const ring = (): number[] => [...inHall].flatMap((i) => [i - 1, i + 1, i - W, i + W, i - W - 1, i - W + 1, i + W - 1, i + W + 1]).filter((j) => inPiece.has(j) && !inHall.has(j));
+    for (let pass = 0; pass < 2 && inHall.size > 0; pass++) {
+      const wall = new Set(ring());
+      for (const scrap of parts(piece.filter((i) => !inHall.has(i) && !wall.has(i)), W)) if (scrap.length < SCRAP) for (const i of scrap) { inHall.add(i); for (const j of [i - 1, i + 1, i - W, i + W]) if (wall.has(j)) inHall.add(j); }
+      // (Wall left standing alone in it, a pillar, its floor too.)
+      for (const j of ring()) if ([j - 1, j + 1, j - W, j + W].filter((k) => inHall.has(k)).length >= 3) inHall.add(j);
+    }
+    if (inHall.size > 0) {
       const top = roles.length, bottom = top + 1;
       roles.push('hall', 'hall');
-      for (const i of hall) { const px = i % W, py = (i - px) / W; setFloor(px, py, top); roomOf[at(px, mirror(py))] = bottom; }
-      for (const i of hall) for (const j of [i - 1, i + 1, i - W, i + W, i - W - 1, i - W + 1, i + W - 1, i + W + 1]) if (!inHall.has(j) && free(j % W, (j - (j % W)) / W)) setWall(j % W, (j - (j % W)) / W);
+      for (const i of inHall) { const px = i % W, py = (i - px) / W; setFloor(px, py, top); roomOf[at(px, mirror(py))] = bottom; }
+      for (const j of ring()) if (free(j % W, (j - (j % W)) / W)) setWall(j % W, (j - (j % W)) / W);
     }
     const rest = piece.filter((i) => free(i % W, (i - (i % W)) / W));
     const { rooms, walls } = compartments(rest, W);
