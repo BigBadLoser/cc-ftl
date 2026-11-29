@@ -94,8 +94,6 @@
   let fightReport = $state<UiFightReport | null>(null);
   let jobsOpen = $state(false);
   let researchOpen = $state(false);
-  /** The home ship has a research module: the nav strip shows the research button. */
-  let hasLab = $state(false);
   let jobCount = $state(0);
   let priorities = $state(false);
   let toast = $state<string | null>(null);
@@ -169,8 +167,7 @@
       () => mq.removeEventListener('change', onMq),
       api.snapshot.subscribe((s) => (snap = s)),
       api.jobs.subscribe((j) => (jobCount = j.active.length)),
-      api.research.subscribe((r) => { hasLab = r.labs > 0; if (!hasLab) researchOpen = false; }),
-      api.toast.subscribe((t) => (toast = t)),
+            api.toast.subscribe((t) => (toast = t)),
       api.fightReport.subscribe((r) => (fightReport = r)),
       api.starmap.subscribe((m) => (star = m)),
       api.deploy.subscribe((d) => (deploy = d)),
@@ -241,6 +238,7 @@
       openReport(); // the toolbar's bug button is hidden during a fight; the key always works
     }
     else if (keymap.matches(e, 'view.starmap')) { if (!mapLocked) { focusNode = null; mapOpen = !mapOpen; } }
+    else if (keymap.matches(e, 'view.research')) { if (!fightHud) researchOpen = !researchOpen; }
     else if (keymap.matches(e, 'combat.stations')) { if (!mapOpen && !deploy && combat.player) toggleStations(); }
   }
   /** Esc: close the top panel, else cancel the tool, aim or selection, else open the menu. A pinned window ignores Esc. */
@@ -297,7 +295,7 @@
     {mapOpen} {mapLocked} onMap={() => { focusNode = null; mapOpen = !mapOpen; }}
     {overviewOpen} {stockOpen} prioritiesOpen={priorities}
     {jobsOpen} {jobCount} onJobs={() => (jobsOpen = !jobsOpen)}
-    {hasLab} {researchOpen} onResearch={() => (researchOpen = !researchOpen)}
+    {researchOpen} onResearch={() => (researchOpen = !researchOpen)}
     onOverview={() => (overviewOpen = !overviewOpen)}
     onCrew={() => (priorities = !priorities)}
     onStock={() => (stockOpen = !stockOpen)}

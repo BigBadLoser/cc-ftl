@@ -35,6 +35,17 @@ describe('key map', () => {
     expect(km.matches(press('ArrowUp', true), 'cam.up')).toBe(false);
   });
 
+  it('has a Research screen key on a free default that rebinds like the Starmap key', () => {
+    const { m, s } = memory();
+    const km = createKeymap(() => s);
+    expect(km.keys('view.research')).toEqual(['KeyT']);
+    expect(km.matches(press('KeyT'), 'view.research')).toBe(true);
+    km.bind('view.research', 0, 'KeyY');
+    expect(JSON.parse(m.get(KEYS_STORE)!)).toEqual({ 'view.research': ['KeyY'] });
+    expect(createKeymap(() => s).matches(press('KeyY'), 'view.research')).toBe(true);
+    expect(createKeymap(() => s).matches(press('KeyT'), 'view.research')).toBe(false);
+  });
+
   it('rebinds, persists only the changes, and resets per group or all', () => {
     const { m, s } = memory();
     const km = createKeymap(() => s);

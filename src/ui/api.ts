@@ -344,7 +344,7 @@ export interface UiResearchNode {
   parents: string[];
   project: boolean;
   status: 'known' | 'open' | 'queued' | 'active' | 'locked';
-  pos: number | null;
+  pos: number | null; blocker: string | null; /* `queueBlocker`'s reason the sim would refuse it now */
   /** The module def the node is about (its art, footprint, stats). */
   module: string;
   /** "Power · 2x3". */

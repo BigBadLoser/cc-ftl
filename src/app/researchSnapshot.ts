@@ -1,5 +1,5 @@
 import { researchMinutes } from '../content/researchPace';
-import { JobC, ResearchC, homeShip, isBlueprintKnown, isResearchDone, labsOf, reservations, stockOn, type ModuleDef, type Sim } from '../sim';
+import { JobC, ResearchC, homeShip, isBlueprintKnown, isResearchDone, labsOf, queueBlocker, reservations, stockOn, type ModuleDef, type Sim } from '../sim';
 import type { UiResearch, UiResearchNode, UiResearchStat } from '../ui/api';
 
 const NONE: UiResearch = { ship: 0, labs: 0, workers: 0, bands: [], nodes: [], queue: [] };
@@ -57,7 +57,7 @@ export function buildResearch(sim: Sim): UiResearch {
       if (unlockedBy.has(q) || nodes.has(`root:${q}`) || !mods[q]) continue;
       const m = mods[q] as ModuleDef;
       nodes.set(`root:${q}`, {
-        id: `root:${q}`, name: m.name, band: d.category, parents: [], project: false, status: isBlueprintKnown(sim, q) ? 'known' : 'locked', pos: null,
+        id: `root:${q}`, name: m.name, band: d.category, parents: [], project: false, status: isBlueprintKnown(sim, q) ? 'known' : 'locked', pos: null, blocker: null,
         module: q, sub: sub(m), stats: statLines(m, undefined), cost: [], seconds: 0, progress: 0,
       });
     }
@@ -93,7 +93,7 @@ export function buildResearch(sim: Sim): UiResearch {
     const pos = queue.indexOf(id);
     const st = resolve(id);
     nodes.set(id, {
-      id, name: d.name, band: d.category, parents: (d.requires ?? []).map(nodeOf), project: true, status: st, pos: pos < 0 ? null : pos,
+      id, name: d.name, band: d.category, parents: (d.requires ?? []).map(nodeOf), project: true, status: st, pos: pos < 0 ? null : pos, blocker: queueBlocker(sim, ship, id),
       module: d.unlocks[0] ?? '', sub: sub(unlocked), stats: unlocked ? statLines(unlocked, below) : [],
       cost: d.cost.map((c) => ({ item: c.item, name: sim.content.items[c.item]?.name ?? c.item, count: c.count, have: have(c.item) })),
       seconds: Math.round(researchMinutes(d.work) * 60), progress: st === 'active' && r ? Math.min(1, r.progress / d.work) : 0,

@@ -3,7 +3,7 @@ import type { UiResearchNode } from './api';
 import { CHILD_GUTTER, COL, researchTime, NODE_H, NODE_W, PAD_X, ROW, TRUNK_GUTTER, layoutResearch, type Link, type PlacedNode } from './researchLayout';
 
 const node = (id: string, band: string, parents: string[], status: UiResearchNode['status'] = 'open', extra: Partial<UiResearchNode> = {}): UiResearchNode => ({
-  id, name: id, band, parents, project: parents.length > 0, status, pos: null, module: id, sub: '', stats: [], cost: [], seconds: 0, progress: 0, ...extra,
+  id, name: id, band, parents, project: parents.length > 0, status, pos: null, blocker: null, module: id, sub: '', stats: [], cost: [], seconds: 0, progress: 0, ...extra,
 });
 const bands = [{ id: 'a', name: 'A' }, { id: 'b', name: 'B' }];
 const find = (l: ReturnType<typeof layoutResearch>, id: string): PlacedNode => l.nodes.find((p) => p.node.id === id) as PlacedNode;

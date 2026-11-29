@@ -42,7 +42,8 @@
 <div class="rt legacy" data-testid="research-panel" role="dialog" aria-label="Research">
   <div class="top">
     <Icon name="research" size={18} /><b>Research</b>
-    <span class="chip" data-testid="research-labs">{rs.labs} {rs.labs === 1 ? 'module' : 'modules'}</span>
+    {#if rs.labs > 0}<span class="chip" data-testid="research-labs">{rs.labs} {rs.labs === 1 ? 'module' : 'modules'}</span>
+    {:else}<span class="chip warn" data-testid="research-labs">No research module: build one to start (Systems tab)</span>{/if}
     <span class="chip p">Game paused</span>
     <button class="x" aria-label="Close" data-testid="research-close" onclick={onClose}><Icon name="close" size={20} /></button>
   </div>
@@ -57,6 +58,7 @@
   .top { display: flex; align-items: center; gap: 10px; padding: 0 12px; border-bottom: 1px solid var(--amber); color: var(--amber); }
   .top b { font: 700 17px var(--head-font); letter-spacing: 0.06em; text-transform: uppercase; }
   .chip { font-size: 11px; color: #ffe2a6; border: 1px solid var(--amber); padding: 1px 6px; }
+  .chip.warn { border-color: var(--red); color: var(--red); }
   .chip.p { border-color: var(--build-line-hi); color: var(--build-dim); }
   .x { margin-left: auto; min-width: 30px; width: 30px; min-height: 30px; height: 30px; padding: 0; display: inline-flex; align-items: center; justify-content: center; color: var(--amber); background: transparent; border-color: transparent; }
   .x:hover { border-color: var(--amber); }
