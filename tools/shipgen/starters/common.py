@@ -30,7 +30,7 @@ SIZES = {
     'bed': (1, 2), 'med_bed': (1, 2), 'galley': (2, 1), 'mess_table': (2, 1), 'hydroponics': (2, 1), 'fabricator': (2, 1),
     'storage': (1, 1), 'storage_locker': (1, 1), 'storage_rack': (2, 1), 'storage_pallet': (2, 2), 'storage_ore': (2, 2),
     'storage_ore_large': (3, 2), 'lifeSupport': (1, 2), 'reactor': (2, 2), 'shieldGen': (2, 2), 'shieldGen.mk2': (2, 3),
-    'burstLaser': (2, 2), 'missileLauncher': (3, 3), 'massDriver': (3, 3), 'helm': (3, 2), 'shieldConsole': (3, 2), 'weaponsConsole': (2, 2),
+    'burstLaser': (2, 2), 'missileLauncher': (3, 3), 'helm': (3, 2), 'shieldConsole': (3, 2), 'weaponsConsole': (2, 2),
     'refinery': (3, 4), 'pod_bay': (3, 3), 'vehicle_bay': (4, 5),
 }
 

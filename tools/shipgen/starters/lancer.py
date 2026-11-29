@@ -2,7 +2,7 @@
 from common import *  # noqa: F401,F403
 
 CREW = ['role.gunner', 'role.gunner', 'role.pilot', 'role.engineer']
-HOLD = [STOCK_BUILD, [{'item': 'item.metal', 'count': 60}, {'item': 'item.ice', 'count': 10}, {'item': 'item.ration', 'count': 12}], STOCK_ARMS]
+HOLD = [STOCK_BUILD, [{'item': 'item.metal', 'count': 60}, {'item': 'item.ice', 'count': 10}, {'item': 'item.missile', 'count': 16}, {'item': 'item.ration', 'count': 12}], STOCK_ARMS]
 ST = [('storage', {'stock': HOLD[0]}), ('storage', {'stock': HOLD[1]}), ('storage', {'stock': HOLD[2]})]
 
 
@@ -67,10 +67,10 @@ def gem():
 
 
 def dart():
-    s = Ship('DART', 39, 23, CREW, 'a long thin dart: the mass driver in its point, crew rooms (two quarters, a sick bay by gun control) down one straight corridor, a laser in each of two tail fins')
+    s = Ship('DART', 39, 23, CREW, 'a long thin dart: the missile in its point, crew rooms (two quarters, a sick bay by gun control) down one straight corridor, a laser in each of two tail fins')
     hull(s, [(x, 11 - min(4, x // 2 + 1), 11 + min(4, x // 2 + 1)) for x in range(2, 8)])
     vline(s, 7, 6, 16)
-    s.section('Gun room (point): the mass driver'); s.m('massDriver', 3, 10); s.lights((5, 9), (5, 13))
+    s.section('Missile room (point): the missile launcher'); s.m('missileLauncher', 3, 10); s.lights((5, 9), (5, 13))
     room(s, 'Corridor', 7, 10, 32, 12).light((9, 11), (16, 11), (23, 11), (30, 11))
     br = room(s, 'Bridge: helm and shield console', 7, 6, 14, 10); br.m('helm', 8, 7); br.m('shieldConsole', 11, 7); br.light((13, 9))
     gc = room(s, 'Gun control and sick bay: the gun console, a med bed', 14, 6, 19, 10); gc.m('weaponsConsole', 15, 7); gc.m('med_bed', 17, 7); gc.light((18, 9))

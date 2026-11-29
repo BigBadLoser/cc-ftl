@@ -38,7 +38,7 @@ you like, **Reroll unlocked** for the rest, and press **Start**.
 |---|---|---|---|
 | **Wayfarer** (Spine Hauler) | Balanced | <Stat kind="tuning" id="starters.wayfarer.crew" />: engineer, gunner, pilot, medic | A burst laser, a shield, a shuttle with its bay, a lounge, a med bed and a fabricator. |
 | **Prospector** (Claw) | Hauler and miner | <Stat kind="tuning" id="starters.prospector.crew" />: pilot and two engineers | A big hold, an ore refinery, a mining pod and one light gun. No shuttle. |
-| **Lancer** (Dart) | Fighter | <Stat kind="tuning" id="starters.lancer.crew" />: two gunners, a pilot, an engineer | A mass driver in the point, a burst laser in each tail fin and a Mk II shield. No shuttle. |
+| **Lancer** (Dart) | Fighter | <Stat kind="tuning" id="starters.lancer.crew" />: two gunners, a pilot, an engineer | A missile launcher in the point, a burst laser in each tail fin, a Mk II shield and <Stat kind="tuning" id="starters.lancer.stock.item.missile" /> missiles. No shuttle. |
 
 All three have a helm, two reactors with a battery bank beside them, engines, life support, a galley that keeps <Stat kind="tuning" id="starters.wayfarer.stock.item.ration" /> rations
 in stock, beds for the whole crew, building materials in storage, a few weapons, <Stat kind="tuning" id="starters.wayfarer.stock.item.fuel" /> jump fuel and a stock of energy

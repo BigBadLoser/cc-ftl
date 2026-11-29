@@ -58,8 +58,8 @@ describe('build catalog', () => {
     const e = (id: string) => entries.find((x) => x.id === id)!;
     expect(e('module.reactor').locked).toBe(false);
     for (const id of ['module.reactor.mk2', 'module.reactor.mk3', 'module.engine.mk2', 'module.shieldGen.mk3']) expect(e(id).locked, id).toBe(true);
-    expect(e('module.reactor.mk2').def!.lockHint).toBe('Blueprint: research stations');
-    expect(e('module.shieldGen.mk2').def!.lockHint).toBe('Blueprint: military stations');
+    expect(e('module.reactor.mk2').def!.lockHint).toBe('Research it, or buy the blueprint at research stations');
+    expect(e('module.shieldGen.mk2').def!.lockHint).toBe('Research it, or buy the blueprint at military stations');
     expect(e('module.reactor').def!.lockHint).toBeNull();
     const fam = entries.filter((x) => x.def?.group === 'module.reactor').map((x) => x.def!.tier);
     expect(fam.sort()).toEqual(['Mk I', 'Mk II', 'Mk III']);

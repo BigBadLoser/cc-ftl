@@ -28,8 +28,7 @@ export interface ShipTemplate {
   apart?: true;
   /** Faction of the ship (default 'player' for newGame, 'hostile' for debug.spawnEnemy). */
   faction?: Faction;
-  /** Role ids of the crew to spawn. */
-  crew?: string[];
+  /** Role ids of the crew to spawn. */ crew?: string[]; /** Blueprints (module def ids) known from the first tick when a game starts on this ship (a starter's own gear). */ blueprints?: string[];
   /** Enemy targeting doctrine (default 'random'). */
   doctrine?: 'weapons' | 'shields' | 'random';
   /**
@@ -236,12 +235,12 @@ export interface ItemDef {
   medicine?: { healMult: number };
   /** Draw this item's sprites (floor stacks, icons) from another item's art (`art` is that item id), for items still waiting for their own. */
   art?: string;
-  kitFor?: string; /** A salvaged module kit (`ModuleDef` id): crew build that module without its blueprint when one is delivered to the site, using the kit up (modules/blueprints.ts `kitNeeded`). */
   /** Base price in credits. Absent = not for sale. Traders add a spread and modifiers on top (see trade/pricing.ts). */
   price?: number;
   /** Quality tier of gear (1 basic, 2 middle grade, 3 the best). Traders' surplus rules sell only up to a tier. */
   tier?: number;
-  cargo?: true; /** A job's sealed cargo (a delivery crate): it stays where it is put on deck, never hauled into storage, loaded or sold. */
+  /** A job's sealed cargo (a delivery crate): it stays where it is put on deck, never hauled into storage, loaded or sold. */
+  cargo?: true;
 }
 
 /** Pose family of a hand weapon's art (which aim/fire/ready/swing clips it has). */

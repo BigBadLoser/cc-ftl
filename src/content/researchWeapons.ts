@@ -3,8 +3,8 @@ import { sized } from './researchPace';
 
 /**
  * Ship weapon projects (DESIGN.md "Research (discussion 1)", issue #380): the burst laser and the mass driver are known from the start; the
- * flak cannon, incendiary launcher, ion cannon and missile launcher each need one of these (or a bought blueprint, `ModuleDef.blueprint`, or a
- * salvaged kit, `ItemDef.kitFor`). Costs are electronics and data cores, work is sized from the Mk II project (researchPace.ts). They hang in the
+ * flak cannon, incendiary launcher, ion cannon and missile launcher each need one of these (or a bought blueprint, `ModuleDef.blueprint`).
+ * Costs are electronics and data cores, work is sized from the Mk II project (researchPace.ts). They hang in the
  * Defence band off the weapon they grow from: light guns from the burst laser, the missile launcher from the mass driver.
  */
 const cost = (electronics: number, cores: number) => [{ item: 'item.electronics', count: electronics }, { item: 'item.data_core', count: cores }];

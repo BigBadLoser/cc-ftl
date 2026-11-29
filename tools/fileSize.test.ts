@@ -23,7 +23,7 @@ const BASELINE: Record<string, number> = {
   'src/render/shuttleView.ts': 405,
   'src/sim/commands.ts': 424,
   'src/sim/galaxy/types.ts': 453,
-  'src/sim/registry.ts': 625,
+  'src/sim/registry.ts': 624,
   'src/sim/shipgen/arranger.ts': 418,
   'src/sim/shipgen/assembly/prefab.ts': 403,
   'src/sim/shipgen/assembly/regions.ts': 500,

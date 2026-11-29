@@ -30,8 +30,8 @@ export const raider = {
   art: { ...scrapper.art, livery: 'livery.raider' },
   architecture: architecture([{ ...role('raider'), weight: { base: 5, perDepth: 0, max: 5 } }, { ...role('gunrunner'), weight: { base: 0, perDepth: 0.3, max: 2 } }]),
   hullFamilies: [{ ...family('raider'), weight: { base: 5, perDepth: 0, max: 5 } }, { ...family('gunrunner'), weight: { base: 0, perDepth: 0.3, max: 2 } }],
-  // Raiders carry the locked guns (#380): scrap-fed flak and fire, a burst laser now and then. No ion, so a salvage kit of flak or incendiary is the early prize.
-  weapons: { light: [{ value: 'module.flakCannon', weight: 2 }, { value: 'module.incendiaryLauncher', weight: 2 }, { value: 'module.burstLaser', weight: 1 }], heavy: [{ value: 'module.massDriver', weight: 1 }] },
+  // Raiders carry the locked guns (#380): scrap-fed flak, and fire from danger 3 (the start area meets mostly flak and a rare burst laser, no harder than the ion mix it replaced).
+  weapons: { light: [{ value: 'module.flakCannon', weight: 8 }, { value: 'module.incendiaryLauncher', weight: 6, minDanger: 3 }, { value: 'module.burstLaser', weight: 1 }], heavy: [{ value: 'module.massDriver', weight: 1 }] },
   // Pirate fits are crude: bolted-on armour, a little coolant.
   upgrades: [{ item: 'item.upg_frag', chance: 0.2 }, { item: 'item.upg_chain', chance: 0.1 }, { item: 'item.upg_housing', chance: 0.3 }, { item: 'item.upg_coolant', chance: 0.15 }],
   stock: [{ item: 'item.scrap_hull', min: 1, max: 4 }, { item: 'item.metal', min: 0, max: 3 }],

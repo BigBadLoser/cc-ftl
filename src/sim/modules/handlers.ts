@@ -11,7 +11,7 @@ import { TICK_HZ } from '../time';
 import { AirlockC, requestAirlock } from './airlock';
 import { ModuleC } from './components';
 import { placementError, spawnModule } from './spawn';
-import { isBuildable, kitNeeded, isKnown } from './blueprints';
+import { isBuildable, isKnown } from './blueprints';
 import { needsFrom } from '../items/materials';
 import { shipGrid } from '../regions';
 
@@ -42,13 +42,12 @@ export const moduleHandlers: { [T in ModuleCommandType]: Handler<T> } = {
   'job.buildModule': (sim, cmd) => {
     if (isWreck(sim, cmd.ship)) return reject(sim, cmd.type, 'wreck');
     if (!isBuildable(sim, cmd.def)) return reject(sim, cmd.type, 'badDef');
-    const kit = kitNeeded(sim, cmd.ship, cmd.def);
-    if (!kit && !isKnown(sim, cmd.def)) return reject(sim, cmd.type, 'unknownBlueprint');
+    if (!isKnown(sim, cmd.def)) return reject(sim, cmd.type, 'unknownBlueprint');
     const err = placementError(sim, cmd.ship, cmd.def, cmd.x, cmd.y, cmd.rot);
     if (err) return reject(sim, cmd.type, err);
     if (findJobAt(sim, cmd.ship, cmd.x, cmd.y)) return reject(sim, cmd.type, 'jobExists');
     const def = sim.content.modules[cmd.def];
-    const needs = needsFrom(kit ? [...(def?.cost ?? []), { item: kit, count: 1 }] : def?.cost);
+    const needs = needsFrom(def?.cost);
     const grid = shipGrid(sim, cmd.ship);
     const rock = def && grid ? footprintTiles(def, cmd.x, cmd.y, cmd.rot).filter((t) => grid.get('struct', t.x, t.y) === Struct.Rock).length : 0;
     const id = sim.world.createEntity();

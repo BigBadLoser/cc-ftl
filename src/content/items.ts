@@ -23,12 +23,6 @@ export const items = {
   'item.data_core': { name: 'Data core', description: 'A salvaged memory core: research material.', tags: ['research', 'components'], stackSize: 10, price: 60, tier: 1 },
   'item.alien_tissue': { name: 'Alien tissue', description: 'A sample cut from an alien nest: research material.', tags: ['research', 'organic'], stackSize: 5, price: 90, tier: 2 },
   'item.artifact': { name: 'Artifact', description: 'A relic of unknown make from deep space: research material.', tags: ['research', 'rare'], stackSize: 2, price: 600, tier: 3 },
-  // Salvaged weapon kits (#380): stripped from a researched-only weapon on a derelict; a kit lets crew build that one weapon without its blueprint (ItemDef.kitFor).
-  // NEEDS ART: they borrow the spare parts' sprites.
-  'item.kit.flakCannon': { name: 'Salvaged flak cannon', description: 'A flak cannon stripped from a wreck. Builds one without its blueprint.', tags: ['kit', 'components'], stackSize: 2, price: 250, tier: 2, art: 'item.parts', kitFor: 'module.flakCannon' },
-  'item.kit.incendiaryLauncher': { name: 'Salvaged incendiary launcher', description: 'An incendiary launcher stripped from a wreck. Builds one without its blueprint.', tags: ['kit', 'components'], stackSize: 2, price: 250, tier: 2, art: 'item.parts', kitFor: 'module.incendiaryLauncher' },
-  'item.kit.ionCannon': { name: 'Salvaged ion cannon', description: 'An ion cannon stripped from a wreck. Builds one without its blueprint.', tags: ['kit', 'components'], stackSize: 2, price: 300, tier: 2, art: 'item.parts', kitFor: 'module.ionCannon' },
-  'item.kit.missileLauncher': { name: 'Salvaged missile launcher', description: 'A missile launcher stripped from a wreck. Builds one without its blueprint.', tags: ['kit', 'components'], stackSize: 2, price: 350, tier: 2, art: 'item.parts', kitFor: 'module.missileLauncher' },
   // Raw ores from asteroid rock: refined at a refinery (metal, electronics). Ice is used as is.
   'item.iron_ore': { name: 'Iron ore', tags: ['raw', 'ore'], stackSize: 100, price: 4 },
   'item.rare_ore': { name: 'Rare ore', tags: ['raw', 'ore'], stackSize: 50, price: 12 },

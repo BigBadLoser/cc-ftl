@@ -1,4 +1,4 @@
-import { CrewC, DeadC, blueprintVenue, hullLoad, canBuild, ModuleC, PositionC, roomTiles, type ModuleDef, type Sim } from '../sim';
+import { CrewC, DeadC, blueprintVenue, hullLoad, isBlueprintKnown, ModuleC, PositionC, roomTiles, type ModuleDef, type Sim } from '../sim';
 import { moduleNameOf } from '../sim/upgrades/stats';
 import { buildRobotBay } from './robotSnapshot';
 import { buildDroneBay } from './droneSnapshot';
@@ -64,9 +64,14 @@ function moduleFacts(d: ModuleDef): UiModuleDef['facts'] {
 const TIER_NAME: Record<number, string> = { 1: 'Mk I', 2: 'Mk II', 3: 'Mk III' };
 const familyOf = (id: string): string => id.replace(/\.mk\d$/, '');
 
+/** Where a locked module comes from: its research project, if one unlocks it, and the stations that sell its blueprint. */
+function lockHint(sim: Sim, id: string, d: ModuleDef): string {
+  const venue = `${blueprintVenue(d)} stations`;
+  return Object.values(sim.content.research ?? {}).some((r) => r.unlocks.includes(id)) ? `Research it, or buy the blueprint at ${venue}` : `Blueprint: ${venue}`;
+}
+
 export function buildModuleDefs(sim: Sim): UiModuleDef[] {
   const mods = sim.content.modules;
-  const ship = homeShip(sim);
   return Object.entries(mods).filter(([, d]) => d.buildable !== false && !isGroundMount(d) && !isLandingPad(d)).map(([id, d]) => {
     const family = familyOf(id);
     const tiered = !!d.blueprint || Object.keys(mods).some((o) => o !== id && familyOf(o) === id);
@@ -84,8 +89,8 @@ export function buildModuleDefs(sim: Sim): UiModuleDef[] {
       tier: tiered ? TIER_NAME[d.blueprint?.tier ?? 1] ?? null : null,
       group: d.buildGroup ?? (tiered ? family : null),
       variantLabel: d.variantLabel ?? null,
-      locked: !canBuild(sim, ship, id),
-      lockHint: d.blueprint ? `Blueprint: ${blueprintVenue(d) === 'military' ? 'military' : 'research'} stations` : null,
+      locked: !isBlueprintKnown(sim, id),
+      lockHint: d.blueprint ? lockHint(sim, id, d) : null,
     };
   });
 }

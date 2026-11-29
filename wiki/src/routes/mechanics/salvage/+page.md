@@ -158,7 +158,7 @@ batch takes ten scrap of one type:
 | Hull | Metal | none |
 | Tech | Electronics, spare parts | drone tech |
 | Energy | Spare parts, electronics, metal | fuel |
-| Weapons | Spare parts, metal | a missile, a hand weapon, or the **salvaged kit** of a locked gun (flak, incendiary, ion, missile) |
+| Weapons | Spare parts, metal | a missile or a hand weapon |
 | Comfort | Polymer, cloth | none |
 
 The exact amounts are on the [recipes](../../reference/recipes/) pages.
