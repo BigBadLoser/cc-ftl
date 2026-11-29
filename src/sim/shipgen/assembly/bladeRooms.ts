@@ -14,6 +14,9 @@ export interface BladeGrid { cells: string[]; roomOf: Int16Array; floor: Uint8Ar
 /** Floor steps from the body inside which a gun room may not reach (the blade's root stays crawlway). */
 const ROOT = 2;
 
+/** Steps a gun room grows past where it first holds its gun. */
+const SLACK = 1;
+
 export function bladeRooms(g: BladeGrid, roles0: readonly RoomRole[], specs0: readonly (RoomSpec | undefined)[], guns: readonly RoomSpec[]): { roles: RoomRole[]; specs: (RoomSpec | undefined)[] } {
   const { cells, roomOf, floor, body, W, H, A } = g, at = (x: number, y: number): number => y * W + x;
   const roles = [...roles0], specs: (RoomSpec | undefined)[] = [...specs0];
@@ -63,12 +66,14 @@ export function bladeRooms(g: BladeGrid, roles0: readonly RoomRole[], specs0: re
       const i = order[k] as number, x = i % W, y = (i - x) / W;
       for (const [nx, ny] of [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]] as const) if (free(nx, ny) && !seen.has(at(nx, ny))) { seen.set(at(nx, ny), (seen.get(i) as number) + 1); order.push(at(nx, ny)); }
     }
-    for (let d = 0, n = 0; n < order.length; d++) {
+    // (SLACK steps past where it first holds the gun: room for its door either side, the mirror's door elsewhere.)
+    for (let d = 0, n = 0, fit = -1; n < order.length; d++) {
       while (n < order.length && seen.get(order[n] as number) === d) n++;
       const room = order.slice(0, n);
       room.forEach((i) => tried.add(i));
-      if (room.some((i) => (far[i] as number) <= ROOT)) return null;
-      if (holds(new Set(room), sp)) return room;
+      if (room.some((i) => (far[i] as number) <= ROOT)) return fit >= 0 ? order.slice(0, fit) : null;
+      if (fit < 0 && holds(new Set(room), sp)) fit = n;
+      if (fit >= 0 && d >= (seen.get(order[fit - 1] as number) as number) + SLACK) return room;
     }
     return null;
   }

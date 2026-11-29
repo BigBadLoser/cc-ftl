@@ -130,6 +130,8 @@ export interface OutlineRecipe {
   bays?: number;
   /** Guns every ship of the type carries, one to a room, in pairs (`ShipRoleDef.guns`). */
   gunRooms?: number;
+  /** Guns in matched pairs, one to a room: as many as its budget's weapons, rounded up to even (in place of `gunRooms`). */
+  gunPairs?: boolean;
   bonus?: Bonus;
   /** From `from` deep, `bonus` over the type's own (a deep liner's shields and point defence). */
   deep?: { from: number; bonus: Bonus };

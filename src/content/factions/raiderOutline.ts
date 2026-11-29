@@ -29,5 +29,5 @@ const BLADES: BladeSpec = {
 };
 
 export const raiderOutline = {
-  raider: { family: 'raider', profiles: RAIDER, maxBeam: 29, bays: 1, blades: BLADES, crew: { sleep: 'bunks' }, layout: { kind: 'bays', blades: true, program: { pd: false, least: 64 } } },
+  raider: { family: 'raider', profiles: RAIDER, maxBeam: 29, bays: 1, gunPairs: true, blades: BLADES, crew: { sleep: 'bunks' }, layout: { kind: 'bays', blades: true, program: { pd: false, least: 64 } } },
 } satisfies Record<string, OutlineRecipe>;

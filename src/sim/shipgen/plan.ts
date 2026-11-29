@@ -213,7 +213,7 @@ function hullEngines(defs: Record<string, ModuleDef>, kit: CoreKit, perTile: num
 }
 
 /** Budget values for a ship of this role at this depth. */
-function budgetOf(f: FactionDef, role: ShipRoleDef, depth: number): Record<keyof ShipBudget, number> {
+export function budgetOf(f: FactionDef, role: ShipRoleDef, depth: number): Record<keyof ShipBudget, number> {
   const out = {} as Record<keyof ShipBudget, number>;
   for (const k of Object.keys(f.budget) as (keyof ShipBudget)[]) out[k] = Math.max(0, scaled(f.budget[k], depth) + (role.bonus?.[k] ?? 0));
   return out;

@@ -1,7 +1,7 @@
 import type { ModuleDef } from '../../registry';
 import { enginesShort, previewHull } from '../generate';
 import type { OutlineRecipe, ShipRoom } from '../outlineRecipe';
-import { cargoSpec, type RoomSpec, type ShipPlan } from '../plan';
+import { budgetOf, cargoSpec, type RoomSpec, type ShipPlan } from '../plan';
 import { messFloor } from '../rooms/rules/mess';
 import type { FactionDef, GenResult, HullFamilyDef, ShipRoleDef } from '../types';
 import { SLEEPER, barracksSize, sleepersIn } from './quarters';
@@ -34,7 +34,9 @@ export function outlineRole(f: FactionDef, type: string, r: OutlineRecipe, depth
   const bonus = { ...(fam.bonus ?? {}) } as Record<string, number>;
   const deep = r.deep && depth >= r.deep.from ? r.deep.bonus : {};
   for (const add of [r.bonus ?? {}, deep]) for (const [k, v] of Object.entries(add)) bonus[k] = (bonus[k] ?? 0) + v;
-  return { id: type, weight: fam.weight, archetypes: [], bonus, ...((r.bays ?? fam.bays) ? { bays: r.bays ?? fam.bays } : {}), ...(r.gunRooms ? { guns: r.gunRooms } : {}) };
+  const role: ShipRoleDef = { id: type, weight: fam.weight, archetypes: [], bonus, ...((r.bays ?? fam.bays) ? { bays: r.bays ?? fam.bays } : {}) };
+  const guns = r.gunRooms ?? (r.gunPairs ? 2 * Math.ceil(Math.max(1, budgetOf(f, role, depth).weapons) / 2) : 0);
+  return { ...role, ...(guns > 0 ? { guns } : {}) };
 }
 
 /** The passengers a type carries at `depth`. */
