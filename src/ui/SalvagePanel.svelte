@@ -1,6 +1,6 @@
 <script lang="ts">
   import { Meter, tip as tooltip } from './kit';
-  import type { UiApi, UiSalvage, UiScrapType } from './api';
+  import type { UiApi, UiSalvage, UiSalvageType, UiScrapType } from './api';
   import InspectorAction from './InspectorAction.svelte';
 
   /** A derelict's salvage order: tick the scrap types to strip, then Salvage; while it runs, progress and Cancel (DESIGN.md "Salvaging derelicts"). */
@@ -12,7 +12,7 @@
   const live = $derived(order ? order.types : ticked.filter((t) => (salvage.types.find((x) => x.type === t)?.parts ?? 0) > 0));
   const pct = $derived(order && order.total > 0 ? Math.round((order.done / order.total) * 100) : 0);
   const message = $derived(!order ? 'Tick what to strip' : order.status === 'blocked' ? `Blocked: ${order.block}` : `Stripping… ${order.done} of ${order.total} parts`);
-  const tip = (m: { name: string; count: number }[]) => (m.length ? `Est. yield: about ${m.map((q) => `${q.count} ${q.name}`).join(', ')}` : 'Est. yield: next to nothing');
+  const tip = (t: UiSalvageType) => (t.materials.length ? `Est. yield: about ${t.materials.map((q) => `${q.count} ${q.name}`).join(', ')}` : 'Est. yield: next to nothing') + (t.finds.length ? `. May also hold ${t.finds.map((f) => `a ${f}`).join(' or ')}` : '');
   const toggle = (t: UiScrapType, on: boolean) => (ticked = on ? [...ticked, t] : ticked.filter((x) => x !== t));
   const buttons = $derived(
     order
@@ -28,7 +28,7 @@
   <div class="rows">
     {#each salvage.types as t (t.type)}
       {@const empty = t.parts === 0}
-      <label class="row" class:off={!!order || empty} use:tooltip={{ text: empty ? '' : tip(t.materials) }} data-testid="salvage-{t.type}">
+      <label class="row" class:off={!!order || empty} use:tooltip={{ text: empty ? '' : tip(t) }} data-testid="salvage-{t.type}">
         <input type="checkbox" checked={live.includes(t.type)} disabled={!!order || empty} onchange={(e) => toggle(t.type, e.currentTarget.checked)} />
         <span class="n">{LABEL[t.type]}</span>
         <span class="c">{t.parts} {t.parts === 1 ? 'part' : 'parts'}</span>

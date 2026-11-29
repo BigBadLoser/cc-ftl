@@ -68,6 +68,11 @@ describe('loot pools', () => {
   });
 });
 
+/** Seeds the fast guard plays; loot.slow.test.ts plays 16. */
+const N = 3;
+/** Two seeds known to hold an artifact at tier 6 (1185, 1333); the sweep is in the slow file. */
+const ART_SEEDS = [1185, 1333];
+
 describe('what wrecks hold', () => {
   const sim = cachedNewGame(1);
   const plans = fileCache<string, ReturnType<typeof planDerelict>>();
@@ -77,12 +82,12 @@ describe('what wrecks hold', () => {
     if (!p) { p = planDerelict(sim, { faction, depth, seed, intensity: 0.8, cause }); plans.set(key, p); }
     return typeof p === 'string' ? null : p;
   };
-  const SEEDS = Array.from({ length: 16 }, (_, i) => 1000 + i * 37);
+  const SEEDS = Array.from({ length: 16 }, (_, i) => 1000 + i * 37).slice(0, N);
 
   it('hold artifacts only from tier 6 up (and do, in deep caches)', () => {
     let deep = 0;
     for (const depth of [5, 6, 9]) {
-      for (const seed of SEEDS) {
+      for (const seed of ART_SEEDS) {
         const p = plan('faction.civilian', depth, seed, seed % 2 ? 'combat' : 'decay');
         if (!p) continue;
         const n = found(p.meta).filter((i) => i.item === 'item.artifact');

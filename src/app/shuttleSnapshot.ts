@@ -224,6 +224,7 @@ function salvageInfo(sim: Sim, id: number): UiSalvage {
   const counts = salvageCounts(sim, id);
   const types = SCRAP_TYPES.map((type) => ({
     type, parts: counts[type].parts,
+    finds: counts[type].finds.map((item) => (sim.content.items[item]?.name ?? item).toLowerCase()),
     materials: counts[type].materials.map((q) => ({ name: (sim.content.items[q.item]?.name ?? q.item).toLowerCase(), count: q.count })),
   }));
   const o = sim.world.get(id, SalvageOrderC);

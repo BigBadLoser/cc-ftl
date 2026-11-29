@@ -1293,6 +1293,8 @@ export interface UiSalvageType {
   parts: number;
   /** Item display names and counts, e.g. electronics 30. */
   materials: { name: string; count: number }[];
+  /** Item names some of the parts may also hold (a stripped computer's data core). */
+  finds: string[];
 }
 
 /** A wreck's salvage panel: what can be stripped, and the running order, if any. */

@@ -53,6 +53,9 @@ import type { TradeDef } from './trade/types';
 import type { OreDef } from './asteroids/types';
 import type { GalaxyContent } from './galaxy/defs';
 import type { LootTables } from './loot/loot';
+import type { Effect, ShotLook, WeaponDef } from './weaponDefs';
+
+export type { Effect, ShotLook, WeaponDef };
 import type { YardDef } from './yard/types';
 import type { BlackMarketDef } from './blackmarket/defs';
 import type { TraitDef } from './crew/traitDef';
@@ -66,9 +69,12 @@ export interface ContentRegistry {
   roles: Record<string, RoleDef>;
   /** Species content id (e.g. 'species.human') to definition. */
   species: Record<string, SpeciesDef>;
-  /** Module content id (e.g. 'module.reactor') to definition. */ modules: Record<string, ModuleDef>;
-  /** Pool of first names for generated crew. */ crewNames: string[];
-  /** Crew trait id (e.g. 'trait.brave') to definition (docs/TRAITS.md). Optional: content without it rolls no traits. */ traits?: Record<string, TraitDef>;
+  /** Module content id (e.g. 'module.reactor') to definition. */
+  modules: Record<string, ModuleDef>;
+  /** Pool of first names for generated crew. */
+  crewNames: string[];
+  /** Crew trait id (e.g. 'trait.brave') to definition (docs/TRAITS.md). Optional: content without it rolls no traits. */
+  traits?: Record<string, TraitDef>;
   /** Backgrounds people roll from (content/backgrounds.ts, docs/TRAITS.md 10.5). Absent: people roll no skills. */
   upbringings?: Record<string, UpbringingDef>;
   careers?: Record<string, CareerDef>;
@@ -112,7 +118,8 @@ export interface ContentRegistry {
   creatures?: CreatureDefs;
   /** Ore kinds in asteroid rock (content/ores.ts) by id. Absent = asteroids carry no ore. */
   ores?: Record<string, OreDef>;
-  /** Loot pools (content/loot.ts) by id: what lost cargo, wrecks and nests hold (sim/loot). Absent = nothing is found. */ loot?: LootTables;
+  /** Loot pools (content/loot.ts) by id: what lost cargo, wrecks and nests hold (sim/loot). Absent = nothing is found. */
+  loot?: LootTables;
   /** Research projects (content/research.ts) by id. Absent = nothing to research. */ research?: Record<string, ResearchDef>;
   /** The research tree's bands in order (ids are `ResearchDef.category`). */
   researchBands?: { id: string; name: string }[];
@@ -199,77 +206,6 @@ export interface VehicleDef {
   escape?: true;
   /** Its bay can build it (`vehicle.build`): crew deliver `cost` to the bay's access tile and work `work` ticks at workSpeed 1, then it stands stowed in the bay. */
   assemble?: { cost: readonly ItemQty[]; work: number };
-}
-
-/** One typed result of a weapon impact. All are applied by combat/effects.ts. */
-export type Effect =
-  /** Wall/door integrity loss on the impact tile; `radius` tiles around it take `amount * falloff`. */
-  | { type: 'hullDamage'; amount: number; radius?: number; falloff?: number }
-  | { type: 'moduleDamage'; amount: number; radius?: number }
-  | { type: 'crewDamage'; amount: number; radius?: number }
-  /** Sets fire on floor tiles in the plus shape (radius 1) or just the impact tile (0). */
-  | { type: 'ignite'; radius?: number }
-  /** Disables the module on the impact tile. `ifNoDrain`: only when no shield layer was drained by this hit. */
-  | { type: 'ionDisable'; seconds: number; ifNoDrain?: boolean }
-  | { type: 'shieldDrain'; layers: number }
-  /**
-   * EMP burst: ion-disables every module and stuns every ion-vulnerable crew member (SpeciesDef.ionStunSec) within
-   * `radius` tiles. No weapon uses it yet; it is the hook for EMP warheads and, later, combat drones.
-   */
-  | { type: 'emp'; seconds: number; radius: number }
-  /**
-   * Lightning from the module on the impact tile into the crew near it: the `targets` nearest (default 3) living crew within `radius` tiles take
-   * `amount` hp (armour counts) and ion-vulnerable ones are stunned. No module on the tile, no arc. `ifNoDrain`: only when no shield layer was drained.
-   */
-  | { type: 'arc'; amount: number; radius: number; targets?: number; ifNoDrain?: boolean };
-
-/** How a shot looks (render only; the sim never reads it). Any weapon may carry it; an upgrade's weapon patch overlays it. */
-export interface ShotLook {
-  /** Tint of the bolt sprite, trail and muzzle burst (0xRRGGBB). Absent = the weapon's own colour. */
-  tint?: number;
-  /** Scale of the impact explosion and its sparks (1 = a plain hit). */
-  blast?: number;
-  /** Trail density multiplier (1 = plain). */
-  trail?: number;
-}
-
-/** A weapon: how it charges, flies and what it does. Power draw is on the carrying ModuleDef. */
-export interface WeaponDef {
-  name: string;
-  /** One-line name for the combat HUD's weapon cards ("Missiles"); the module's own name is the tooltip. Defaults to the module name. */
-  shortName?: string;
-  /** Render asset id of the projectile. */
-  projectileAsset: string;
-  /** Shots per volley. */
-  shots: number;
-  /** Seconds between shots of one volley. */
-  shotDelaySec: number;
-  /** Seconds to charge at operator skill 0. */
-  chargeSec: number;
-  /** Projectile speed in sector tiles per second. */
-  speed: number;
-  /** Aim error sigma in tiles at operator skill 0. */
-  spread: number;
-  /** Item consumed per shot (per volley with `ammoPerVolley`). */
-  ammo?: string;
-  /** Units of `ammo` one shot (or one volley with `ammoPerVolley`) spends. Default 1 (a nuclear warhead spends 2 missiles). */
-  ammoPerShot?: number;
-  /** The ammo is spent once per volley, not per shot (flak: one scrap for the whole spread). */
-  ammoPerVolley?: true;
-  /** Extra aim error sigma, tiles per tile of range (flak scatters at distance). */
-  spreadPerTile?: number;
-  /** Point defence may shoot it down. */
-  interceptable?: boolean;
-  /** Can be aimed at (and hurts) shuttles. Weapons without it never fire at a shuttle. */
-  antiVehicle?: boolean;
-  /** Shield rule: a shot is blocked when layers > pierce (and `bypass` is off), removing `damage` layers. `bypass` skips shields entirely. */
-  shield: { damage: number; pierce: number; bypass?: boolean };
-  /** Heat the firing ship gains per volley (combat/heat.ts). */
-  heat: number;
-  /** Render hints for the shot (see `ShotLook`). */
-  look?: ShotLook;
-  /** Applied (in order) when the shot lands on the hull. */
-  effects: Effect[];
 }
 
 /** An item id with a quantity. */
@@ -515,7 +451,8 @@ export interface ModuleDef {
   buildable?: false;
   /** Scrap type stripping this module from a derelict gives. Absent = salvage leaves it alone (robot modules). */
   scrap?: ScrapType;
-  /** Stripping it from a derelict may also give these, on top of the scrap: each rolls its own `chance` (0..1, sim rng) for `count` units (default 1). */ salvageExtra?: readonly { item: string; chance: number; count?: readonly [number, number] }[];
+  /** Stripping it from a derelict may also give these, on top of the scrap: each rolls its own `chance` (0..1, sim rng) for `count` units (default 1). */
+  salvageExtra?: readonly { item: string; chance: number; count?: readonly [number, number] }[];
   /** Positive supplies power, negative draws it (units per second). */
   power: number;
   /** Power-shedding order 1 (served first) .. 5 when the ship is short of power. Default DEFAULT_POWER_PRIORITY. */
