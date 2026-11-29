@@ -122,6 +122,7 @@ export const trade = {
       stock: [
         { item: 'item.scrap_hull', min: 30, max: 100 }, { item: 'item.parts', min: 5, max: 15 }, { item: 'item.ion_pistol', min: 1, max: 4, chance: 0.7 },
         { item: 'item.blade', min: 2, max: 6 }, { item: 'item.rifle', min: 1, max: 3, chance: 0.5 }, { item: 'item.missile', min: 2, max: 10, chance: 0.5 },
+        { item: 'item.shotgun', min: 1, max: 2, chance: 0.4 }, { item: 'item.smg', min: 1, max: 2, chance: 0.4 }, { item: 'item.flamethrower', min: 1, max: 1, chance: 0.12 },
         { item: 'item.upg_housing', min: 1, max: 2, chance: 0.35 }, { item: 'item.upg_frag', min: 1, max: 1, chance: 0.25 },
       ],
     },
@@ -144,6 +145,7 @@ export const trade = {
       name: 'Navy quartermaster', match: { faction: 'faction.navy' }, tagMods: { ammo: { buy: 1.3 } }, credits: [800, 2200],
       stock: [
         { item: 'item.missile', min: 6, max: 20 }, { item: 'item.rifle', min: 1, max: 4 }, { item: 'item.sidearm', min: 2, max: 6 },
+        { item: 'item.laser_pistol', min: 1, max: 3, chance: 0.5 }, { item: 'item.laser_rifle', min: 1, max: 2, chance: 0.35 }, { item: 'item.rail_rifle', min: 1, max: 1, chance: 0.15 },
         { item: 'item.ration', min: 15, max: 40 }, { item: 'item.metal', min: 10, max: 30 },
         { item: 'item.upg_capacitor', min: 1, max: 2, chance: 0.4 }, { item: 'item.upg_coolant', min: 1, max: 2, chance: 0.3 },
         { item: 'item.upg_prism', min: 1, max: 1, chance: 0.25 }, { item: 'item.upg_focus', min: 1, max: 1, chance: 0.2 }, { item: 'item.upg_rail', min: 1, max: 1, chance: 0.15 },

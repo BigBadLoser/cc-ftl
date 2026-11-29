@@ -142,6 +142,19 @@ Each crew member carries one **hand weapon**. Crew choose by skill: gunnery at l
 | **Ion pistol** | Ranged | Low damage, ion-based. Never picked automatically. |
 | **Blade** | Melee | Adjacent only. |
 | **Disruptor** | Ranged | A strong rifle that is illegal; black market only. |
+| **Laser pistol** | Ranged | A more accurate one-hand sidearm. Middle grade. |
+| **SMG** | Ranged | Many weak, inaccurate shots. Middle grade. |
+| **Shotgun** | Ranged | Hits hard, but only at short range. Middle grade. |
+| **Shock baton** | Melee | Light damage, but often knocks the target down. Middle grade. |
+| **Breach axe** | Melee | Slow, heavy swings. Middle grade. |
+| **Laser rifle** | Ranged | Accurate and long reach. Top grade. |
+| **Rail rifle** | Ranged | The longest reach and the hardest hit, but slow. Top grade. |
+| **Heavy repeater** | Ranged | A stream of shots at medium reach, poor aim. Top grade. |
+| **Plasma cutter** | Ranged | One hand, hard hits at very short range. Top grade. |
+| **Flamethrower** | Ranged | Very fast, short-range fire. It does not set things alight yet. Top grade. |
+
+Middle-grade weapons turn up as military depot surplus and can be built at a fabricator; top-grade ones are sold by navy
+quartermasters, mercenary halls and pirate dens. None is found in wrecks yet.
 
 Prices and tiers are on the [items reference](../../reference/items/). The **Gear** tab of the crew inspector shows what each
 crew member is carrying. Spare weapons in storage are fetched by unarmed crew when boarders are aboard.
