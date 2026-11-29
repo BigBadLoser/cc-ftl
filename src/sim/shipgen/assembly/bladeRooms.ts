@@ -132,14 +132,16 @@ function bridgeForward({ cells, roomOf, floor, W, H }: BladeGrid, roles0: readon
   const other = (x: number, y: number): boolean => { const i = at(x, y); return cells[i] === '_' && (roomOf[i] ?? -1) >= 0 && roomOf[i] !== d && !floor[i]; };
   const interior = (x: number, y: number): boolean => [-1, 0, 1].every((dy) => [-1, 0, 1].every((dx) => hull(x + dx, y + dy)));
   let front = x0;
+  const grown: number[] = [];
   for (let y = y0; y <= y1; y++) {
     // The bridge's own first tile in this row, then on forward while the hull goes on.
     let x = -1;
     for (let xx = 0; xx < W; xx++) if (roomOf[at(xx, y)] === d && cells[at(xx, y)] === '_') { x = xx; break; }
     if (x < 0) continue;
-    for (x--; x >= 0 && interior(x, y) && !other(x, y); x--) { const i = at(x, y); cells[i] = '_'; roomOf[i] = d; floor[i] = 0; front = Math.min(front, x); }
+    for (x--; x >= 0 && interior(x, y) && !other(x, y); x--) { const i = at(x, y); cells[i] = '_'; roomOf[i] = d; floor[i] = 0; front = Math.min(front, x); grown.push(i); }
   }
-  for (const y of [y0 - 1, y1 + 1]) for (let x = front - 1; x < x0; x++) if (hull(x, y) && !other(x, y)) { const i = at(x, y); cells[i] = '#'; roomOf[i] = -1; floor[i] = 0; }
+  // Walled off from the blade floor round what it grew (above and below, and round the bow's curve).
+  for (const i of grown) for (const j of [i - 1, i + 1, i - W, i + W, i - W - 1, i - W + 1, i + W - 1, i + W + 1]) if (floor[j]) { cells[j] = '#'; roomOf[j] = -1; floor[j] = 0; }
   // (What it grew narrower than three tiles, a spike into the nose's point, wall again.)
   const mine = (x: number, y: number): boolean => ok(x, y) && roomOf[at(x, y)] === d && cells[at(x, y)] === '_';
   const block = (x: number, y: number): boolean => [-1, 0, 1].every((dy) => [-1, 0, 1].every((dx) => mine(x + dx, y + dy)));
