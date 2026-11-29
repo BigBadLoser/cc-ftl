@@ -145,6 +145,14 @@ function drawBlades(combo: BladeCombo, s: Body, axis: number, roles0: readonly R
       if (inside(nx, ny) && open[j] && !keep[j]) { keep[j] = 1; todo.push(j); }
     }
   }
+  // Space the hull closes round (a gap between stacked slabs sealed at its mouth) filled: hull, not a pocket of vacuum.
+  const outside = new Uint8Array(W * H), sea: number[] = [];
+  for (let i = 0; i < W * H; i++) { const x = i % W, y = (i - x) / W; if (!keep[i] && (x === 0 || y === 0 || x === W - 1 || y === H - 1)) { outside[i] = 1; sea.push(i); } }
+  while (sea.length > 0) {
+    const i = sea.pop() as number, x = i % W, y = (i - x) / W;
+    for (const [nx, ny] of [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]] as const) if (inside(nx, ny) && !keep[at(nx, ny)] && !outside[at(nx, ny)]) { outside[at(nx, ny)] = 1; sea.push(at(nx, ny)); }
+  }
+  for (let i = 0; i < W * H; i++) if (!keep[i] && !outside[i]) keep[i] = 1;
   let area = 0;
   for (let i = 0; i < W * H; i++) if (keep[i]) area++;
   return { cells, roomOf, body, keep, W, H, A, area };

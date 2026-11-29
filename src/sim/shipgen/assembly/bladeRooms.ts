@@ -2,20 +2,17 @@ import type { RoomSpec } from '../plan';
 import type { RoomRole } from '../types';
 
 /**
- * A raider's blade rooms (PROTOTYPE, #581): rooms only where something stands. The blade floor is cut into rectangles
- * (each the largest left, a wall between two, on the upper side and mirrored below); the ship's guns take the ones farthest
- * from the body that hold them (the blades' tips) (the airlocks stay in the body's docks, run out to the hull's outside), and every other goes
- * back to floor: crawlway that follows the blade's
- * line, a hall each piece. Each gets a door to what it joins.
+ * A raider's blade rooms (PROTOTYPE, #581): rooms only where something stands. The ship's guns stand in the blades' tips,
+ * each gun room the tip itself, as far in from its point as the gun needs (upper side, mirrored below); the airlocks stay in
+ * the body's docks, run out to the hull's outside; the bridge takes the forward compartment. The rest is crawlway that
+ * follows the blades' line, a hall each piece. Each gets a door to what it joins.
  */
 
 /** The grid the blades were drawn on: cells, rooms, the blade floor still free, the body's tiles, its size and axis row. */
 export interface BladeGrid { cells: string[]; roomOf: Int16Array; floor: Uint8Array; body: Uint8Array; W: number; H: number; A: number }
 
-/** A blade room's longest side in floor tiles, and its least. */
-const MAX_SIDE = 9, MIN_SIDE = 3;
-
-interface Cut { top: number; bottom: number; x: number; y: number; w: number; h: number; /** The free tiles its wall took (upper side). */ ring: number[] }
+/** Floor steps from the body inside which a gun room may not reach (the blade's root stays crawlway). */
+const ROOT = 2;
 
 export function bladeRooms(g: BladeGrid, roles0: readonly RoomRole[], specs0: readonly (RoomSpec | undefined)[], guns: readonly RoomSpec[]): { roles: RoomRole[]; specs: (RoomSpec | undefined)[] } {
   const { cells, roomOf, floor, body, W, H, A } = g, at = (x: number, y: number): number => y * W + x;
@@ -26,46 +23,63 @@ export function bladeRooms(g: BladeGrid, roles0: readonly RoomRole[], specs0: re
   const setWall = (x: number, y: number): void => { for (const yy of [y, mirror(y)]) { const i = at(x, yy); cells[i] = '#'; floor[i] = 0; } };
   docksOut(g, roles0);
   bridgeForward(g, roles0);
-  const cuts: Cut[] = [];
-  for (;;) {
-    const r = largestRect(free, W, A);
-    if (!r) break;
-    const [rx, ry, rw, rh] = r, top = roles.length, bottom = top + 1;
-    roles.push('cargo', 'cargo');
-    const cut: Cut = { top, bottom, x: rx, y: ry, w: rw, h: rh, ring: [] };
-    cuts.push(cut);
-    for (let y = ry - 1; y <= ry + rh; y++) for (let x = rx - 1; x <= rx + rw; x++) {
-      const inR = x >= rx && x < rx + rw && y >= ry && y < ry + rh;
-      if (inR) { setFloor(x, y, top); roomOf[at(x, mirror(y))] = bottom; } else if (free(x, y)) { setWall(x, y); cut.ring.push(at(x, y)); }
+  // How far each free floor tile (upper side) is from the body, walking the floor: the blades' tips are the farthest.
+  const far = new Int32Array(W * H).fill(-1), q: number[] = [];
+  for (let y = 0; y < A; y++) for (let x = 0; x < W; x++) {
+    if (!free(x, y)) continue;
+    if ([[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1]].some(([dx, dy]) => body[at(x + dx!, y + dy!)])) { far[at(x, y)] = 0; q.push(at(x, y)); }
+  }
+  for (let k = 0; k < q.length; k++) {
+    const i = q[k] as number, x = i % W, y = (i - x) / W;
+    for (const [nx, ny] of [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]] as const) if (free(nx, ny) && (far[at(nx, ny)] ?? 0) < 0) { far[at(nx, ny)] = (far[i] as number) + 1; q.push(at(nx, ny)); }
+  }
+  // The guns, two to a tip (upper and its mirror): each gun room the tip itself, grown from its point back along the
+  // blade's floor, a whole step at a time, until it holds the gun; a wall across the blade behind it. A tip that would
+  // reach the blade's root first holds none.
+  const tips = q.filter((i) => (far[i] as number) > 0).sort((a, b) => (far[b] as number) - (far[a] as number));
+  const tried = new Set<number>();
+  for (let g = 0; g < guns.length; g += 2) {
+    const pair = guns.slice(g, g + 2), sp = pair[0] as RoomSpec;
+    let room: number[] | null = null;
+    for (const t of tips) {
+      if (tried.has(t) || !floor[t]) continue;
+      room = tipRoom(t, sp);
+      if (room) break;
+    }
+    if (!room) break;
+    const top = roles.length, bottom = top + 1, inRoom = new Set(room);
+    roles.push('weapons', pair.length === 2 ? 'weapons' : 'hall');
+    specs.push(sp, pair[1]);
+    for (const i of room) { const x = i % W; setFloor(x, (i - x) / W, top); roomOf[at(x, mirror((i - x) / W))] = bottom; }
+    for (const i of room) {
+      const x = i % W, y = (i - x) / W;
+      for (const [nx, ny] of [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1], [x + 1, y + 1], [x - 1, y - 1], [x + 1, y - 1], [x - 1, y + 1]] as const) if (free(nx, ny) && !inRoom.has(at(nx, ny))) setWall(nx, ny);
     }
   }
-  const live = cuts;
-  // How far a cut stands from the body (its nearest floor tile to the nearest body tile, by rows and columns).
-  const bodyCols = [...body.keys()].filter((i) => body[i]);
-  const gap = (c: Cut): number => Math.min(...bodyCols.map((i) => { const bx = i % W, by = (i - bx) / W; return Math.max(0, c.x - bx, bx - (c.x + c.w - 1)) + Math.max(0, c.y - by, by - (c.y + c.h - 1)); }));
-  const taken = new Set<Cut>();
-  // The guns, two to a pair of cuts (top and bottom), out at the blades' tips: the farthest from the body that hold them, the
-  // smaller first between equals.
-  const holds = (c: Cut, sp: RoomSpec): boolean => (c.w >= sp.w && c.h >= sp.h) || (c.w >= sp.h && c.h >= sp.w);
-  const near = [...live].sort((a, b) => gap(b) - gap(a) || a.w * a.h - b.w * b.h);
-  for (let i = 0; i < guns.length; i += 2) {
-    const pair = guns.slice(i, i + 2), c = near.find((q) => !taken.has(q) && pair.every((sp) => holds(q, sp)));
-    if (!c) break;
-    taken.add(c);
-    pair.forEach((sp, k) => { const r = k === 0 ? c.top : c.bottom; roles[r] = 'weapons'; specs[r] = sp; });
-    // (A lone gun's mirror a bare hall.)
-    if (pair.length === 1) roles[c.bottom] = 'hall';
+  /** The tip room grown from `t` (null where it reaches the root before it holds the gun); the tiles it tried are spent as tips. */
+  function tipRoom(t: number, sp: RoomSpec): number[] | null {
+    const seen = new Map<number, number>([[t, 0]]), order = [t];
+    for (let k = 0; k < order.length; k++) {
+      const i = order[k] as number, x = i % W, y = (i - x) / W;
+      for (const [nx, ny] of [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]] as const) if (free(nx, ny) && !seen.has(at(nx, ny))) { seen.set(at(nx, ny), (seen.get(i) as number) + 1); order.push(at(nx, ny)); }
+    }
+    for (let d = 0, n = 0; n < order.length; d++) {
+      while (n < order.length && seen.get(order[n] as number) === d) n++;
+      const room = order.slice(0, n);
+      room.forEach((i) => tried.add(i));
+      if (room.some((i) => (far[i] as number) <= ROOT)) return null;
+      if (holds(new Set(room), sp)) return room;
+    }
+    return null;
   }
-  // Every other cut back to blade floor (its wall too, where no kept room stands beside it): crawlway that follows the
-  // blade's line, not a grid of rooms.
-  const kept = cuts.filter((c) => roles[c.top] !== 'cargo'), floorOf = new Set(kept.flatMap((c) => [c.top, c.bottom]));
-  const beside = (i: number): boolean => [i - 1, i + 1, i - W, i + W, i - W - 1, i - W + 1, i + W - 1, i + W + 1].some((j) => floorOf.has(roomOf[j] as number) && cells[j] === '_');
-  for (const c of cuts) {
-    if (roles[c.top] !== 'cargo') continue;
-    roles[c.top] = roles[c.bottom] = 'hall';
-    const back = (i: number): void => { const x = i % W, y = (i - x) / W; for (const yy of [y, mirror(y)]) { const j = at(x, yy); cells[j] = '#'; roomOf[j] = -1; floor[j] = 1; } };
-    for (let y = c.y; y < c.y + c.h; y++) for (let x = c.x; x < c.x + c.w; x++) back(at(x, y));
-    for (const i of c.ring) if (!beside(i)) back(i);
+  function holds(room: Set<number>, sp: RoomSpec): boolean {
+    for (const [w, h] of [[sp.w, sp.h], [sp.h, sp.w]] as const) for (const i of room) {
+      const x = i % W, y = (i - x) / W;
+      let ok = true;
+      for (let dy = 0; dy < h && ok; dy++) for (let dx = 0; dx < w && ok; dx++) ok = room.has(at(x + dx, y + dy));
+      if (ok) return true;
+    }
+    return false;
   }
   // What is left is crawlway, a hall each piece.
   for (let y = 0; y < A; y++) for (let x = 0; x < W; x++) {
@@ -144,29 +158,6 @@ function docksOut({ cells, roomOf, floor, W, H, A }: BladeGrid, roles0: readonly
   });
 }
 
-/** The largest rectangle of free tiles, each side `MIN_SIDE` to `MAX_SIDE` (counted capped): x, y, w, h. */
-function largestRect(free: (x: number, y: number) => boolean, W: number, H: number): [number, number, number, number] | null {
-  const run = new Int16Array(W * H);
-  for (let y = 0; y < H; y++) for (let x = W - 1; x >= 0; x--) run[y * W + x] = free(x, y) ? 1 + (x + 1 < W ? (run[y * W + x + 1] as number) : 0) : 0;
-  let best: [number, number, number, number] | null = null, area = 0;
-  for (let y0 = 0; y0 < H; y0++) for (let x0 = 0; x0 < W; x0++) {
-    let w = MAX_SIDE;
-    for (let y1 = y0; y1 < Math.min(H, y0 + MAX_SIDE); y1++) {
-      w = Math.min(w, run[y1 * W + x0] as number);
-      const h = y1 - y0 + 1;
-      if (w < MIN_SIDE) break;
-      if (h >= MIN_SIDE && w * h > area) { area = w * h; best = [x0, y0, w, h]; }
-    }
-  }
-  return best;
-}
-
-/**
- * Doors: each blade room and crawlway joined through a straight wall tile to one already reached (the body's rooms from
- * the start), halls first; where only a wall two thick parts them (a blade room's wall against the body's), through both,
- * the inner tile its floor; else by the shortest way through the blades' inner walls, cut as its floor. What none reaches
- * goes, its hull with it.
- */
 function connect(cells: string[], roomOf: Int16Array, roles: RoomRole[], first: number, W: number, H: number, body: Uint8Array): void {
   const reached = new Set<number>(Array.from({ length: first }, (_, i) => i));
   const fl = (i: number): number => (cells[i] === '_' ? (roomOf[i] as number) : -1);
