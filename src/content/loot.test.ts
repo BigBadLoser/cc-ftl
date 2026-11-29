@@ -57,8 +57,8 @@ describe('research materials', () => {
     }
     for (const [id, p] of Object.entries(content.research)) {
       if (/\.mk[23]$/.test(id)) continue;
-      expect(p.work / 20 / 60, id).toBeGreaterThanOrEqual(20);
-      expect(p.work / 20 / 60, id).toBeLessThanOrEqual(45);
+      expect(researchMinutes(p.work), id).toBeGreaterThanOrEqual(20);
+      expect(researchMinutes(p.work), id).toBeLessThanOrEqual(45);
     }
   });
 });
