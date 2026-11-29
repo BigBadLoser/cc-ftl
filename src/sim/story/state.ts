@@ -64,6 +64,10 @@ export interface StoryState {
   goals: GoalProgress;
   /** Blueprints bought so far (module def ids with `ModuleDef.blueprint`). Defs without one are known from the start. */
   blueprints: string[];
+  /** Research project ids revealed by a finished project's `reveals` (sim/research projectVisible). */
+  revealed: string[];
+  /** Find items (`ResearchDef.find`) the player's ship has held at least once: their study projects stay visible. */
+  discovered: string[];
 }
 
 /** Where the player is in the goal chain: the current act, its goals done, skipped, and the cluster the game began in. */
@@ -84,6 +88,7 @@ export function newStory(seed: number): StoryState {
     rng: (seed ^ 0x5eed5eed) >>> 0,
     goals: { act: 0, done: [], skipped: false, home: null },
     blueprints: [],
+    revealed: [], discovered: [],
   };
 }
 

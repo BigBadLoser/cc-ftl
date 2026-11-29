@@ -342,7 +342,7 @@ export interface UiResearchNode {
   name: string;
   band: string;
   parents: string[];
-  project: boolean;
+  project: boolean; study?: boolean; // study: a study of a find (`ResearchDef.find`), labelled "study" instead of "research"
   status: 'known' | 'open' | 'queued' | 'active' | 'locked';
   pos: number | null;
   /** The module def the node is about (its art, footprint, stats). */

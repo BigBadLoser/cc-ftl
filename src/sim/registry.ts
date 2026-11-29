@@ -59,6 +59,8 @@ import type { YardDef } from './yard/types';
 import type { BlackMarketDef } from './blackmarket/defs';
 import type { TraitDef } from './crew/traitDef';
 import type { PolicyDef, ScheduleDef } from './ai/types';
+import type { ResearchDef } from './research/def';
+export type { ResearchDef };
 import type { InteractionDef } from './crew/interactionTypes';
 
 /** Content injected at boot. The sim only reads it; it is never saved. */
@@ -127,31 +129,6 @@ export interface ContentRegistry {
   /** Black-market service sets (blackmarket/defs.ts) by id. Absent = no black markets. */ blackMarkets?: Record<string, BlackMarketDef>;
   /** Body parts, capacities, injury kinds and sources (content/injuries.ts, crew/injuryTypes.ts). Absent = nobody is injured. */
   injuries?: InjuryContent;
-}
-
-/**
- * A research project (sim/research): crew work it at a research module until `work` is done, which unlocks the blueprints of `unlocks`
- * (module def ids, as buying them at a station does). `cost` is taken from the ship's stock when the project becomes the active one.
- * `requires`: module ids that must be known, or unlocked by a project queued ahead of it, before it can be queued (Mk III needs Mk II); it only starts once they are known.
- */
-export interface ResearchDef {
-  name: string;
-  description?: string;
-  cost: ItemQty[];
-  /** Ticks of work at workSpeed 1 and science 0. */
-  work: number;
-  unlocks: string[];
-  requires?: string[];
-  /**
-   * Further prerequisites as OR groups: each inner list is "any one of these modules", and every group must hold. Not read yet; it is
-   * here so the data model has a place for "either of two weapon techs" without a rewrite.
-   */
-  requiresAny?: string[][];
-  /** The research tree band it sits in (content/research.ts researchBands). */
-  category: string;
-  /** Tree placement overrides: column (default: one right of the furthest prerequisite) and row within the band (default: stacked by the tree). */
-  col?: number;
-  row?: number;
 }
 
 /** Derelict creatures (content/creatures.ts). */

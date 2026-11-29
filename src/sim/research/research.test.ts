@@ -4,7 +4,7 @@ import { CrewC, JobC, NeedsC, PathC, PositionC, PrioritiesC, type Priorities } f
 import { stampShip } from '../combat/ships';
 import type { SimEvent } from '../events';
 import { ItemStackC } from '../items/components';
-import { storageAdd, storageCount } from '../items/storage';
+import { storageAdd, storageCount, storageTake } from '../items/storage';
 import { isKnown } from '../modules/blueprints';
 import { spawnModule } from '../modules/spawn';
 import type { ContentRegistry, ModuleDef, ResearchDef, ShipTemplate } from '../registry';
@@ -12,6 +12,8 @@ import { deserialize, serialize } from '../save';
 import { Sim } from '../sim';
 import { ResearchC } from './components';
 import { run } from '../../../test/support/sim';
+import { expectReplayable } from '../../../test/support/world';
+import { projectVisible } from './research';
 
 const mod = (o: Partial<ModuleDef>): ModuleDef => ({
   name: 'm', asset: 'm', footprint: [1, 1], solid: false, power: 0, flammability: 0.1, maxHp: 100, buildWork: 20, ...o,
@@ -36,6 +38,8 @@ const content: ContentRegistry = {
     'a.mk3': mod({ blueprint: { ...tier, tier: 3 } }),
     'b.mk2': mod({ blueprint: tier }),
     'c.mk2': mod({ blueprint: tier }),
+    'd.mk2': mod({ blueprint: tier }),
+    'e.mk2': mod({ blueprint: tier }),
   },
   crewNames: [],
   items: { chip: { name: 'Chip', tags: [], stackSize: 50 }, gem: { name: 'Gem', tags: [], stackSize: 50 } },
@@ -46,6 +50,9 @@ const content: ContentRegistry = {
     'r.a3': project({ unlocks: ['a.mk3'], requires: ['a.mk2'], cost: [{ item: 'chip', count: 4 }, { item: 'gem', count: 2 }] }),
     'r.b2': project({ unlocks: ['b.mk2'] }),
     'r.c2': project({ unlocks: ['c.mk2'] }),
+    'r.study': project({ unlocks: [], cost: [{ item: 'gem', count: 1 }], find: 'gem', reveals: ['r.h1', 'r.h2'], work: 100 }),
+    'r.h1': project({ unlocks: ['d.mk2'], hidden: true }),
+    'r.h2': project({ unlocks: ['e.mk2'], hidden: true }),
   },
 };
 const rows = ['##############', '#____________#', '#____________#', '#____________#', '#____________#', '##############'];
@@ -96,6 +103,51 @@ describe('research gating', () => {
     sim.enqueue({ type: 'research.queue', ship, project: 'r.a3' });
     expect(rejects(run(sim, 1))).toEqual([]);
     expect(queue(sim, ship)).toEqual(['r.a3']);
+  });
+});
+
+describe('study finds', () => {
+  const visible = (sim: Sim, id: string): boolean => projectVisible(sim, id);
+
+  it('keeps a hidden project and an undiscovered study out of reach', () => {
+    const { sim, ship } = setup();
+    expect(visible(sim, 'r.h1')).toBe(false);
+    expect(visible(sim, 'r.study')).toBe(false);
+    for (const project of ['r.h1', 'r.study']) sim.enqueue({ type: 'research.queue', ship, project });
+    expect(rejects(run(sim, 1))).toEqual(['hidden', 'hidden']);
+    expect(queue(sim, ship)).toEqual([]);
+  });
+
+  it('holding the find once shows the study for good and logs it once', () => {
+    const { sim, ship, store } = setup({ gems: 1 });
+    const events = run(sim, 12);
+    expect(events.filter((e) => e.type === 'research.found')).toEqual([{ type: 'research.found', project: 'r.study' }]);
+    expect(sim.story.discovered).toEqual(['gem']);
+    expect(visible(sim, 'r.study')).toBe(true);
+    expect(visible(sim, 'r.h1')).toBe(false);
+    storageTake(sim, store, 'gem', 1);
+    expect(run(sim, 12).filter((e) => e.type === 'research.found')).toEqual([]);
+    expect(visible(sim, 'r.study')).toBe(true);
+    sim.enqueue({ type: 'research.queue', ship, project: 'r.study' });
+    expect(rejects(run(sim, 1))).toEqual([]);
+  });
+
+  it('finishing the study reveals its projects, which then queue, and survives a save', () => {
+    const { sim, ship } = setup({ gems: 1, crew: ['role.sci'] });
+    run(sim, 12);
+    sim.enqueue({ type: 'research.queue', ship, project: 'r.study' });
+    const events = run(sim, 600);
+    expect(events.filter((e) => e.type === 'research.revealed')).toEqual([{ type: 'research.revealed', projects: ['r.h1', 'r.h2'] }]);
+    expect(sim.story.revealed).toEqual(['r.h1', 'r.h2']);
+    expect(queue(sim, ship)).toEqual([]);
+    sim.enqueue({ type: 'research.queue', ship, project: 'r.study' });
+    sim.enqueue({ type: 'research.queue', ship, project: 'r.h1' });
+    expect(rejects(run(sim, 1))).toEqual(['alreadyKnown']);
+    expect(queue(sim, ship)).toEqual(['r.h1']);
+    const copy = deserialize(serialize(sim), sim.content);
+    expect(copy.story.revealed).toEqual(sim.story.revealed);
+    expect(copy.story.discovered).toEqual(['gem']);
+    expectReplayable(() => setup({ gems: 1, crew: ['role.sci'] }).sim, 60, { saveAt: 30 });
   });
 });
 

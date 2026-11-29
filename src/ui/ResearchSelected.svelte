@@ -37,7 +37,7 @@
     {#if node.pos !== null}
       <div class="btn" data-testid="research-in-queue">In queue · #{node.pos + 1}</div>
     {:else}
-      <button class="btn" disabled={labs === 0} data-testid="research-add" onclick={() => onAdd(node.id)}>Add to queue</button>
+      <button class="btn" disabled={labs === 0} data-testid="research-add" onclick={() => onAdd(node.id)}>{node.study ? 'Study' : 'Add to queue'}</button>
     {/if}
   {:else}<p class="none">Nothing to research yet.</p>{/if}
 </div>

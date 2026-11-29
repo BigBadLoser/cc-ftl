@@ -1,4 +1,4 @@
-import { JobC, ResearchC, TICK_HZ, homeShip, isBlueprintKnown, isResearchDone, labsOf, reservations, stockOn, type ModuleDef, type Sim } from '../sim';
+import { JobC, ResearchC, TICK_HZ, homeShip, isBlueprintKnown, isResearchDone, labsOf, projectVisible, reservations, stockOn, type ModuleDef, type Sim } from '../sim';
 import type { UiResearch, UiResearchNode, UiResearchStat } from '../ui/api';
 
 const NONE: UiResearch = { ship: 0, labs: 0, workers: 0, bands: [], nodes: [], queue: [] };
@@ -51,12 +51,13 @@ export function buildResearch(sim: Sim): UiResearch {
   const sub = (d: ModuleDef | undefined): string => (d ? `${CATEGORY[d.category ?? ''] ?? 'Module'} · ${size(d)}` : 'Blueprint');
 
   // Roots: modules some project requires that no project unlocks.
-  for (const d of Object.values(defs)) {
+  for (const [id, d] of Object.entries(defs)) {
+    if (!projectVisible(sim, id)) continue;
     for (const q of d.requires ?? []) {
       if (unlockedBy.has(q) || nodes.has(`root:${q}`) || !mods[q]) continue;
       const m = mods[q] as ModuleDef;
       nodes.set(`root:${q}`, {
-        id: `root:${q}`, name: m.name, band: d.category, parents: [], project: false, status: isBlueprintKnown(sim, q) ? 'known' : 'locked', pos: null,
+        id: `root:${q}`, name: m.name, band: d.category, parents: [], project: false, study: false, status: isBlueprintKnown(sim, q) ? 'known' : 'locked', pos: null,
         module: q, sub: sub(m), stats: statLines(m, undefined), cost: [], seconds: 0, progress: 0,
       });
     }
@@ -87,12 +88,13 @@ export function buildResearch(sim: Sim): UiResearch {
     return n;
   };
   for (const [id, d] of Object.entries(defs)) {
+    if (!projectVisible(sim, id)) continue;
     const unlocked = mods[d.unlocks[0] ?? ''] as ModuleDef | undefined;
     const below = mods[d.requires?.[0] ?? ''] as ModuleDef | undefined;
     const pos = queue.indexOf(id);
     const st = resolve(id);
     nodes.set(id, {
-      id, name: d.name, band: d.category, parents: (d.requires ?? []).map(nodeOf), project: true, status: st, pos: pos < 0 ? null : pos,
+      id, name: d.name, band: d.category, parents: (d.requires ?? []).map(nodeOf), project: true, study: !!d.find, status: st, pos: pos < 0 ? null : pos,
       module: d.unlocks[0] ?? '', sub: sub(unlocked), stats: unlocked ? statLines(unlocked, below) : [],
       cost: d.cost.map((c) => ({ item: c.item, name: sim.content.items[c.item]?.name ?? c.item, count: c.count, have: have(c.item) })),
       seconds: Math.round(d.work / TICK_HZ), progress: st === 'active' && r ? Math.min(1, r.progress / d.work) : 0,

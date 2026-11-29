@@ -8,3 +8,6 @@ export const MK2_WORK = Math.round(37.5 * TICKS_PER_MINUTE);
 export const MK3_WORK = Math.round(105 * TICKS_PER_MINUTE);
 /** Work for a project a `share` of a Mk II project's size. */
 export const sized = (share: number): number => Math.round(MK2_WORK * share);
+/** Studying a find (DESIGN.md "Research (discussion 1)"): 20 minutes for tissue, 40 for an artifact, one researcher at 1x. */
+export const STUDY_TISSUE_WORK = 20 * TICKS_PER_MINUTE;
+export const STUDY_ARTIFACT_WORK = 40 * TICKS_PER_MINUTE;
