@@ -77,9 +77,11 @@
     </div>
   </div>
   {#if h.operations && card && cardPart}
-    <PartActionCard part={cardPart} kind={card.kind} ops={h.operations} left={card.left} top={card.top} onClose={() => (card = null)}
-      onQueue={(item) => { api.dispatch({ type: 'crew.queueOperation', id: c.id, kind: card!.kind, part: card!.part, ...(item ? { item } : {}) }); card = null; }}
-      onOther={() => openPicker(card!.part, card!.kind)} />
+    {#key `${c.id}:${card.part}:${card.kind}`}<!-- a fresh card per patient, part and operation: no Mk or named choice carries over -->
+      <PartActionCard part={cardPart} kind={card.kind} ops={h.operations} left={card.left} top={card.top} onClose={() => (card = null)}
+        onQueue={(item) => { api.dispatch({ type: 'crew.queueOperation', id: c.id, kind: card!.kind, part: card!.part, ...(item ? { item } : {}) }); card = null; }}
+        onOther={() => openPicker(card!.part, card!.kind)} />
+    {/key}
   {/if}
   {#if h.operations && picking && root}
     <OperationPicker ops={h.operations} bind:part={picking} kind={pickKind} anchor={root} onClose={() => (picking = null)}
