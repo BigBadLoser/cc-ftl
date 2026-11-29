@@ -15,7 +15,7 @@ import { droneScenarioCommands } from '../content/scenario/lib/drone';
 
 const drones = (sim: Sim): Drone[] => sim.world.query(DroneC).map((id) => sim.world.get(id, DroneC) as Drone);
 
-/** The player's ship with two bays and two defence drones, and a missile-armed Lancer 40 tiles off. Events of the run so far. */
+/** The player's ship with two bays and two defence drones, and a missile-armed starter ship (the Lancer no longer carries missiles) 40 tiles off. Events of the run so far. */
 function fight(seed = 7): { sim: Sim; events: SimEvent[]; step: (secs: number) => void } {
   const sim = newGame(seed, content);
   const events: SimEvent[] = [];
@@ -29,7 +29,7 @@ function fight(seed = 7): { sim: Sim; events: SimEvent[]; step: (secs: number) =
   for (const c of droneScenarioCommands(sim, true)) sim.enqueue(c);
   step(1);
   const me = sim.world.get(homeShip(sim), ShipC)!;
-  sim.enqueue({ type: 'debug.spawnEnemy', template: 'ship.lancer', x: me.x + me.width + 40, y: Math.max(0, me.y - 20) });
+  sim.enqueue({ type: 'debug.spawnEnemy', template: 'ship.starter', x: me.x + me.width + 40, y: Math.max(0, me.y - 20) });
   return { sim, events, step };
 }
 
