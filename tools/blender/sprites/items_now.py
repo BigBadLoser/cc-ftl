@@ -7,7 +7,7 @@
               as the crystal veins (palette set "crystal")
   fuel        orange jerry cans with a hazard band and a glowing cap; barrels from .m up
   missile     slim grey missiles with red noses on a cradle; the large stack a two-high rack
-  sidearm, rifle, ion_pistol, blade   the crew's weapon model lying on its side; .m two of them, .l on a weapon crate
+  hand weapons   the crew's weapon model lying on its side (.s); two or more are a weapon crate with one on its lid (.l)
 
 Grid frame and scale as items.py (STACK_K, HELD_K); each stack fits inside one tile."""
 import math
@@ -258,36 +258,47 @@ def missiles(m, size):
 
 # ---- hand weapons ------------------------------------------------------------------------------------------------------
 
-# weapon: (scale on the deck, crate (length, width, height, side, top), held scale)
-WEAPONS = {"sidearm": (1.45, (0.46, 0.3, 0.1, "steelD", "steel"), 1.0),
-           "rifle": (0.72, (0.72, 0.28, 0.12, "jacketD", "jacket"), 0.4),
+# A weapon has no medium stack: one lies loose (.s, its UI icon too), two or more are the crate (.l).
+# weapon: (scale on the deck, crate (length, width, height, side, top), held scale[, side it lies on]). The crate's colour is
+# picked against the weapon's own, so the weapon on its lid reads: grey guns on olive or brown, pale and bright ones on steel or slate.
+WEAPONS = {"sidearm": (1.45, (0.46, 0.3, 0.1, "jacketD", "jacket"), 1.0),
+           "rifle": (0.72, (0.72, 0.28, 0.12, "rustD", "leather"), 0.4),
            "ion_pistol": (1.25, (0.5, 0.3, 0.1, "hbD", "hbM"), 0.85),
-           "blade": (1.1, (0.56, 0.24, 0.08, "rustD", "leather"), 0.62)}
+           "blade": (1.1, (0.56, 0.24, 0.08, "rustD", "leather"), 0.62),
+           # the ten later hand weapons (#49): one-handers at pistol scale, long guns at rifle scale, melee as the blade
+           "laser_pistol": (1.35, (0.48, 0.3, 0.1, "steelD", "steel"), 0.95),
+           "plasma_cutter": (1.25, (0.5, 0.3, 0.1, "hbD", "hbM"), 0.85),
+           "shotgun": (0.72, (0.72, 0.28, 0.12, "jacketD", "jacket"), 0.4),
+           "smg": (1.0, (0.7, 0.3, 0.12, "jacketD", "jacket"), 0.5),
+           "laser_rifle": (0.7, (0.72, 0.28, 0.12, "steelD", "steel"), 0.4),
+           "rail_rifle": (0.62, (0.76, 0.28, 0.12, "rustD", "leather"), 0.36),
+           "heavy_repeater": (0.85, (0.74, 0.34, 0.14, "rustD", "leather"), 0.36, -1),
+           "flamethrower": (0.9, (0.72, 0.32, 0.14, "steelD", "steel"), 0.36),
+           "shock_baton": (1.3, (0.66, 0.24, 0.08, "jacketD", "jacket"), 0.6),
+           "breach_axe": (0.85, (0.62, 0.3, 0.08, "steelD", "steel"), 0.5)}
 
 
 def weapon(name):
     from .human_v2_weapons import BUILD
-    k, (cl, cw, ch, cs, ct), hk = WEAPONS[name]
+    k, (cl, cw, ch, cs, ct), hk, *rest = WEAPONS[name]
+    side = rest[0] if rest else 1
     build = BUILD[name]
 
     def fn(m, size):
         if size == "held":
             gun_flat(m, build, (0, 0, 0), 0.4, hk)
         elif size == "s":
-            gun_flat(m, build, (0, 0, 0), 0.35, k)
-        elif size == "m":
-            gun_flat(m, build, (-0.04, -0.11, 0), 0.25, k)
-            gun_flat(m, build, (0.04, 0.12, 0), 0.5, k)
+            gun_flat(m, build, (0, 0, 0), 0.35, k, side)
         else:                                                           # a weapon crate, one of them on its lid
             m.box((0, 0, 0), (cl, cw, ch), cs, top=ct, rz=0.35, base=True, bevel=0.01)
             for s in (-1, 1):
                 m.box((s * cl * 0.36 * math.cos(0.35), s * cl * 0.36 * math.sin(0.35), 0), (0.03, cw + 0.01, ch + 0.004),
                       "steelD", top="steel", rz=0.35, base=True)
             m.box((0.0, 0.0, ch * 0.45), (cl * 0.25, cw + 0.006, ch * 0.22), "hazY", rz=0.35, base=True)
-            gun_flat(m, build, (0, 0, ch), 0.35, k * 0.85)
+            gun_flat(m, build, (0, 0, ch), 0.35, k * 0.85, side)
     return fn
 
 
 SPRITES = (jobs("parts", parts) + jobs("iron_ore", iron_ore) + jobs("rare_ore", rare_ore)
            + jobs("energy_crystal", energy_crystal) + jobs("fuel", fuel)
-           + jobs("missile", missiles) + [j for w in WEAPONS for j in jobs(w, weapon(w))])
+           + jobs("missile", missiles) + [j for w in WEAPONS for j in jobs(w, weapon(w), ("s", "l"))])

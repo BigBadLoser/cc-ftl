@@ -28,8 +28,11 @@ export function stackClass(count: number, stackSize: number): 's' | 'm' | 'l' {
   return f <= 0.25 ? 's' : f <= 0.6 ? 'm' : 'l';
 }
 
-/** Asset ids for a floor stack of an item drawn as one sprite, most specific first. Items without art fall back to a plain crate. */
-export const stackAssets = (item: string, count: number, stackSize: number): string[] => [`${item}.${stackClass(count, stackSize)}`, 'prop.crate'];
+/** Asset ids for a floor stack of an item drawn as one sprite, most specific first. An item with no medium sprite (hand weapons: one lies loose, more are a crate) shows its large one; items without art fall back to a plain crate. */
+export const stackAssets = (item: string, count: number, stackSize: number): string[] => {
+  const cls = stackClass(count, stackSize);
+  return [`${item}.${cls}`, ...(cls === 'm' ? [`${item}.l`] : []), 'prop.crate'];
+};
 /** Asset id of an item's stack unit (stackSlots.ts): items that have one draw their floor stacks as units on the slot grid. */
 export const unitAsset = (item: string): string => `${item}.unit`;
 /** Asset ids for the small sprite a crew member carries. */

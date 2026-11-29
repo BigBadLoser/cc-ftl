@@ -15,7 +15,7 @@ const items: Record<string, ItemDef> = content.items;
 const TIER_2 = ['breach_axe', 'laser_pistol', 'shock_baton', 'shotgun', 'smg'];
 
 describe('the ten hand weapons with art (#49)', () => {
-  it('each is a tiered, priced weapon item whose holster and hand layers are in the manifest', () => {
+  it('each is a tiered, priced weapon item whose holster, hand and item sprites are in the manifest', () => {
     const assets = shippedManifest().assets;
     for (const id of NEW) {
       const def = items[`item.${id}`];
@@ -25,7 +25,9 @@ describe('the ten hand weapons with art (#49)', () => {
       expect(def?.tier, id).toBe(TIER_2.includes(id) ? 2 : 3);
       expect(def?.price, id).toBeGreaterThan(0);
       for (const layer of [`crew.human.gear.holster.${id}`, `crew.human.gear.hand.${id}`]) expect(assets[layer], `${id} ${layer}`).toBeTruthy();
-      expect(items[def?.art ?? ''], `${id} icon donor`).toBeTruthy();
+      // Its own item sprites: one lying loose (the UI icon too) and the crate; no borrowed icon.
+      expect(def?.art, `${id} borrows no icon`).toBeUndefined();
+      for (const size of ['s', 'l']) expect(assets[`item.${id}.${size}`], `${id} .${size}`).toBeTruthy();
     }
   });
 

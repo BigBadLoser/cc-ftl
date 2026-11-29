@@ -14,13 +14,14 @@ from .items import HELD_K, STACK_K, _fin
 SIZES = ("s", "m", "l")
 
 
-def jobs(item, fn):
-    """Sprite jobs for item.<id>.s/.m/.l/.held, from fn(m, size) that builds size "s", "m", "l" or "held" into m."""
+def jobs(item, fn, sizes=SIZES):
+    """Sprite jobs for item.<id>.s/.m/.l/.held, from fn(m, size) that builds size "s", "m", "l" or "held" into m. `sizes`
+    leaves stack sizes out: a floor stack with no medium sprite shows its large one (itemView.ts stackAssets)."""
     def one(size):
         m = core.Mesh(f"{item}_{size}")
         fn(m, size)
         return [_fin(m, HELD_K if size == "held" else STACK_K)]
-    return [(f"item.{item}.{s}", (1, 1), "prop", lambda s=s: one(s)) for s in SIZES + ("held",)]
+    return [(f"item.{item}.{s}", (1, 1), "prop", lambda s=s: one(s)) for s in tuple(sizes) + ("held",)]
 
 
 def hashf(*k):
