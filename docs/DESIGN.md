@@ -228,34 +228,54 @@ the user picks from mocks) and a HUD clock come later.
   or metal, and a medbay does nothing for them. Ion and EMP **stun** them. They never surrender: at 0 hp they are
   **wrecked** and can be salvaged for parts.
 - The **rogue AI** faction is crewed by robots and hostile to everyone. Its robots run off their ship's **AI core**.
-  Off for now (#427): their sealed reactor pods can't be refuelled; returns with a shipgen pass.
   When a core is destroyed, unpowered or hacked, its robots go **inert**. To capture an AI ship, crewless or
   robot-crewed, take its cores down and hold the bridge (on AI ships, the cores count as the bridge). Crew with
   the hacking skill can hack a core; this is a job that takes time.
-- **Hacking a core is a hold.** While the hacker stays at the core, its robots fight for the hacker's side. When the
-  hacker leaves or is interrupted, the robots go back to their own side, inert.
+- **Hacking a core shuts it down** (user, 2026-11-29; #630): its robots go inert and stay inert. Robots never switch
+  sides: the old hold, where hacked robots fought for the hacker while the hacker stayed at the core, is gone. Hacking a
+  nest's core shuts the nest down.
 - **Robots run on a battery** instead of sleeping. It drains faster while they work or fight. When the charge is
   low, or a robot is badly damaged, it goes to its **robot bay**: one robot per bay, like an assigned bed. The bay
   recharges it and slowly repairs it with parts or metal from storage. A crew mender is faster, and the robot holds
   still while being mended.
-- **The player gets robots by assembling them in a robot bay.** You pick a robot type; the bay's materials (parts,
-  metal, electronics) are delivered and worked over time. The new robot calls that bay home.
 - **Security bots** use a heavy chassis: more hp, armour against crew damage, slower.
-- **Planned: robot classes limit the work a player's robots can do** (user, 2026-10-26; not built). Robots are not
-  crew: they are moving modules run by the AI core, with no individual sentience. They still use the crew job system,
-  but each class can only take some work:
-  - **Heavy** (security bots): can haul and is strong in combat, but does no skilled work.
-  - **Medium**: does skilled labour (repair, construction, manning stations) and is average in combat, but carries
-    little.
-  - **Logistics** (user, 2026-11-04): rolls on the floor like a roomba and only hauls materials, from the floor to storage
-    or from storage to a build site.
-  - Flying drones are not a robot class: they are their own system ("Drones", below), not crew on the job scheduler.
-    NPC robots keep their own roles.
-  - The limits apply only to robots the player salvages or builds and sets to work on their ship. NPC and rogue-AI
-    robots keep the full job set.
-  - **Androids** (later) will be the robot-like crew members: real crew, with portraits and a crew-bar card.
-  - Open UI question: once classes exist, the work-priorities grid shows only the categories a robot's class allows, and
-    robots may get their own section there. Robots stay out of the crew bar.
+
+#### The rogue AI scavenges: nests (user decisions, 2026-11-27 to 2026-11-29; #630, replaces #310)
+
+The rogue AI was off (#427: its sealed reactor pods can't be refuelled, so it fielded no ships, fleets or nests). It
+comes back with an economy of its own: it doesn't trade for fuel, **it feeds on wrecks**. The wars between the other
+factions keep making wrecks, so the rogue AI's growth is held by how much the galaxy fights; a quiet region starves it.
+
+- **The loop.**
+  1. *Scout:* a rogue ship comes to a wreck and drops a small robot party (a worker or two, maybe a security bot).
+  2. *Gather:* the robots strip the wreck with the ordinary stripping jobs. The loot stays aboard as the nest's stock.
+  3. *Build:* with enough stock they build the **nest template** on the wreck: an AI core, a reactor, a robot
+     fabricator and a bay or two, on the wreck's biggest sound room. The template is placed with the station generator's
+     fitting rules; there is no layout AI.
+  4. *Nest:* the wreck is now a rogue **port**. Its fabricator makes robots, it fields rogue fleets and refuels them, and
+     it sends new scouts out.
+- **Two layers, as in the far galaxy.** Off-screen, each claimed wreck moves through *scouted, stripping, building,
+  nest* as data on the galaxy turn. In the player's node the wreck is real: it appears at its current stage (the party
+  at work, scaffolded modules half built) and the stage plays out tick by tick while the player is there. Leaving writes
+  the progress back.
+- **Spread.** Scouts take wrecks in rogue territory and in the sectors bordering it. Each nest extends that reach, so the
+  rogue AI can creep into its neighbours' space.
+- **Counterweights.** A cap on nests per sector, and the navy and Helix (at war with the rogue AI for good) hunt nests.
+- **The robots you meet on a rogue wreck** are a party at work or a nest's garrison, never a random spawn. The ruin
+  pass's machine points (`robotSpawn`) are where the nest builds and posts its garrison. A wreck with a live party aboard
+  is hostile, so it can't be salvaged until it is cleared.
+- **What the player can do:** race the rogue AI for a wreck; kill a party, or wreck or hack its core, before the nest is
+  up; fight a nest, or raid it.
+
+#### Player robots (user decisions, 2026-11-20 to 2026-11-27; later, not built)
+
+- The robots in the game now (worker, security and repair bots) are the rogue AI's, and they are the advanced kind. The
+  player can eventually salvage and repurpose them, unlocked late.
+- **The player's first robot is the logistics robot** (#322), an "intro to robotics": a haul-only roomba the rogue AI never
+  uses. Its research needs salvaged robots; then the player builds it and its robot bay. The NPC designs unlock later.
+- The robot bay is not buildable until that research exists (#545).
+- The old plan of **robot classes** that limit a player robot's work is dropped: each robot's role already says what work it takes.
+- **Androids** (later) will be the robot-like crew members: real crew, with portraits and a crew-bar card.
 - **Robot fabricators** stay the rogue AI's own spawner: no materials, just a live core and power, up to a cap.
   Rogue ships and shipyards also have robot bays, where their robots recharge.
 - **Derelicts come in two kinds:**
@@ -263,7 +283,7 @@ the user picks from mocks) and a HUD clock come later.
     Egg sacs hatch when disturbed (a crew member close by in sight, damage, or a neighbour hatching); hunters (fast
     melee), brutes (tough, knock crew down) and spitters (ranged, keep away) come out. Aliens don't need air, so vented
     decks don't stop them; they stay on their own wreck. Crew can destroy sacs before they hatch.
-  - AI-faction derelicts are rogue AI shipyards and factories (fabricators, cores, robots).
+  - Rogue AI wrecks are nests, or wrecks a rogue party is turning into one (above).
 - **Combat drones** (a launched weapon class) come later. They will build on the AI core's tier and the EMP effect.
 
 ### Injuries and cyberware (user decisions, 2026-11-21; #311)
