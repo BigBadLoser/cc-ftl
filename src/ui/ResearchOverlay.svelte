@@ -49,7 +49,7 @@
   </div>
   <div class="wrap">
     <ResearchSidebar {api} {rs} {selected} {queued} onAdd={queue} onCancel={cancel} onMove={move} />
-    <ResearchTree {api} {layout} labs={rs.labs} selectedId={selected?.id ?? null} {pickable} onPick={(id) => (selId = id)} />
+    <ResearchTree {api} {layout} selectedId={selected?.id ?? null} {pickable} onPick={(id) => (selId = id)} />
   </div>
 </div>
 
