@@ -331,8 +331,7 @@ export function createBridge(sim: Sim, getProbe: () => Probe = () => NOOP_PROBE)
       lastMods = mk;
       modules.set(ml);
     }
-    // The build menu's locks: known blueprints, plus which locked modules a held salvaged kit lets through.
-    const bk = `${sim.story.blueprints.join(',')}|${Object.entries(sim.content.modules).filter(([, d]) => d.blueprint).map(([id]) => (canBuild(sim, homeShip(sim), id) ? 1 : 0)).join('')}`;
+    const bk = `${sim.story.blueprints.join(',')}|${Object.entries(sim.content.modules).filter(([, d]) => d.blueprint).map(([id]) => (canBuild(sim, homeShip(sim), id) ? 1 : 0)).join('')}`; // known blueprints and the locked modules a held kit lets through
     if (bk !== lastBlueprints) {
       lastBlueprints = bk;
       moduleDefs.set(buildModuleDefs(sim));
