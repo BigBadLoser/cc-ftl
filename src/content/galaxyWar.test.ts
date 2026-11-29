@@ -335,8 +335,8 @@ describe('catching up with meetings', () => {
     b.galaxy.current = here;
     syncFleets(b, b.galaxy.turn);
     expect(a.galaxy.news.length).toBeGreaterThan(0);
-    // (The coarse tier's border news belongs to the stepped run: a catch-up covers the fleets, not the borders.)
-    const fights = (s: Sim) => s.galaxy.news.filter((n) => !['front', 'fell', 'held', 'war', 'peace'].includes(n.kind));
+    // (The coarse tier's border and nest news belongs to the stepped run: a catch-up covers the fleets, not the borders or the rogue nests.)
+    const fights = (s: Sim) => s.galaxy.news.filter((n) => !['front', 'fell', 'held', 'war', 'peace', 'nestClaimed', 'nestBuilt', 'nestCleared'].includes(n.kind));
     const strip = (s: Sim) => JSON.stringify(fights(s).map((n) => ({ ...n, id: 0 })));
     expect(strip(b)).toBe(strip(a));
     const shape = (s: Sim) => JSON.stringify(s.galaxy.fleets.map((f) => [f.id, f.node, f.ships.length, !!f.damaged, f.cargo ?? null]));

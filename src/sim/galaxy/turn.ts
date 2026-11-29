@@ -9,6 +9,7 @@ import { stepFleets } from './fleets';
 import { pruneProvoked } from './groups';
 import { stepDistress } from './stranded';
 import { stepLiveMarkets } from './marketLive';
+import { stepNests } from './nests';
 import { TURN_SEC } from './tuning';
 
 /**
@@ -25,7 +26,7 @@ export const TIME_TURN_TICKS = Math.round(TURN_SEC * TICK_HZ);
 /**
  * The per-turn hook, called once per turn with the new turn number (`GalaxyState.turn`, already advanced). It emits `galaxy.turn`
  * (`cause: 'time'` for a game-time turn, absent for a hop), expires old encounters, moves the live station's market one turn (marketLive.ts) and the NPC fleets one step
- * (fleets.ts), lets the player's notoriety decay and lets factions that want the player send hunters (heat.ts, hunters.ts).
+ * (fleets.ts), runs the coarse borders and the rogue nests (coarse.ts, nests.ts), lets the player's notoriety decay and lets factions that want the player send hunters (heat.ts, hunters.ts).
  * Runs inside the sim step, so it may enqueue nothing and must only read and write sim state through the sim's own functions.
  */
 export function onTurn(sim: Sim, turn: number, cause: 'hop' | 'time' = 'hop'): void {
@@ -34,6 +35,7 @@ export function onTurn(sim: Sim, turn: number, cause: 'hop' | 'time' = 'hop'): v
   stepLiveMarkets(sim, turn);
   stepFleets(sim, turn);
   stepCoarse(sim, turn);
+  stepNests(sim, turn);
   decayNotoriety(sim);
   dispatchHunters(sim, turn);
   expireJobs(sim, turn);

@@ -25,6 +25,7 @@ const LOOK: Record<NewsItem['kind'], Pick<UiNews, 'icon' | 'tone'>> = {
   cut: { icon: 'trade', tone: 'amber' }, loot: { icon: 'stock', tone: 'amber' }, shortage: { icon: 'stock', tone: 'dim' }, rebuilt: { icon: 'ship', tone: 'green' }, hunt: { icon: 'combat', tone: 'red' },
   front: { icon: 'combat', tone: 'amber' }, fell: { icon: 'skull', tone: 'red' }, held: { icon: 'evasion', tone: 'green' }, war: { icon: 'combat', tone: 'red' }, peace: { icon: 'trade', tone: 'green' },
   joined: { icon: 'combat', tone: 'green' }, taken: { icon: 'ship', tone: 'red' }, seized: { icon: 'stock', tone: 'amber' },
+  nestClaimed: { icon: 'ship', tone: 'amber' }, nestBuilt: { icon: 'skull', tone: 'red' }, nestCleared: { icon: 'evasion', tone: 'green' },
 };
 
 /** What happened, with names: for news the player's sensors cover. */
@@ -48,6 +49,9 @@ function precise(sim: Sim, n: NewsItem): string {
     case 'joined': return `You fought beside ${n.who} against ${foe}`;
     case 'taken': return `${n.who} took ${foe}`;
     case 'seized': return `${n.who} inspected ${foe} and seized cargo`;
+    case 'nestClaimed': return `A ${factionName(sim, n.faction)} scout is stripping the wreck of ${n.who} at ${placeOf(sim, n.node)}`;
+    case 'nestBuilt': return `${factionName(sim, n.faction)} made the wreck of ${n.who} a nest at ${placeOf(sim, n.node)}`;
+    case 'nestCleared': return `${factionName(sim, n.foeFaction)} cleared the ${factionName(sim, n.faction)} nest at ${placeOf(sim, n.node)}`;
   }
 }
 
@@ -71,6 +75,9 @@ function rumour(sim: Sim, n: NewsItem): string {
     case 'joined': return `You fought beside ${a} ships near ${here}`;
     case 'taken': return `${a} boarders took a ${b} ship near ${here}`;
     case 'seized': return `${a} inspectors seized cargo from a ${b} ship near ${here}`;
+    case 'nestClaimed': return `${a} machines are picking over a wreck near ${here}`;
+    case 'nestBuilt': return `${a} machines have nested in a wreck near ${here}`;
+    case 'nestCleared': return `${b} cleared out a ${a} nest near ${here}`;
   }
 }
 

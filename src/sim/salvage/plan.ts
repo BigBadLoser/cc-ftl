@@ -16,6 +16,7 @@ import { SALVAGE_JOBS_OPEN } from '../tuning';
 import { strandNobody } from './footing';
 import { playerCrewOnShip } from '../away/crew';
 import { reachTest } from './reach';
+import { PLAYER, sideOf, type Side } from '../side';
 
 interface Tile { x: number; y: number; kind: number }
 
@@ -137,12 +138,13 @@ export function salvageJobs(sim: Sim, ship: number): number[] {
 }
 
 /**
- * Squared distance from a tile to the nearest crew member of the player's side on the wreck (else to the site's staging zone, where the
+ * Squared distance from a tile to the nearest crew member of the order's side on the wreck (else to the site's staging zone, where the
  * party lands; else 0 for all): modules and walls are put up for stripping nearest the party first (#408), so the crew work an area
  * through and the loot lies together, instead of crossing the wreck in id order.
  */
-function nearCrew(sim: Sim, ship: number): (t: { x: number; y: number }) => number {
-  const at: { x: number; y: number }[] = playerCrewOnShip(sim, ship).map((id) => sim.world.get(id, PositionC)!);
+function nearCrew(sim: Sim, ship: number, side: Side): (t: { x: number; y: number }) => number {
+  const crew = side === PLAYER ? playerCrewOnShip(sim, ship) : sim.world.query(CrewC, PositionC).filter((id) => sideOf(sim, id) === side && !sim.world.has(id, DeadC) && shipIdOf(sim, sim.world.get(id, PositionC)) === ship);
+  const at: { x: number; y: number }[] = crew.map((id) => sim.world.get(id, PositionC)!);
   if (at.length === 0) at.push(...(sim.world.get(ship, StagingC)?.tiles.slice(0, 1) ?? []));
   return (t) => (at.length === 0 ? 0 : Math.min(...at.map((p) => (p.x - t.x) ** 2 + (p.y - t.y) ** 2)));
 }
@@ -154,10 +156,10 @@ function nearCrew(sim: Sim, ship: number): (t: { x: number; y: number }) => numb
  * that none of them can reach is dropped, so it never holds a place under the cap; a stage whose parts are all out of reach lets the
  * next one start (an outer wall coming down opens a sealed hall). Returns how many parts the order still has to strip (0 = done).
  */
-export function planJobs(sim: Sim, ship: number, types: readonly ScrapType[]): number {
+export function planJobs(sim: Sim, ship: number, types: readonly ScrapType[], side: Side = PLAYER): number {
   const parts = partsOf(sim, ship, types);
   const remaining = partCount(parts);
-  const reach = reachTest(sim, ship);
+  const reach = reachTest(sim, ship, side);
   const can = (g: Parameters<NonNullable<typeof reach>>[0]): boolean => !reach || reach(g);
   for (const id of salvageJobs(sim, ship)) {
     const j = sim.world.get(id, JobC)!;
@@ -175,7 +177,7 @@ export function planJobs(sim: Sim, ship: number, types: readonly ScrapType[]): n
       room--;
     }
   };
-  const near = nearCrew(sim, ship);
+  const near = nearCrew(sim, ship, side);
   const modules = parts.modules.filter((id) => {
     const m = sim.world.get(id, ModuleC)!;
     return can(jobGoal({ kind: 'moduleDecon', x: m.x, y: m.y }));

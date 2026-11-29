@@ -10,10 +10,11 @@ import { isEmptyShell, removeWreck } from './remove';
 import { AwaySiteC } from '../away/components';
 import { lootOnSite } from '../away/haul';
 import { closeOrphanSites, tendSite } from './site';
+import { PLAYER, type Side } from '../side';
 
-/** True while something hostile to the player is aboard: a living, non-surrendered hostile crew member, an egg sac or a nest. */
-export function hostileAboard(sim: Sim, ship: number): boolean {
-  const h = hostilesAboard(sim, ship);
+/** True while something hostile to `side` is aboard: a living, non-surrendered hostile crew member, an egg sac or a nest. */
+export function hostileAboard(sim: Sim, ship: number, side: Side = PLAYER): boolean {
+  const h = hostilesAboard(sim, ship, side);
   return h.crew + h.sacs + h.nests > 0;
 }
 
@@ -40,14 +41,19 @@ export function salvageSystem(sim: Sim): void {
   for (const ship of [...sim.world.query(SalvageOrderC)].sort((a, b) => a - b)) {
     const order = sim.world.get(ship, SalvageOrderC);
     if (!order) continue;
-    if (hostileAboard(sim, ship)) {
+    const side = order.side ?? PLAYER;
+    // Another side's order (a rogue party's, #630) has its crew aboard already: no away site, no shuttle, and the stripped shell stays.
+    const tend = (wanted: boolean): void => {
+      if (side === PLAYER) tendSite(sim, ship, order, wanted);
+    };
+    if (hostileAboard(sim, ship, side)) {
       for (const job of salvageJobs(sim, ship)) destroyJob(sim, job);
       if (order.status !== 'blocked' || order.block !== 'hostile') {
         order.status = 'blocked';
         order.block = 'hostile';
         sim.events.emit({ type: 'salvage.blocked', ship, reason: 'hostile' });
       }
-      tendSite(sim, ship, order, false);
+      tend(false);
       continue;
     }
     if (order.status === 'blocked' && order.block === 'hostile') {
@@ -59,12 +65,12 @@ export function salvageSystem(sim: Sim): void {
     // Loot still lying about (staged or not, or on its way into the staging zone) is carried off before the site closes, while its shuttle
     // can take it home (not `noRoom` or `stranded`; with `noCrew` the shuttle still fetches what is staged on its own).
     const loot = site?.status === 'open' && site.block !== 'noRoom' && site.block !== 'stranded' && lootOnSite(sim, ship);
-    const work = planJobs(sim, ship, order.types) > 0 || salvageJobs(sim, ship).length > 0;
-    tendSite(sim, ship, order, work || loot);
+    const work = planJobs(sim, ship, order.types, side) > 0 || salvageJobs(sim, ship).length > 0;
+    tend(work || loot);
     if (work || loot || ferryingFrom(sim, ship)) continue;
     // Finished, but the party is still out there: the wreck stays until the site has closed (its run ends once everyone is home).
     if (site) continue;
-    const removed = isEmptyShell(sim, ship);
+    const removed = side === PLAYER && isEmptyShell(sim, ship);
     sim.events.emit({ type: 'salvage.done', ship, removed });
     if (removed) removeWreck(sim, ship);
     else sim.world.remove(ship, SalvageOrderC);

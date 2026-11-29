@@ -1,7 +1,9 @@
-import { eastEdge, populateDerelict, populateField, populateOutpost, populateStation } from './populateSpawn';
+import { populateField, populateOutpost, populateStation } from './populateSpawn';
+import { populateNestHull } from './nestBind';
 import { populateCargo } from './populateCargo';
-import { planNode, SALT, type StructurePlan } from './populatePlan';
-import { strHash, unit } from './hash';
+import { planNode, type StructurePlan } from './populatePlan';
+import { slot } from './slot';
+export { slot, WEST_MARGIN, SLOT_GAP } from './slot';
 import { nodeOf, nodeState } from './state';
 import type { Sim } from '../sim';
 
@@ -16,23 +18,12 @@ import type { Sim } from '../sim';
  * - An asteroid field becomes a field of loose rocks. A field that is a mining outpost port also gets a surface mining outpost on a big asteroid. A pirate den in a
  *   node with a field is not an orbital station but a dug base hidden in a big asteroid (the existing outpost style for pirates).
  * - Lost cargo becomes one or two sealed containers adrift (populateCargo.ts).
- * - A derelict becomes a ruined wreck of the node's faction (or any faction's); a drone nest (a derelict in rogue space) is a heavier ruin full of robots.
+ * - A derelict becomes a ruined wreck of the node's faction (or any faction's); a nest (a derelict in rogue space whose hull takes the template) stands
+ *   finished, its garrison aboard, and a derelict a scout claimed comes as its record says (nestBind.ts).
  * What each structure becomes is decided by `planNode` (populatePlan.ts), which the worker prewarm reads too (#538).
  * Layout: west to east in structure order, each at least SLOT_GAP tiles east of everything before it and never nearer the west edge than WEST_MARGIN (the free
  * water the player deploys in), centred on a line with a small hashed offset. The sector grows to hold them, as it does for hubs.
  */
-
-/** Tiles kept clear in the west of the node for the player's ship to deploy. */
-export const WEST_MARGIN = 70;
-/** Tiles of open space between one structure and the next. */
-export const SLOT_GAP = 30;
-const MID_Y = 60;
-
-/** Where the next structure goes: east of everything, centred on the mid line with a hashed offset. */
-export function slot(sim: Sim, node: string, index: number): (w: number, h: number) => { x: number; y: number } {
-  const x = Math.max(WEST_MARGIN, eastEdge(sim) + SLOT_GAP);
-  return (_w, h) => ({ x, y: Math.max(4, Math.round(MID_Y - h / 2 + (unit(sim.seed, strHash(node), index, SALT.place) - 0.5) * 20)) });
-}
 
 /**
  * Make the active sector's node real: all of its structures. Returns how many were made. Nothing happens for a node already populated, or when the sector is not
@@ -59,7 +50,7 @@ export function populateNode(sim: Sim, id: string): number {
       case 'cargo':
         return populateCargo(sim, node, p.seed, at);
       case 'derelict':
-        return populateDerelict(sim, node, p.nest, p.seed, at);
+        return populateNestHull(sim, node, p.i, p.nest, at);
     }
   };
   for (const p of planNode(sim, id)) {

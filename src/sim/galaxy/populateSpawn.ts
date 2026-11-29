@@ -7,20 +7,20 @@ import { spawnDerelict } from '../combat/derelict';
 import type { OutpostKind, OutpostStyle } from '../outposts/gen';
 import { builtOutpost } from '../stations/buildMemo';
 import { stampOutpost } from '../outposts/stamp';
-import { asteroidParts, asteroidGapError, regions, type Place } from '../regions';
+import { asteroidGapError, type Place } from '../regions';
 import type { StationSize } from '../shipgen/stationTypes';
 import type { Sim } from '../sim';
 import { spawnStation } from '../stations/spawn';
-import { hash32, strHash, unit } from './hash';
+import { strHash, unit } from './hash';
+export { eastEdge } from './slot';
+export { structureSeed } from './derelicts';
 import { bindStation } from './marketLive';
 import { profileOf } from './market';
 import { oreMixFor } from './nodeContent';
-import { pickWeighted } from './sector';
 import type { Port } from './ports';
 import { isHostileFaction } from './standing';
 import { nodeOf } from './state';
-import { nodeOwner } from './control';
-import type { NodeData } from './types';
+import type { WreckSpec } from '../nests/defs';
 
 /**
  * The real things a node's structures become (node population, see populate.ts). Each spawner makes one structure at a place the layout gives and returns
@@ -103,34 +103,13 @@ export function populateField(sim: Sim, seed: number, at: Place, structure?: str
   return true;
 }
 
-/** The generator faction (`faction.*`) a derelict was built by: the node's own faction's ships, else any non-rogue faction's, picked by hash. */
-export function derelictShipgen(sim: Sim, node: NodeData, seed: number): string | null {
-  const factions = sim.content.galaxy?.factions ?? {};
-  const here = nodeOwner(sim, node);
-  const own = here ? factions[here]?.ships : undefined;
-  const pool = own?.length
-    ? own
-    : Object.keys(factions).sort().filter((id) => factions[id]?.kind !== 'rogue').flatMap((id) => factions[id]?.ships ?? []);
-  return pickWeighted(pool, unit(seed, 83));
+/** A derelict wreck of a hull (`derelictSpec`, or a claimed wreck's record). Returns the ship id, or null. */
+export function populateDerelict(sim: Sim, spec: WreckSpec, at: Place): number | null {
+  const r = spawnDerelict(sim, {
+    faction: spec.shipgen, depth: spec.depth, seed: spec.seed, at, intensity: spec.intensity,
+    ...(spec.cause ? { cause: spec.cause } : {}), ...(spec.infest ? { infest: spec.infest } : {}), ...(spec.name ? { name: spec.name } : {}),
+  });
+  return typeof r === 'string' ? null : r;
 }
 
-/** A derelict wreck; a drone nest is a heavily ruined one of the rogue AI's make (infested with robots). */
-export function populateDerelict(sim: Sim, node: NodeData, nest: boolean, seed: number, at: Place): boolean {
-  // A nest stands in rogue space, so the node's own faction (the rogue AI) builds it.
-  const faction = derelictShipgen(sim, node, seed);
-  if (!faction) return false;
-  const intensity = nest ? 0.7 : 0.3 + 0.45 * unit(seed, 84);
-  const r = spawnDerelict(sim, { faction, depth: node.danger, seed, at, intensity, cause: nest || unit(seed, 85) < 0.5 ? 'combat' : 'decay' });
-  return typeof r !== 'string';
-}
-
-/** East edge (tile) of everything in the sector: ships, stations and asteroids. */
-export function eastEdge(sim: Sim): number {
-  let east = 0;
-  for (const r of regions(sim)) east = Math.max(east, r.bbox.x + r.bbox.w);
-  for (const p of asteroidParts(sim)) east = Math.max(east, p.x + p.w);
-  return east;
-}
-
-export const structureSeed = (sim: Sim, node: string, index: number, salt: number): number => hash32(sim.seed, strHash(node), index, salt);
 export const sizeOf = (port: Port | undefined): StationSize => SIZES[(port?.size ?? 2) - 1] as StationSize;

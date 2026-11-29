@@ -22,6 +22,7 @@ import { settleEngagements } from './engagementFlow';
 import { bindMarkets, unbindMarkets } from './marketLive';
 import { populateNode } from './populate';
 import { placeWrecks } from './wrecks';
+import { bindNests, unbindNests } from './nestBind';
 import { takeHopTurn } from './turn';
 import { storyAtHop, storyHold } from './storyHop';
 import type { EdgeData, Travel } from './types';
@@ -102,6 +103,7 @@ export function jump(sim: Sim, ship: number, route: readonly string[], withDocke
   burnFuel(sim, fuel, ship);
   settleLosses(sim);
   unbindMarkets(sim);
+  unbindNests(sim);
   settleEngagements(sim);
   liftFleetsAt(sim, g.current);
   enterHyperspace(sim, ship, withDocked ?? false);
@@ -199,6 +201,7 @@ export function drop(sim: Sim, command = 'galaxy.drop'): boolean {
   if (first) populateNode(sim, g.current);
   // What fights left here while the player was away (meetings.ts) is found now, on a first visit and on a return alike.
   placeWrecks(sim, g.current);
+  bindNests(sim);
   bindMarkets(sim);
   g.travel = null;
   g.rev++;
@@ -229,6 +232,7 @@ export function flee(sim: Sim, ship: number): boolean {
   abortPatrolStop(sim);
   settleLosses(sim);
   unbindMarkets(sim);
+  unbindNests(sim);
   settleEngagements(sim);
   liftFleetsAt(sim, g.current);
   enterHyperspace(sim, ship, false);
@@ -272,6 +276,7 @@ export function teleport(sim: Sim, to: string): boolean {
   const from = g.current;
   settleLosses(sim);
   unbindMarkets(sim);
+  unbindNests(sim);
   settleEngagements(sim);
   liftFleetsAt(sim, from);
   enterHyperspace(sim, me.id, false);

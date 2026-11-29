@@ -8,6 +8,7 @@ import { isErrand, findSuitSource } from '../eva/errands';
 import { planSiteWalk } from '../eva/route';
 import { needsMaterials } from '../items/materials';
 import { canTakeRobotJob } from '../robots/jobs';
+import { claimFits } from '../nests/claim';
 import { shipIdOf } from '../regions';
 import type { Sim } from '../sim';
 import { AssignmentC, CrewC, DraftedC, PositionC, PrioritiesC, type Job, type Position } from './components';
@@ -21,7 +22,7 @@ import { isIncapacitated, jobGoal, origin, refusesWork } from './helpers';
 export function jobFits(sim: Sim, crewId: number, pos: Position, job: Job): boolean {
   if (job.yardOnly && !sim.world.has(crewId, YardCrewC)) return false;
   if (!partyFits(sim, crewId, job) || !jobCareFits(sim, crewId, job)) return false;
-  if (workBlocked(sim, crewId, job.category)) return false;
+  if (workBlocked(sim, crewId, job.category) || !claimFits(sim, crewId, job)) return false;
   if (job.kind === 'operate' && refusesConsole(sim, crewId, job.target ?? 0)) return false; // a Pacifist never mans a gun
   if (job.yard !== undefined && job.yardRank !== undefined && job.yardRank > (sim.yard.orders.find((o) => o.id === job.yard)?.rank ?? job.yardRank) + 1) return false;
   return shipIdOf(sim, job) === shipIdOf(sim, pos) && job.target !== crewId && !needsMaterials(job) && !isErrand(job) && canTakeRobotJob(sim, crewId, job) && passageFits(sim, crewId, job);

@@ -1,6 +1,6 @@
 import { spawnDerelict } from '../combat/derelict';
 import type { Sim } from '../sim';
-import { slot } from './populate';
+import { slot } from './slot';
 import { nodeState } from './state';
 import { WRECKS_PER_NODE } from './tuningWar';
 import type { Contact } from './types';

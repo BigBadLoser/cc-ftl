@@ -179,17 +179,20 @@ function ringSpot(sim: Sim, w: number, h: number, cx: number, cy: number, rings:
 
 /**
  * Make a contact a real ship in the active sector through the generated-ship path and the gap rule: hostile ones on their
- * faction's combat side, the rest neutral (a scene may set the side, and cap the crew); one the player provoked always comes back hostile. Returns false (the contact stays, unspawned) when its
+ * faction's combat side, the rest neutral (a scene may set the side, and cap the crew); one the player provoked always comes back hostile. `spot` places
+ * it instead of the rings (a rogue scout hovers beside the wreck it claims, galaxy/nestBind.ts). Returns false (the contact stays, unspawned) when its
  * generator faction is missing, no layout comes out or nothing fits. Reports `ship.arrived` (with `opts.reason`, default 'spawn'), so every way a ship turns up here is covered.
  */
-export function spawnContact(sim: Sim, node: string, c: Contact, opts: { side?: Faction; crew?: number; reason?: ArriveReason; anchor?: Rect } = {}): boolean {
+export function spawnContact(
+  sim: Sim, node: string, c: Contact, opts: { side?: Faction; crew?: number; reason?: ArriveReason; anchor?: Rect; spot?: (w: number, h: number) => { x: number; y: number } | null } = {},
+): boolean {
   if (sim.galaxy.current !== node || c.ship !== undefined) return false;
   const def = sim.content.factions?.[c.shipgen];
   if (!def) return false;
   const key = contactKey(c);
   const gen = shipFor(sim, c, def);
   if (!gen) return false;
-  const spot = freeSpot(sim, gen.width, gen.height, opts.anchor);
+  const spot = opts.spot ? opts.spot(gen.width, gen.height) : freeSpot(sim, gen.width, gen.height, opts.anchor);
   if (!spot) return false;
   generated(sim).delete(key);
   // A hired escort fights for whoever pays it.
@@ -199,7 +202,7 @@ export function spawnContact(sim: Sim, node: string, c: Contact, opts: { side?: 
   const side = isProvoked(sim, c) ? sideOf(c.faction) : opts.side ?? (isHostileFaction(sim, payer) ? sideOf(payer) : 'neutral');
   // A scene may ask for fewer crew than the generator puts aboard (the first `crew` of them).
   const template = opts.crew === undefined ? gen.template : { ...gen.template, crew: (gen.template.crew ?? []).slice(0, opts.crew) };
-  const id = spawnShip(sim, template, { faction: side, x: spot.x, y: spot.y, rest: 100, gen: { faction: c.shipgen, seed: c.seed, depth: c.depth, owner: c.faction, ...(gen.role ? { role: gen.role } : {}) } });
+  const id = spawnShip(sim, template, { faction: side, x: spot.x, y: spot.y, rest: 100, ...(opts.spot ? { crowd: true } : {}), gen: { faction: c.shipgen, seed: c.seed, depth: c.depth, owner: c.faction, ...(gen.role ? { role: gen.role } : {}) } });
   const ship = sim.world.get(id, ShipC);
   if (ship) {
     if (c.name) ship.name = c.name;

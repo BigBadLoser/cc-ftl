@@ -116,12 +116,12 @@ const factions = {
   },
   rogue: {
     name: 'Rogue AI', kind: 'rogue', reputation: 'drones', combatFaction: 'rogue', alwaysHostile: true,
-    // Off for now (#427): their sealed reactor pods can't be refuelled, so the machines field no ships: no fleets (so no nests), no traffic, no
-    // generator faction for wrecks. Their territory stays so the map is as before. Restore `ships: [{ value: 'faction.drones', weight: 1 }]`,
-    // `fleet: factionFleets.rogue` and `traffic: { weight: 0.9, danger: { min: 4 } }` with a shipgen pass.
-    ships: [],
+    // Back with nests (#630): its sealed reactor pods are refuelled by its nests (content/nests.ts `refuels`), which it grows from wrecks.
+    ships: [{ value: 'faction.drones', weight: 1 }],
     territory: { weight: 1, danger: { min: 5 }, reach: 640 },
     baseStanding: -10,
+    fleet: factionFleets.rogue,
+    traffic: { weight: 0.9, danger: { min: 4 } },
   },
 } satisfies Record<string, GalaxyFactionDef>;
 

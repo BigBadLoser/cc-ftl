@@ -141,15 +141,10 @@ export function shipCreated(sim: Sim, shipId: number, gen: GenOrigin): void {
  * tiles are owned by the new ShipC. Returns the ship id. Throws like `stampShip`.
  */
 export function spawnShip(
-  sim: Sim, template: ShipTemplate, opts: { faction: Faction; x: number; y: number; rest?: number; rolls?: readonly RolledCrew[]; gen?: GenOrigin },
+  sim: Sim, template: ShipTemplate, opts: { faction: Faction; x: number; y: number; rest?: number; rolls?: readonly RolledCrew[]; gen?: GenOrigin; crowd?: boolean },
 ): number {
   const ship = stampShip(sim, template, opts);
-  const layers = shieldCapacity(sim, ship, true); // running, deployed generators only: a fresh ship's dishes are stowed, so no shield until combat deploys them
-  const combat: Combat = {
-    hold: false, volley: false, target: null, doctrine: template.doctrine ?? 'random', ftl: 0,
-    shield: { layers, max: layers, timer: 0 }, heat: newHeat(), evasion: 0, pilot: 0, cruisePilot: 0, cruiseEvasion: 0, aiTimer: 0,
-  };
-  sim.world.add(ship, CombatC, combat);
+  addCombat(sim, ship, template.doctrine);
   if (template.boarding) {
     sim.world.add(ship, BoarderC, {
       party: template.boarding.party, afterTicks: Math.round(template.boarding.afterSec * TICK_HZ),
@@ -165,6 +160,16 @@ export function spawnShip(
   if (opts.gen) shipCreated(sim, ship, opts.gen);
   sim.events.emit({ type: 'ship.spawned', ship, faction: opts.faction });
   return ship;
+}
+
+/** Give a ship its combat state (a fresh one: no target, shields as its running generators give). Spawning does; so does a wreck the rogue AI raises as a nest (#630). */
+export function addCombat(sim: Sim, ship: number, doctrine?: Combat['doctrine']): void {
+  const layers = shieldCapacity(sim, ship, true); // running, deployed generators only: a fresh ship's dishes are stowed, so no shield until combat deploys them
+  const combat: Combat = {
+    hold: false, volley: false, target: null, doctrine: doctrine ?? 'random', ftl: 0,
+    shield: { layers, max: layers, timer: 0 }, heat: newHeat(), evasion: 0, pilot: 0, cruisePilot: 0, cruiseEvasion: 0, aiTimer: 0,
+  };
+  sim.world.add(ship, CombatC, combat);
 }
 
 /** Seconds per shield layer of the quickest running generator on a grid (Infinity if none). */

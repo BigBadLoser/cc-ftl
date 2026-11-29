@@ -4,14 +4,15 @@ import { structureOwner } from './control';
 import { portNode, portsOf, type Port } from './ports';
 import { galaxyIndex, nodeOf } from './state';
 import { atWar } from './relations';
+import { withNests } from './nestIndex';
 import type { PortState } from './types';
 
-/** The ports at a node of the map (derived from its structures, see ports.ts). */
+/** The ports at a node of the map (derived from its structures, see ports.ts), with its nests settled (nestIndex.ts). */
 export function portsAt(sim: Sim, id: string): Port[] {
   const content = sim.content.galaxy;
   const node = nodeOf(sim, id);
   if (!content || !node) return [];
-  return portsOf(sim.seed, content, node, !!galaxyIndex(sim.galaxy).sectors.get(node.sector)?.hub, (s) => structureOwner(sim, node, s));
+  return withNests(sim, id, portsOf(sim.seed, content, node, !!galaxyIndex(sim.galaxy).sectors.get(node.sector)?.hub, (s) => structureOwner(sim, node, s)));
 }
 
 /** A port by id, or undefined. */

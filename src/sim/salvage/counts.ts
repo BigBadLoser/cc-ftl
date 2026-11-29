@@ -1,5 +1,6 @@
 import { EggSacC, NestC } from '../aliens/components';
 import { factionsHostile } from '../combat/factions';
+import type { Faction } from '../combat/components';
 import { CrewC, DeadC, PositionC } from '../crew/components';
 import { AllegianceC, SurrenderedC } from '../fight/components';
 import { structCostKey } from '../items/stacks';
@@ -11,7 +12,7 @@ import { Struct } from '../structure';
 import { SCRAP_TYPES } from './components';
 import { partCount, partsOf } from './plan';
 import { scrapItem, expectedYield } from './yield';
-import { PLAYER } from '../side';
+import { PLAYER, type Side } from '../side';
 
 /** What stripping one scrap type from a wreck would take and give. */
 export interface SalvageCount {
@@ -49,12 +50,12 @@ function materialsFor(sim: Sim, type: ScrapType, scrap: number): ItemQty[] {
   return recipe.outputs.map((o) => ({ item: o.item, count: Math.round((o.count * scrap) / per) })).filter((q) => q.count > 0);
 }
 
-/** What is hostile aboard a wreck: living, non-surrendered hostile crew, egg sacs, nests (the reasons an order is blocked). */
-export function hostilesAboard(sim: Sim, ship: number): { crew: number; sacs: number; nests: number } {
+/** What is hostile to `side` aboard a wreck: living, non-surrendered hostile crew, egg sacs, nests (the reasons an order is blocked). */
+export function hostilesAboard(sim: Sim, ship: number, side: Side = PLAYER): { crew: number; sacs: number; nests: number } {
   let crew = 0, sacs = 0, nests = 0;
   for (const id of sim.world.query(CrewC, PositionC, AllegianceC)) {
     if (sim.world.has(id, DeadC) || sim.world.has(id, SurrenderedC)) continue;
-    if (factionsHostile(sim.world.get(id, AllegianceC)?.faction, PLAYER) && shipIdOf(sim, sim.world.get(id, PositionC)) === ship) crew++;
+    if (factionsHostile(sim.world.get(id, AllegianceC)?.faction, side as Faction) && shipIdOf(sim, sim.world.get(id, PositionC)) === ship) crew++;
   }
   for (const id of sim.world.query(EggSacC)) if (sim.world.get(id, EggSacC)?.ship === ship) sacs++;
   for (const id of sim.world.query(NestC)) if (sim.world.get(id, NestC)?.ship === ship) nests++;

@@ -42,11 +42,21 @@ export function flipSector(sim: Sim, sectorId: string, to: string, turn: number)
   delete c.pressure;
   tidyControl(sim, sectorId);
   g.rev++;
-  const after = portsOfSector();
+  handOver(sim, before, portsOfSector(), turn);
+}
+
+/**
+ * Ports changed (a sector flipped, or a nest stood up or fell, nests.ts): the old owner's fleets homed at a port that changed or went go home to
+ * another port of theirs (in the fleet area) or are disbanded (frozen); a changed port forgets what it owed and its market; a port now held owes
+ * its new owner's roster. `before` and `after` are the ports concerned, by id.
+ */
+export function handOver(sim: Sim, before: ReadonlyMap<string, Port>, after: ReadonlyMap<string, Port>, turn: number): void {
+  const g = sim.galaxy;
   const changed = new Set([
     ...[...before.values()].filter((p) => after.get(p.id)?.owner !== p.owner),
     ...[...after.values()].filter((p) => before.get(p.id)?.owner !== p.owner),
   ].map((p) => p.id));
+  if (!changed.size) return;
   const area = nodesWithin(sim, g.current, FLEET_AREA_HOPS);
   g.fleets = g.fleets.filter((f) => {
     const old = before.get(f.home);

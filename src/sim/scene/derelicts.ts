@@ -1,7 +1,8 @@
 import { planDerelict, spawnDerelict } from '../combat/derelict';
 import { freeSpot } from '../galaxy/arrivals';
 import { hash32 } from '../galaxy/hash';
-import { derelictShipgen } from '../galaxy/populateSpawn';
+import { derelictShipgen } from '../galaxy/derelicts';
+import { nodeOwner } from '../galaxy/control';
 import { currentNode } from '../galaxy/state';
 import { SEED_TRIES } from '../galaxy/tuning';
 import type { Rng } from '../rng';
@@ -45,7 +46,7 @@ export function buildDerelict(sim: Sim, r: SceneDerelictRecipe, rng: Rng, key: r
   const infested = rng.chance(r.infested);
   for (let k = 0; k < SEED_TRIES; k++) {
     const seed = hash32(...key, k) & 0x7fffffff;
-    const shipgen = r.shipgen ?? (node ? derelictShipgen(sim, node, seed) : null);
+    const shipgen = r.shipgen ?? (node ? derelictShipgen(sim, nodeOwner(sim, node), seed) : null);
     if (!shipgen) return null;
     const living = !!sim.content.factions?.[shipgen]?.living;
     const infest = !infested ? 'none' : living ? 'alien' : 'robot';

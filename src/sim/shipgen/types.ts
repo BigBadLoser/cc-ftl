@@ -220,6 +220,8 @@ export interface GenOrigin {
   role?: string;
   /** The galaxy faction that fields the ship (arrivals.ts), whose standing its trade and hail read; absent = trade by the generator faction. */
   owner?: string;
+  /** A derelict: the ruin pass it was made with (combat/derelict.ts), so its hull can be planned again (sim/nests, #630). */
+  ruin?: { intensity: number; cause?: 'combat' | 'decay'; infest?: 'none' | 'robot' };
 }
 
 /** One room of a generated layout. */

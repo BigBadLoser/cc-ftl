@@ -3,7 +3,7 @@ import type { StationSize } from '../shipgen/stationTypes';
 import type { Sim } from '../sim';
 import type { BuildJob } from '../stations/buildMemo';
 import { portsAt } from './portIndex';
-import { sizeOf, stationKindOf, structureSeed } from './populateSpawn';
+import { sizeOf, stationKindOf } from './populateSpawn';
 import type { Port } from './ports';
 import { nodeOf } from './state';
 import { structureOwner } from './control';
@@ -14,7 +14,8 @@ import { structureOwner } from './control';
  * this list, and `nodeBuildJobs` lists the slow builds in it (stations and outposts) so they can be made ahead, off the sim thread (#538).
  */
 
-export const SALT = { place: 81, station: 91, field: 92, outpost: 93, derelict: 94, dug: 95, cargo: 96 } as const;
+export { SALT } from './derelicts';
+import { SALT, structureSeed } from './derelicts';
 
 /** An outpost on a big asteroid, as `generateOutpost` makes it. */
 export interface OutpostPlanned { style: OutpostStyle; kind: OutpostKind; seed: number }

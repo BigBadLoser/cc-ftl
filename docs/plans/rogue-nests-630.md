@@ -46,9 +46,9 @@ News items: `nestClaimed`, `nestBuilt`, `nestCleared`.
 
 ## Who carries each step live
 
-- **Drop**: the scout (one rogue ship, its own `Contact`) sits beside the wreck; the party (one or two workers, maybe a security bot) is placed
-  on the wreck at its `robotSpawn` hooks, linked to the scout's core. Drone ships have no shuttle bay, so the drop is a placement with an event,
-  not an away site (risk 1). Kill the scout or take its core and the party goes inert: the existing core rule.
+- **Drop**: the scout (one rogue ship, its own `Contact`) hovers beside the wreck; the party (one or two workers, maybe a security bot) rides
+  aboard, walks out onto its hull and floats across (EVA, answer 2), linked to the scout's core. Kill the scout or take its core and the party
+  goes inert: the existing core rule.
 - **Strip**: a `SalvageOrderC` with a side (`order.side = 'rogue'`, default the player) and types tech, energy, weapons, comfort (never hull:
   the nest needs it). `planJobs` posts the ordinary jobs; `Job.side` keeps a side's jobs its own (`jobFits`, the one answer, extended); the
   scrap stays aboard as stacks. The player's order on the same wreck is blocked `hostile` by the existing check while the party lives.
@@ -93,18 +93,29 @@ Scenario preset `?scenario=nest` (`content/scenario/`): the player beside a navy
 
 ## Risks
 
-1. **No ferry.** Drone ships have no shuttle bay, so the party is placed, not flown. An away site (owner `nest`, the yard precedent) would
-   need a rogue shuttle and bay in the drone generator; out of scope unless the user wants it.
-2. **Batteries.** No bay on the wreck until the template stands: a party robot with no reachable bay carries on (`chargeTurn` returns false), so it
-   works flat. Acceptable, but it reads oddly.
+1. **No ferry.** Drone ships have no shuttle bay, so the party floats across (answer 2); the scout must be placed within float range.
+2. **Batteries.** No bay on the wreck until the first template module (the bay) stands; until then the party works flat (answer 4).
 3. **Restoring rogue fleets** changes population and traffic everywhere in rogue space: pinned counts and hashes in galaxy tests will move.
 4. **Catch-up on an archived grid** (stripping and building applied to a node left long ago) is the trickiest code; kept to whole modules.
 5. **Cost**: `nestFits` generates and ruins a hull; memoised per generator key and capped per tick, else the coarse tick slows.
 6. **A wreck that becomes an active ship**: systems that special-case `state: 'wreck'` or mobile ships may misbehave; outposts are the model.
 Nothing found forces a redesign.
 
-## Open questions
+## Answers (orchestrator, 2026-11-29, after the plan)
 
-- Is energy scrap into crystals at the nest acceptable as the fuel answer, or should a nest need a refinery?
-- Party by placement (no shuttle) acceptable for this PR?
-- Scout as part of the nest record (a `Contact`), not a galaxy `Fleet`: fine? It keeps the coarse tier cheap outside the fleet area.
+1. **Fuel:** energy scrap pays for the refuel, no refinery. It is a general supply service on content, not a nest special case: a
+   `refuels: { item, perUnit }` field on the port's template (content `nests.ts`), read through one owner (`supplyFuel` in `sim/nests/`,
+   written so a station could use it later), and only for ships of the supplier's own side in the node.
+2. **The party crosses by EVA**, not placement, wherever it happens live: the scout hovers beside the wreck (placed within the suit's float
+   range), the robots walk out onto its hull and float across (`EvaFloatC` 'out', the same drift the render draws). Placement only for the
+   catch-up on drop (a party already at work when the player arrives).
+3. **Scout as a `Contact` in the nest record:** fine.
+4. **Batteries:** the template builds the **robot bay first** (the cheapest module, from the first stock), so the party charges on site after
+   that; working flat until then is fine.
+
+Additions:
+- **Live scouting.** When the coarse tick would claim a wreck in the player's current node, it happens live: the scout arrives as a real ship
+  through `spawnContact` (`ship.arrived`, reason `scout`), beside the wreck, and the party floats over. Tested.
+- **Generated nests match grown ones.** A generated derelict in rogue space that counts as a nest gets the template standing at population and a
+  garrison at its `robotSpawn` hooks, as an active immobile rogue ship. Where the template does not fit it stays a plain wreck and is no nest
+  (no port).

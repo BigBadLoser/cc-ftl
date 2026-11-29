@@ -121,7 +121,7 @@ export interface ContentRegistry {
   yard?: YardDef;
   /** Black-market service sets (blackmarket/defs.ts) by id. Absent = no black markets. */ blackMarkets?: Record<string, BlackMarketDef>;
   /** Body parts, capacities, injury kinds and sources (content/injuries.ts, crew/injuryTypes.ts). Absent = nobody is injured. */
-  injuries?: InjuryContent;
+  injuries?: InjuryContent; /** The rogue AI's nest template and party (sim/nests, #630). Absent = no nests. */ nest?: import('./nests/defs').NestDef;
 }
 
 /**

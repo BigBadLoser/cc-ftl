@@ -106,8 +106,8 @@ export interface DerelictSpec {
   cause?: RuinCause;
   /** The wreck's name (default: the generator's). */
   name?: string;
-  /** Who moves in: aliens or robots by the faction (default), or nobody (a fresh battle wreck). */
-  infest?: 'none';
+  /** Who moves in: aliens or robots by the faction (default), robots whatever the faction (a nest's hull), or nobody (a fresh battle wreck). */
+  infest?: 'none' | 'robot';
 }
 
 /** A derelict as the generator and the ruin pass make it, before it is stamped: its ruined template, the ruin meta and its size. */
@@ -152,6 +152,7 @@ export function spawnDerelict(sim: Sim, spec: DerelictSpec): number | string {
   sim.sector.height = Math.max(sim.sector.height, y + plan.height + 8);
   const shipId = stampShip(sim, spec.name ? { ...template, name: spec.name } : template, { faction: 'neutral', x, y, state: 'wreck' });
   applyRuin(sim, shipId, template, meta);
-  shipCreated(sim, shipId, { faction: spec.faction, seed: spec.seed, depth: spec.depth, role: plan.role });
+  const ruinOf = { intensity: spec.intensity ?? 0.5, ...(spec.cause ? { cause: spec.cause } : {}), ...(spec.infest ? { infest: spec.infest } : {}) };
+  shipCreated(sim, shipId, { faction: spec.faction, seed: spec.seed, depth: spec.depth, role: plan.role, ruin: ruinOf });
   return shipId;
 }

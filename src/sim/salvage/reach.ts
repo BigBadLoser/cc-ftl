@@ -5,18 +5,18 @@ import type { PathGoal } from '../crew/pathfind';
 import { siteWalkModes } from '../eva/route';
 import { shipIdOf } from '../regions';
 import type { Sim } from '../sim';
-import { isPlayers } from '../side';
+import { PLAYER, sideOf, type Side } from '../side';
 
 /**
- * Whether any able crew member of the player's side standing on the ship could walk to a goal there, in any of the ways the scheduler
- * would try (`siteWalkModes`: suited crew across the hull ring too). Components labelling only, no search. Null while nobody of the
- * player's side is on the ship: then nothing can be judged out of reach.
+ * Whether any able crew member of `side` (the order's) standing on the ship could walk to a goal there, in any of the ways the scheduler
+ * would try (`siteWalkModes`: suited crew across the hull ring too). Components labelling only, no search. Null while nobody of that
+ * side is on the ship: then nothing can be judged out of reach.
  */
-export function reachTest(sim: Sim, ship: number): ((goal: PathGoal) => boolean) | null {
+export function reachTest(sim: Sim, ship: number, side: Side = PLAYER): ((goal: PathGoal) => boolean) | null {
   const tests: ((goal: PathGoal) => boolean)[] = [];
   for (const id of [...sim.world.query(CrewC, PositionC)].sort((a, b) => a - b)) {
     const pos = sim.world.get(id, PositionC)!;
-    if (sim.world.has(id, DeadC) || isIncapacitated(sim, id) || !isPlayers(sim, id) || shipIdOf(sim, pos) !== ship) continue;
+    if (sim.world.has(id, DeadC) || isIncapacitated(sim, id) || sideOf(sim, id) !== side || shipIdOf(sim, pos) !== ship) continue;
     const from = origin(pos);
     for (const m of siteWalkModes(sim, id, ship)) {
       const v = viewOf(sim, ship, m.opts);

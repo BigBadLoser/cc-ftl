@@ -31,6 +31,7 @@ import { stations } from './stations';
 import { yard } from './yard';
 import { blackMarkets } from './blackMarkets';
 import { creatures } from './creatures';
+import { nest } from './nests';
 import { ores } from './ores';
 import { injuries } from './injuries';
 import { starterShip, starterShipId } from './ships/starter';
@@ -70,6 +71,7 @@ export const content = {
   blackMarkets,
   trade,
   creatures,
+  nest,
   ores,
   injuries,
   research,

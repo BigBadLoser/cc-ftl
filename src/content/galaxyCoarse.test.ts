@@ -37,7 +37,8 @@ const nodeData = (sim: Sim, sector: string): NonNullable<ReturnType<typeof nodeO
 /** A faction at war with `owner` that fields ships, a law-abiding one if there is one (pirates need more pressure to take a sector). */
 function enemyOf(sim: Sim, owner: string): string {
   const foes = Object.keys(galaxyOf(sim).factions).sort().filter((f) => f !== owner && atWar(sim, f, owner) && Object.keys(galaxyOf(sim).factions[f]?.fleet?.groups ?? {}).length > 0);
-  return (foes.find((f) => galaxyOf(sim).factions[f]?.kind !== 'pirates') ?? foes[0]) as string;
+  // A holding faction (not pirates, and not the rogue AI, which grows by nests and fields no station roster).
+  return (foes.find((f) => !['pirates', 'rogue'].includes(galaxyOf(sim).factions[f]?.kind ?? '')) ?? foes[0]) as string;
 }
 
 /**

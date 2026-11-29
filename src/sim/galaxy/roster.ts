@@ -3,6 +3,7 @@ import type { Sim } from '../sim';
 import type { FleetGroupDef, FleetRole, GalaxyFactionDef, ShipSize, Weighted } from './defs';
 import { hash32, strHash, unit } from './hash';
 import { shipNameFor } from './names';
+import { generatedNestStands } from './nestBorn';
 import { portsOf, type Port } from './ports';
 import { pickWeighted } from './sector';
 import { FLEET_START_REST, SEED_TRIES, TRADE_GUESTS } from './tuning';
@@ -206,7 +207,7 @@ export function populate(sim: Sim, chunk: ChunkData): void {
   const hubs = new Set(chunk.sectors.filter((s) => s.hub).map((s) => s.id));
   const used = usedNames(sim);
   for (const node of [...chunk.nodes].sort((a, b) => (a.id < b.id ? -1 : 1))) {
-    for (const port of portsOf(sim.seed, content, node, hubs.has(node.sector))) {
+    for (const port of portsOf(sim.seed, content, node, hubs.has(node.sector)).filter((p) => p.kind !== 'nest' || generatedNestStands(sim, node, Number(p.id.slice(p.id.indexOf('#') + 1))))) {
       const count = content.fleet.ports[port.kind].groups[port.size - 1] as number;
       for (let slot = 0; slot < count; slot++) {
         const key = [strHash(port.id), slot];
@@ -219,4 +220,13 @@ export function populate(sim: Sim, chunk: ChunkData): void {
       }
     }
   }
+}
+
+/** A rogue scout (#630, galaxy/nests.ts): one small ship of the nest faction's raider table, named, keyed like a fleet ship. Null when it fields none. */
+export function scoutContact(sim: Sim, faction: string, depth: number, key: readonly number[]): Contact | null {
+  const owner = sim.content.galaxy?.factions[faction];
+  if (!owner?.fleet?.groups.raider) return null;
+  const table = tableFor(sim, owner, 'raider', depth);
+  const size = SIZES.find((s) => table[s].length > 0);
+  return size ? makeShip(sim, owner, faction, table, size, depth, key, usedNames(sim)) : null;
 }

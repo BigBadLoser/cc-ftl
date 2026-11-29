@@ -1,3 +1,4 @@
+import type { NestStage } from './nests/defs';
 import type { Faction } from './combat/components';
 import type { BreakContext, BreakKind, BreakTier } from './crew/breakTypes';
 import type { JobKind } from './crew/components';
@@ -8,7 +9,7 @@ import type { ItemQty, ShotLook } from './registry';
 import type { InjuryEvent } from './crew/injuryTypes';
 import type { EngagementEvent } from './combat/engagementTypes';
 
-/** Why a ship turned up in the current grid (`ship.arrived`). */ export type ArriveReason = 'spawn' | 'scene' | 'fleet' | 'jump-in';
+/** Why a ship turned up in the current grid (`ship.arrived`). */ export type ArriveReason = 'spawn' | 'scene' | 'fleet' | 'jump-in' | 'scout';
 /** Why a ship left the current grid (`ship.departed`). */ export type DepartReason = 'jump-away' | 'fled' | 'fleet' | 'scene' | 'wrecked';
 
 /** Outbound notifications for UI and audio. */
@@ -258,6 +259,9 @@ export type SimEvent =
   | { type: 'robot.fabricated'; crew: number; moduleId: number; ship: number }
   /** An AI core was hacked by `by`. */
   | { type: 'core.hacked'; moduleId: number; ship: number; by: Faction }
+  /** A rogue nest's live stages (#630, nests/live.ts): claimed (its scout here), a stage begun, the template standing, the nest over. */
+  | { type: 'nest.claimed'; ship: number; scout: number } | { type: 'nest.stage'; ship: number; stage: NestStage } | { type: 'nest.built'; ship: number }
+  | { type: 'nest.shut'; ship: number; why: 'hunted' | 'hacked' | 'cleared' }
   /** Player boarders: a crew member was ordered to wreck `module` of hostile ship `ship`; it ended (`destroyed`, `interrupted` by a fight or a new order, `downed`, `cancelled`). */
   | { type: 'crew.sabotageStarted'; crew: number; module: number; ship: number }
   /** A fight took the boarder off the job; the order stays and resumes (`crew.sabotageResumed`) once nothing hostile is in sight. */

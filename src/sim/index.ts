@@ -9,6 +9,7 @@ export { EventBuffer } from './eventBuffer';
 export { Sim, TICK_HZ } from './sim';
 export type { UpgradeDef, UpgradeMods } from './upgrades/types';
 export type { CreatureDefs, SuitDef, VehicleDef, WeaponDef, Effect, SkillName, ContentRegistry, ShipTemplate, RoleDef, SpeciesDef, ModuleDef, ModuleCategory, ScrapType, ItemDef, HandWeaponDef, HandWeaponArt, WeaponFamily, ItemQty, RecipeDef, CropDef, ResearchDef } from './registry';
+export type { NestDef, NestPart, NestStage, WreckSpec, FuelSupply } from './nests/defs';
 export type { DroneDef, DroneJobDef, DroneBayDef } from './drones/types';
 export { gridFromTemplate, spawnTemplateModules, placeTemplateModules } from './ship';
 export { ModuleC, DeployC, type Module, type Deploy } from './modules/components';
@@ -186,6 +187,7 @@ export { sectorOwner, nodeOwner, nodeOwnerAt, structureOwner } from './galaxy/co
 export { econOf, stockAt, factorAt, quoteAt, moveStock, advance, capOf, type Econ } from './galaxy/market';
 export { bindMarkets, bindStation, unbindMarkets } from './galaxy/marketLive';
 export { populateNode } from './galaxy/populate';
+export { stageNest } from './galaxy/nestDebug';
 export { populateCargo } from './galaxy/populateCargo';
 export { containerAt, openRefusal } from './containers/open';
 export { ContainerC } from './containers/components';

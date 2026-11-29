@@ -1,3 +1,5 @@
+import type { NestState } from './nestTypes';
+export type { NestState };
 import type { ItemQty } from '../registry';
 import type { PairState, SectorControl } from './controlTypes';
 import type { FleetRole, ShipSize } from './defs';
@@ -437,17 +439,15 @@ export interface GalaxyState {
   /** Finished bounties and surveys not yet handed in (jobs.ts): they never expire and are not shown as tasks. */
   claims: StationJob[];
   jobLog: string[];
-  /** Crew-for-hire keys already hired (recruit.ts), newest last. */
-  recruitLog: string[];
+  /** Crew-for-hire keys already hired (recruit.ts), newest last. */ recruitLog: string[];
   nextJob: number;
   /** The hyperspace trip in progress, or null. */
   travel: Travel | null;
-  /** A distress call waiting for its tug, or null (stranded.ts). */
-  distress: Distress | null;
+  /** A distress call waiting for its tug, or null (stranded.ts). */ distress: Distress | null;
   /** Sectors whose control differs from their generated state, by sector id (control.ts). No entry = the generated owner, no pressure. */
   control: Record<string, SectorControl>;
   /** Faction pairs whose stance differs from the relations table's baseline, or that carry war weariness or friction, by sorted pair key (relations.ts, war.ts). */
   war: Record<string, PairState>;
-  /** Bumped on every change the starmap view shows. */
-  rev: number;
+  /** Claimed wrecks and changed generated nests, by nest id (nestTypes.ts, #630). */ nests: Record<string, NestState>;
+  /** Bumped on every change the starmap view shows. */ rev: number;
 }

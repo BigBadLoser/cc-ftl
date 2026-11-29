@@ -1,3 +1,4 @@
+import type { ItemQty } from '../registry';
 import type { Command } from '../commands';
 
 import { JobC, type Job } from '../crew/components';
@@ -33,6 +34,25 @@ export function postModuleDecon(sim: Sim, target: number, extra: Partial<Job> = 
   sim.world.add(id, JobC, { category: 'construction', kind: 'moduleDecon', ...moduleSite(sim.content.modules[m.def], m), struct: 0, work, progress: 0, reservedBy: 0, target, ...extra });
 }
 
+/**
+ * Post a module blueprint (placement already checked): the one way a module build job is made, by the command and by the rogue nest's party
+ * (#630, which pays in scrap: `cost`). Returns the job.
+ */
+export function postModuleBuild(sim: Sim, ship: number, defId: string, x: number, y: number, rot: number, cost: ItemQty[] | undefined): number {
+  const def = sim.content.modules[defId];
+  const needs = needsFrom(cost);
+  const grid = shipGrid(sim, ship);
+  const rock = def && grid ? footprintTiles(def, x, y, rot).filter((t) => grid.get('struct', t.x, t.y) === Struct.Rock).length : 0;
+  const id = sim.world.createEntity();
+  sim.world.add(id, JobC, {
+    category: 'construction', kind: 'module', x, y, struct: 0,
+    work: (def?.buildWork ?? TICK_HZ) + rock * AUTO_LEVEL_TICKS, progress: 0, reservedBy: 0, module: { def: defId, rot },
+    ...(def ? { size: rotatedSize(def, rot) } : {}),
+    ...(needs ? { needs, delivered: [] } : {}),
+  });
+  return id;
+}
+
 export const moduleHandlers: { [T in ModuleCommandType]: Handler<T> } = {
   'airlock.cycle': (sim, cmd) => {
     if (!sim.world.has(cmd.moduleId, AirlockC)) return reject(sim, cmd.type, 'noAirlock');
@@ -46,17 +66,7 @@ export const moduleHandlers: { [T in ModuleCommandType]: Handler<T> } = {
     const err = placementError(sim, cmd.ship, cmd.def, cmd.x, cmd.y, cmd.rot);
     if (err) return reject(sim, cmd.type, err);
     if (findJobAt(sim, cmd.ship, cmd.x, cmd.y)) return reject(sim, cmd.type, 'jobExists');
-    const def = sim.content.modules[cmd.def];
-    const needs = needsFrom(def?.cost);
-    const grid = shipGrid(sim, cmd.ship);
-    const rock = def && grid ? footprintTiles(def, cmd.x, cmd.y, cmd.rot).filter((t) => grid.get('struct', t.x, t.y) === Struct.Rock).length : 0;
-    const id = sim.world.createEntity();
-    sim.world.add(id, JobC, {
-      category: 'construction', kind: 'module', x: cmd.x, y: cmd.y, struct: 0,
-      work: (def?.buildWork ?? TICK_HZ) + rock * AUTO_LEVEL_TICKS, progress: 0, reservedBy: 0, module: { def: cmd.def, rot: cmd.rot },
-      ...(def ? { size: rotatedSize(def, cmd.rot) } : {}),
-      ...(needs ? { needs, delivered: [] } : {}),
-    });
+    postModuleBuild(sim, cmd.ship, cmd.def, cmd.x, cmd.y, cmd.rot, sim.content.modules[cmd.def]?.cost);
   },
   'job.deconstructModule': (sim, cmd) => {
     if (isWreck(sim, cmd.ship)) return reject(sim, cmd.type, 'wreck');

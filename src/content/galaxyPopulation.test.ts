@@ -217,7 +217,8 @@ describe('persistence: nothing disappears except by destruction', () => {
     });
     const after = new Map(sim.galaxy.fleets.flatMap((f) => f.ships.map((c) => [c.id, c.name] as const)));
     expect([...after]).toEqual([...before]);
-    expect(Object.keys(sim.galaxy.ports)).toEqual([]);
+    // Only a nest grown meanwhile (#630) owes a roster: no port lost a ship.
+    expect(Object.keys(sim.galaxy.ports).filter((id) => sim.galaxy.nests[id]?.stage !== 'nest')).toEqual([]);
   }, 60000);
 
   it('a ship wrecked in the player\'s node is gone for good; its port owes a replacement and builds it after the rebuild time', () => {
