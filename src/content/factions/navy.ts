@@ -1,4 +1,5 @@
 import type { ChunkDef, FactionDef } from '../../sim';
+import { navyArms } from './arms';
 
 /**
  * Navy / corporate: standardised naval engineering. Mirrored hulls in several archetypes (escort spine, ring-corridor
@@ -92,6 +93,7 @@ export const navy = {
     { item: 'item.upg_prism', chance: 0.25 }, { item: 'item.upg_focus', chance: 0.2 }, { item: 'item.upg_rail', chance: 0.2 },
     { item: 'item.upg_capacitor', chance: 0.4 }, { item: 'item.upg_coolant', chance: 0.3 },
   ],
+  arms: navyArms,
   shields: [{ value: 'module.shieldGen', weight: 1 }],
   stock: [{ item: 'item.missile', min: 2, max: 6 }, { item: 'item.metal', min: 0, max: 4 }],
   living: true,

@@ -2,7 +2,9 @@ import { markRaiders } from '../capture/coreRaid';
 import { CombatC, ShipC } from '../combat/components';
 import { DeadC, PositionC } from '../crew/components';
 import { isIncapacitated } from '../crew/helpers';
+import { shipById } from '../combat/shipQuery';
 import { AllegianceC, EquipC } from '../fight/components';
+import { armsAtDanger } from '../fight/npcArms';
 import { inEngagement, opposed } from '../galaxy/engagements';
 import { ModuleC } from '../modules/components';
 import { AirlockC, airlockWorking } from '../modules/airlock';
@@ -68,8 +70,10 @@ export function startParty(sim: Sim, shipId: number, b: Boarder): boolean {
   b.vehicle = vehicle;
   b.timer = 0;
   b.state = 'loading';
-  for (const crew of b.crew) {
-    if (weapon) sim.world.add(crew, EquipC, { weapon });
+  const gen = shipById(sim, shipId)?.gen;
+  for (const [place, crew] of b.crew.entries()) {
+    const arms = armsAtDanger(sim, gen, 1000 + place) ?? weapon; // the faction's arms by danger, else the template's weapon
+    if (arms) sim.world.add(crew, EquipC, { weapon: arms });
     const a = sim.world.get(crew, AllegianceC);
     if (a) a.ship = shipId; // the party serves its ship wherever it goes (fight/relations.ts `crewShipOf`)
     sim.enqueue({ type: 'vehicle.embark', crew, vehicle });

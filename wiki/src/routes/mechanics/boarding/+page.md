@@ -154,7 +154,7 @@ Each crew member carries one **hand weapon**. Crew choose by skill: gunnery at l
 | **Flamethrower** | Ranged | Very fast, short-range fire. It does not set things alight yet. Top grade. |
 
 Middle-grade weapons turn up as military depot surplus and can be built at a fabricator; top-grade ones are sold by navy
-quartermasters, mercenary halls and pirate dens. None is found in wrecks yet.
+quartermasters, mercenary halls and pirate dens. Enemy crews and boarders start carrying them from about danger 3 (pirates favour shotguns, SMGs, axes and flamethrowers; navy and corporate crews lasers and rails; mercenaries heavy repeaters and plasma cutters), more of them deeper out, and a fallen fighter drops theirs. None is found in wrecks yet.
 
 Prices and tiers are on the [items reference](../../reference/items/). The **Gear** tab of the crew inspector shows what each
 crew member is carrying. Spare weapons in storage are fetched by unarmed crew when boarders are aboard.
