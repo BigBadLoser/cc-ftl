@@ -190,5 +190,41 @@ export const recipes = {
     outputs: [{ item: 'item.blade', count: 1 }],
     work: 100,
   },
+  // Middle-grade hand weapons (#49): no blueprint, like the tier-1 ones.
+  'recipe.laser_pistol': {
+    name: 'Assemble laser pistol',
+    station: 'module.fabricator',
+    inputs: [{ item: 'item.metal', count: 5 }, { item: 'item.electronics', count: 4 }],
+    outputs: [{ item: 'item.laser_pistol', count: 1 }],
+    work: 160,
+  },
+  'recipe.shotgun': {
+    name: 'Assemble shotgun',
+    station: 'module.fabricator',
+    inputs: [{ item: 'item.metal', count: 8 }, { item: 'item.parts', count: 2 }],
+    outputs: [{ item: 'item.shotgun', count: 1 }],
+    work: 180,
+  },
+  'recipe.smg': {
+    name: 'Assemble SMG',
+    station: 'module.fabricator',
+    inputs: [{ item: 'item.metal', count: 6 }, { item: 'item.electronics', count: 2 }, { item: 'item.parts', count: 2 }],
+    outputs: [{ item: 'item.smg', count: 1 }],
+    work: 170,
+  },
+  'recipe.shock_baton': {
+    name: 'Assemble shock baton',
+    station: 'module.fabricator',
+    inputs: [{ item: 'item.metal', count: 3 }, { item: 'item.electronics', count: 3 }],
+    outputs: [{ item: 'item.shock_baton', count: 1 }],
+    work: 130,
+  },
+  'recipe.breach_axe': {
+    name: 'Forge breach axe',
+    station: 'module.fabricator',
+    inputs: [{ item: 'item.metal', count: 9 }, { item: 'item.parts', count: 1 }],
+    outputs: [{ item: 'item.breach_axe', count: 1 }],
+    work: 150,
+  },
   ...upgradeRecipes,
 } satisfies Record<string, RecipeDef>;

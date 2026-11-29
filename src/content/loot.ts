@@ -35,7 +35,14 @@ export const loot = {
     { item: 'item.data_core', weight: 0.12, perTier: 0.02, count: [1, 1] },
   ],
   /** Dropped hand weapons. */
-  'wreck.guns': ['item.sidearm', 'item.rifle', 'item.blade', 'item.ion_pistol'].map((item) => ({ item, weight: 1 })),
+  'wreck.guns': [
+    ...['item.sidearm', 'item.rifle', 'item.blade', 'item.ion_pistol'].map((item) => ({ item, weight: 1 })),
+    // The better hand weapons (#49) turn up deeper out: tier 2 from danger 2, tier 3 from danger 4, the rail rifle and flamethrower rarest.
+    ...['item.laser_pistol', 'item.shotgun', 'item.smg', 'item.shock_baton', 'item.breach_axe'].map((item) => ({ item, weight: 1, minTier: 2 })),
+    ...['item.laser_rifle', 'item.heavy_repeater', 'item.plasma_cutter'].map((item) => ({ item, weight: 0.4, minTier: 4 })),
+    { item: 'item.rail_rifle', weight: 0.25, minTier: 4 },
+    { item: 'item.flamethrower', weight: 0.25, minTier: 5 },
+  ],
   /** The sealed rooms deep inside a wreck: each spot is a different entry. */
   'wreck.cache': [
     { item: 'item.rifle', weight: 1, count: [1, 2] },

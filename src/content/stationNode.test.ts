@@ -159,7 +159,8 @@ describe('station trade details', () => {
     const { sim, station } = withStation('station.military', 'outpost');
     const t = sim.world.get(station, TraderC)!;
     const weapons = t.stock.filter((s) => content.items[s.item as keyof typeof content.items]?.tags.includes('weapon')).map((s) => s.item).sort();
-    expect(weapons).toEqual(['item.blade', 'item.ion_pistol', 'item.sidearm']);
+    expect(weapons).toEqual(['item.blade', 'item.breach_axe', 'item.ion_pistol', 'item.laser_pistol', 'item.shock_baton', 'item.shotgun', 'item.sidearm', 'item.smg']);
+    expect(t.stock.some((s) => s.item === 'item.laser_rifle' || s.item === 'item.flamethrower')).toBe(false); // tier 3 stays off the shelf
     expect(t.stock.some((s) => s.item === 'item.rifle')).toBe(false);
     expect(isSurplus(sim, t.profile, 'item.sidearm')).toBe(true);
     expect(isSurplus(sim, t.profile, 'item.rifle')).toBe(false);
