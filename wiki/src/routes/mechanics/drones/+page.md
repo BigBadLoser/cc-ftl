@@ -115,12 +115,8 @@ Navy ships from sector depth <Stat kind="tuning" id="ENEMY_DRONE_MIN_DEPTH" /> o
 shoot down your missiles and shuttles, so a missile-heavy plan hits trouble against them. Your point defence can hit their
 drones in return.
 
-<ComingLater>
-
-Rogue AI ships carry the same defence drones, but the galaxy doesn't field any rogue AI ships yet, so you won't meet
-them in a normal game.
-
-</ComingLater>
+Rogue AI ships from the same depth carry them too. You meet those in and near rogue space, around their
+[nests](../salvage/#rogue-nests).
 
 ## Wrecks take their drones with them
 

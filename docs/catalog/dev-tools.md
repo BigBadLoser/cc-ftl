@@ -13,6 +13,7 @@ Presets are files in `presets/`; `?scenario=<name>` takes the preset's own flags
 | ambush | `?scenario=ambush` | Pirate ambush from its signal or dropped on top; `&trap|&honest|&signal|&tell=|&event=` | Debug only | src/content/scenario/presets/ (the preset file of that name) |
 | freighter | `?scenario=freighter` | Distress freighter scene; `&signal&help&raiders=none|here|coming` | Debug only | src/content/scenario/presets/ (the preset file of that name) |
 | handover | `?scenario=handover` | Delivery job set-up | Debug only | src/content/scenario/presets/ (the preset file of that name) |
+| nest | `?scenario=nest` | A rogue scout claiming a navy wreck east of the ship; `&stage=scouted|stripping|building|nest &wreckSeed=` (#630) | Debug only | src/content/scenario/presets/ (the preset file of that name) |
 | bounty | `?scenario=bounty` | Bounty job set-up | Debug only | src/content/scenario/presets/ (the preset file of that name) |
 | survey | `?scenario=survey` | Survey job set-up | Debug only | src/content/scenario/presets/ (the preset file of that name) |
 | tracker | `?scenario=tracker` | Jobs tracker full of cards | Debug only | src/content/scenario/presets/ (the preset file of that name) |

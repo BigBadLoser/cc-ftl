@@ -38,7 +38,7 @@ const inPlay = (sim: Sim, id: number): boolean => {
 
 /**
  * A generated derelict structure of the node being populated: its hull, from the claim's record if a scout took it while it was data, else as
- * generated. A generated nest that stands (`nest`) is made finished at once: template, garrison, raised (sim/nests/stand.ts).
+ * generated. A generated nest whose hull takes the template is made finished at once: template, garrison, raised (sim/nests/stand.ts).
  */
 export function populateNestHull(sim: Sim, node: NodeData, i: number, nest: boolean, at: Place): boolean {
   const id = structureNestId(node.id, i);
@@ -48,7 +48,7 @@ export function populateNestHull(sim: Sim, node: NodeData, i: number, nest: bool
   const ship = populateDerelict(sim, spec, at);
   if (ship === null) return false;
   if (rec && rec.stage !== 'shut') tagNest(sim, ship, id, spec, 'scouted'); // bindNests catches it up
-  else if (nest && !rec) {
+  else if (nest && !rec && nestPlan(sim, spec)) {
     tagNest(sim, ship, id, spec, 'building');
     catchUp(sim, ship, 'nest', Infinity, Infinity);
   }

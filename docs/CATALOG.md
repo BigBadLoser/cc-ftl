@@ -26,19 +26,19 @@ Counts are table rows per status (each row is one entry, so a row that groups se
 | [modules](catalog/modules.md) | Modules, furniture, containers, tiers; module art with no def | 49 | 21 | 5 | 2 | 0 | 0 |
 | [items](catalog/items.md) | Items, recipes, ship weapons, hand weapons, crops, ores; item sprites with no def | 70 | 10 | 31 | 0 | 0 | 0 |
 | [crew](catalog/crew.md) | Species, roles, skills, backgrounds, traits, needs, mood, breaks, bonds, schedules, injuries, surgery, implants | 100 | 8 | 0 | 0 | 0 | 3 |
-| [ships-factions](catalog/ships-factions.md) | Ship templates, generator styles, galaxy factions, hull families, derelicts | 36 | 5 | 0 | 0 | 5 | 2 |
+| [ships-factions](catalog/ships-factions.md) | Ship templates, generator styles, galaxy factions, hull families, derelicts | 39 | 4 | 0 | 0 | 5 | 1 |
 | [stations](catalog/stations.md) | Station kinds, services, shipyard, black markets | 17 | 5 | 0 | 0 | 0 | 1 |
 | [combat](catalog/combat.md) | Ship combat, boarding, capture, hand weapons, cover | 30 | 2 | 11 | 0 | 0 | 0 |
-| [drones-vehicles-robots](catalog/drones-vehicles-robots.md) | Drones, shuttles, pods, robots | 14 | 1 | 0 | 0 | 0 | 4 |
+| [drones-vehicles-robots](catalog/drones-vehicles-robots.md) | Drones, shuttles, pods, robots | 14 | 2 | 0 | 0 | 0 | 3 |
 | [research-upgrades](catalog/research-upgrades.md) | Research, blueprints, weapon upgrades | 31 | 2 | 0 | 0 | 0 | 1 |
 | [economy](catalog/economy.md) | Trade, traders, jobs, contraband, hauling, production | 38 | 0 | 0 | 1 | 0 | 2 |
 | [events-story](catalog/events-story.md) | Events, scenes, goals, lessons, story engine | 27 | 0 | 0 | 0 | 0 | 5 |
 | [galaxy-starmap](catalog/galaxy-starmap.md) | Map generator, structures, jumps, fleets, wars, heat, starmap UI | 25 | 2 | 0 | 0 | 0 | 2 |
 | [environment](catalog/environment.md) | Air, power, fire, heat, light, rooms, hull, roof | 26 | 4 | 0 | 0 | 0 | 1 |
 | [ui](catalog/ui.md) | Windows, panels, menus, kit | 29 | 4 | 0 | 1 | 1 | 1 |
-| [dev-tools](catalog/dev-tools.md) | Scenarios, debug commands, labs, profilers, test tools | 0 | 0 | 0 | 0 | 44 | 0 |
+| [dev-tools](catalog/dev-tools.md) | Scenarios, debug commands, labs, profilers, test tools | 0 | 0 | 0 | 0 | 45 | 0 |
 | [art](catalog/art.md) | Manifest families, art-only sprites, render systems | 16 | 2 | 11 | 0 | 0 | 3 |
-| **Total** | | 508 | 65 | 58 | 4 | 50 | 25 |
+| **Total** | | 511 | 65 | 58 | 4 | 51 | 23 |
 
 ## Commonly confused
 
@@ -49,7 +49,7 @@ Things people believe exist and do not (or only partly), and the reverse.
 - **Stasis loading animation** (`stasisload` sprite family, `render/stasisLoad.ts`, lab panel `stasisload`): a stow into slot 0 plays 63 patch frames over the wheel (cradle, cart, slab run-in, star step); the slab in the patches carries the prisoner being stowed (pressed through the UV pass, like the slot layers).
 - **Prisoners:** captured crew get a `PrisonerC` (`sim/capture/prize.ts`); downed ones are rescued after our own crew (`sim/crew/care.ts`). A fully subdued ship waits for "take prisoners / let them go" (`ship.settle`, `sim/capture/settle.ts`); a prisoner can be released for a little standing (`prisoner.release`). The player marks a prisoner for sealing (`prisoner.seal`, `sim/stasis/order.ts`; "Seal in stasis" on the crew inspector, "Seal" and "Seal all" on the prize panel); crew seal only marked prisoners into stasis slabs and hold them in a stasis wheel (`sim/stasis/`, #116). On a prize with no wheel a shuttle run fetches them (`sim/stasis/shuttle.ts`, away site owner 'stasis'): empty slabs out in its rack, sealed on the prize, full slabs home to the wheel (`?scenario=prisoners&taken&seal`). A frozen prisoner can be released too (the slab is opened). Stations buy sealed prisoners (ransom, bounty, black market: `sim/capture/offers.ts`, the station's Prisoners service, `ui/PrisonerDeals.svelte`, `?scenario=stasis&deals`); the slab goes by shuttle and is paid on arrival (`sim/capture/delivery.ts`). There is no recruiting.
 - **Workbench, comms console, medical console, sensor console:** sprites only (workbench is issue #320; `workbench` in code is a work-priority label). The armory locker, cold store and storage tank have defs (buildable; cold stores are also placed on stations).
-- **Rogue AI faction:** the faction, its ship generator (`faction.drones`), a shipyard template and a terminal event exist, but the galaxy fields no rogue ships (`ships: []`, issue #427). You do not meet machine fleets in a normal game.
+- **Rogue AI faction:** fields drone raiders and traffic (danger 4+) and grows by nests, not stations (#630): its scouts claim wrecks, robot parties strip them and build a nest, a rogue port. `ship.rogueShipyard` is still a debug hull, and a plain derelict still has no rogue robots (#310).
 - **Black markets:** only `bm.lesser` is ever attached to a station. The cartel market, machine bazaar and hiring hall are defined and tested but never spawned. `item.ai_core`, `item.robot_parts`, `item.drone_tech` are sold there and consumed by nothing.
 - **Station fuel and repair services:** listed as tags on trade and military stations; no code implements a repair service, and fuel is simply bought as an item.
 - **Agri station:** greenhouses with hydroponics beds; an asteroid outpost's beds are set to a crop and its crew farm them (detached greenhouses by EVA); on a space station the beds start unset.

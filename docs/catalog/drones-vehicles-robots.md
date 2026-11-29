@@ -32,6 +32,6 @@ that fly between ships and rocks. **Robots** are crew-like machines (species.rob
 | Robot crew | `species.robot, role.robot_*` | Three roles (worker, security, repair); recharge in robot bays, repair with parts and metal | In game | see crew.md; sim/robots/*, systems/robots.ts |
 | Robot fabricator | `module.robotFabricator` | Builds robots while its AI core is live | In game | sim/systems/fabricators.ts; not player-buildable (`buildable: false`) |
 | Robot bay | `module.robotBay` | Charging cradle | In game | sim/systems/robotBays.ts; ui/RobotBayPanel.svelte |
-| AI core and robot control | `module.aiCore` | Robots go inert when their core is destroyed, unpowered or hacked; holding it captures | In game | sim/robots/core.ts, halt.ts |
+| AI core and robot control | `module.aiCore` | Robots go inert when their core is destroyed, unpowered or hacked (a hacked core shuts down for good; robots never switch sides, #630), or when their wrecked home is not the ship they are on; holding it captures | In game | sim/robots/core.ts, halt.ts |
 | Logistics robot | `-` | Player-buildable hauling robot | Planned | issue #322 |
-| Rogue robots on derelicts | `-` | Emergency-core robots at ruin machine points | Planned | issue #310 |
+| Rogue robots on derelicts | `-` | Emergency-core robots at ruin machine points | Partial: a rogue nest's garrison and party only (#630) | issue #310; ships-factions.md "Rogue nests" |

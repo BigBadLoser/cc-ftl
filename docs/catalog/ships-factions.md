@@ -26,7 +26,7 @@ fleets, stations) picks one or more *generator styles* to build its hulls. Only 
 | Cartel | `faction.cartel` | Scrapper hauler hulls, cargo-heavy | In game | src/content/factions/pirates.ts:60 |
 | Zealot | `faction.zealot` | Scrapper hulls crewed by augmented zealots | In game | src/content/factions/pirates.ts:123 |
 | Mercenary | `faction.mercenary` | Scrapper hulls, hired guns | In game | src/content/factions/pirates.ts:90 |
-| Drones | `faction.drones` | Machine hulls: picket, lancer, swarm; sealed pods on crawlways | Partial: generator only | src/content/factions/drones.ts:9; galaxy rogue faction has `ships: []` (#427), so none spawn in a normal game; scrappers use drone sections as donors |
+| Drones | `faction.drones` | Machine hulls: picket, lancer, swarm; sealed pods on crawlways | In game | src/content/factions/drones.ts:9; the rogue AI's raiders, nest scouts and traffic (danger 4+); scrappers use drone sections as donors |
 | Navy | `faction.navy` | Standard-section hulls: corvette, frigate, cruiser, carrier (hangar bays) | In game | src/content/factions/navy.ts:48; sim/shipgen/navyGrammars.ts, topoNavy.ts |
 | Civilian | `faction.civilian` | Freighter, liner, mining ship and station hull families | In game | src/content/factions/civilian.ts:9; sim/shipgen/civilGrammars.ts |
 
@@ -46,7 +46,7 @@ Territory, standing (reputation), fleets, traffic, speciality stock and which st
 | The Cartel | `galaxy.factions.cartel` | Pirate; guards routes | In game | src/content/galaxy.ts:88 |
 | Zealots of the Signal | `galaxy.factions.zealots` | Niche; only beside machine territory | In game | src/content/galaxy.ts:98 |
 | Free Lances | `galaxy.factions.mercenaries` | Pirate; standing starts neutral | In game | src/content/galaxy.ts:108 |
-| Rogue AI | `galaxy.factions.rogue` | Always hostile; territory kept for the map but fields no ships, fleets or traffic | Partial: switched off (#427) | src/content/galaxy.ts:117 |
+| Rogue AI | `galaxy.factions.rogue` | Always hostile; fields drone raiders and traffic (danger 4+); holds no stations and grows by nests (#630) | In game | src/content/galaxy.ts:117; content/nests.ts |
 
 ## Hull families (generated)
 
@@ -76,5 +76,6 @@ Territory, standing (reputation), fleets, traffic, speciality stock and which st
 | Outposts (surface and dug) | `sim/outposts/*` | Station kinds built on or inside rocks; dug pirate bases are hidden until found | In game | sim/outposts/gen.ts; kinds trading, farming, mining, pirate (criminal and covert reuse the pirate station) |
 | Alien nests / egg sacs | `sim/aliens/*` | Derelicts with hatching aliens | In game | sim/systems/eggSacs.ts; content/creatures.ts |
 | Sealed containers | `sim/shipgen/containerCells.ts` | Detachable cargo containers on freighters | In game | sim/containers/*; content modules container.2x4, container.3x6 |
-| Rogue robots on derelicts | `-` | Machine points in the ruin pass, run by an emergency core | Planned | issue #310 |
+| Rogue nests | `nest` (content/nests.ts) | A rogue scout claims a wreck and hovers beside it; its robot party floats across by EVA, strips the wreck (the player cannot salvage it meanwhile) and builds a template (robot bay, reactor, AI core, fabricator, bay) where the station fitting rules place it; the finished nest is an immobile rogue ship and port that refuels its side from energy scrap. Spreads from rogue space, the sectors bordering it and its own nests (at most 2 a sector), hunted by factions at war with it; hacking its core shuts it for good; a derelict of generated rogue territory whose hull takes the template stands as a nest with a garrison at its robot spots. Placeholder look: the template's own module art | In game | sim/nests/*, systems/nests.ts, galaxy/nests.ts, nestBind.ts, nestIndex.ts, tuningNests.ts; `?scenario=nest` (#630) |
+| Rogue robots on derelicts | `-` | Machine points in the ruin pass, run by an emergency core | Partial: only a nest's garrison and party (#630); a plain derelict carries none | issue #310 (folded into #630) |
 | Shipgen backlog | `-` | Navy notch, scrapper size, carrier length, drone layout, truss glitches | Planned | issues #119, #103, #122 (room layout audit) |

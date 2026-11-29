@@ -70,7 +70,12 @@ under `tools/shipgen/starters` are stale against them (they were already behind 
 
 ## In progress
 
-- **No feature branch is listed as in flight.** The station hull for ground bases (#524) merged in #563 (render lab panel `station-hull`); open from it:
+- **Rogue nests (#630), branch `feat/rogue-nests-630`, PR not open yet.** Plan: [plans/rogue-nests-630.md](plans/rogue-nests-630.md). Built: the
+  rogue AI fields drone ships again; scouts claim wrecks (coarse and live, through the arrivals path), robot parties cross by EVA, strip with
+  the salvage jobs and build the template; a finished nest is a rogue port (roster, `refuels` energy scrap); spread, cap 2 a sector, hunting
+  (galaxy/nests.ts, tuningNests.ts); bind/unbind on drop and leave; generated nests in rogue territory; hacking shuts a core for good (no
+  hack hold); `?scenario=nest&stage=`. Open: the spread numbers (tuningNests.ts, soak band), placeholder look, warm-up runs no nests.
+- **No other feature branch is listed as in flight.** The station hull for ground bases (#524) merged in #563 (render lab panel `station-hull`); open from it:
   diagonal far walls (#561), six eight-front keys fall back to the ship's art.
 
 **Priority (user, 2026-11-15): the core loop.** "Make it playable first" (2026-11-08) is met: the playtest batch #384-#390 shipped

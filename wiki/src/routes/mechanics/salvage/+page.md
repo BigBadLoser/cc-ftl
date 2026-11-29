@@ -37,6 +37,28 @@ deeper **probe** (a hacker of skill 4) gives counts.
 > **Warning:** a derelict can be infested. You can't salvage a wreck while anything hostile is aboard: a living hostile
 > crew member, an egg sac or a nest. Clear the wreck first (see [Boarding](../boarding/)).
 
+## Rogue nests
+
+The rogue AI doesn't build stations. It grows by taking wrecks:
+
+1. **A scout claims a wreck.** A rogue ship arrives and hovers beside the wreck, and its robots float across in open space.
+2. **The robots strip it.** While the party works, the wreck is theirs: a Salvage order on it is refused, and the robots
+   count as hostiles aboard.
+3. **They build a nest** from the scrap: a robot bay, a reactor, an AI core, a robot fabricator and a second bay, placed
+   in the wreck's soundest room.
+4. **The nest stands.** The wreck becomes a rogue ship that doesn't move. It refuels rogue ships nearby from its energy
+   scrap, and rogue fleets are based there.
+
+Nests start in rogue space and the sectors next to it, and spread from each nest that stands. A sector holds two at most.
+Factions at war with the AI, the navy among them, clear nests near their space. The news log reports a claim, a new
+nest and a cleared one. Some derelicts deep in rogue space are already nests, with a robot garrison aboard.
+
+To stop one yourself:
+
+- **Before it stands,** destroy the scout. Its robots aboard the wreck shut down, and the claim is over.
+- **Once it stands,** board it and hack its AI core. A hacked core shuts down for good: its robots go inert and stay
+  that way. They never switch sides and fight for you.
+
 ## Lost cargo
 
 Now and then a node holds one or two sealed containers adrift with no ship attached. Each one carries the colours of the

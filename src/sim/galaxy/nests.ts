@@ -104,9 +104,15 @@ function hunterCounts(sim: Sim, node: string): Map<string, number> {
   return out;
 }
 
-function hunted(sim: Sim, id: string, rec: NestState, tick: number): boolean {
+/** Sectors held by hunters around `node`'s sector (its own included): what the hunt chance scales with. */
+export function huntersAround(sim: Sim, node: string): number {
   let n = 0;
-  for (const c of hunterCounts(sim, rec.node).values()) n += c;
+  for (const c of hunterCounts(sim, node).values()) n += c;
+  return n;
+}
+
+function hunted(sim: Sim, id: string, rec: NestState, tick: number): boolean {
+  const n = huntersAround(sim, rec.node);
   return n > 0 && unit(sim.seed, strHash(id), tick, 0x4e57) < Math.min(HUNT_MAX, HUNT_PER_SECTOR * n);
 }
 
