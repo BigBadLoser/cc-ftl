@@ -132,7 +132,7 @@ export function planDerelict(sim: Sim, spec: Omit<DerelictSpec, 'at'>): Derelict
   }
   if (gen.problems.length > 0) return 'noLayout';
   const infest = spec.infest ?? (faction.living ? 'alien' : 'robot');
-  const { template, meta } = ruin(gen.template, spec.seed, { defs: sim.content.modules, intensity: spec.intensity ?? 0.5, infest, origin: spec.faction, ...(spec.cause ? { cause: spec.cause } : {}) });
+  const { template, meta } = ruin(gen.template, spec.seed, { defs: sim.content.modules, intensity: spec.intensity ?? 0.5, infest, origin: spec.faction, tier: spec.depth, ...(sim.content.loot ? { loot: sim.content.loot } : {}), ...(spec.cause ? { cause: spec.cause } : {}) });
   return { template, meta, width: gen.width, height: gen.height, role: gen.role };
 }
 

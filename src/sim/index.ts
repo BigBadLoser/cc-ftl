@@ -163,6 +163,7 @@ export { baselineStance, stanceOf, atWar, spillSources } from './galaxy/relation
 export type {
   FactionRelationDef, FactionSpecialityDef, Stance, GalaxyFactionDef, StructureDef, NodeContentTable, NodeContentDef, TierCurve, GalaxyContent, StandingTier, DangerRange, FactionFleetDef, FleetContent, FleetGroupDef, MarketContent, MarketRates, PortKind, PortKindDef, ShipClassDef,
 } from './galaxy/defs';
+export { pickLoot, lootCount, lootWeight, type LootEntry, type LootTable, type LootTables } from './loot/loot';
 export { fieldItems, oreMixFor } from './galaxy/nodeContent';
 export { galaxyIndex, nodeOf, currentNode, START_NODE, type GalaxyIndex } from './galaxy/state';
 export { edgeBetween, planStarRoute } from './galaxy/route';

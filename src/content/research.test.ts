@@ -64,9 +64,9 @@ describe('research content', () => {
       }
     }
     expect(labsOf(sim, ship)).toHaveLength(1);
-    const before = { e: stockOn(sim, ship, 'item.electronics'), p: stockOn(sim, ship, 'item.parts') };
+    const before = { e: stockOn(sim, ship, 'item.electronics'), c: stockOn(sim, ship, 'item.data_core') };
     storageAdd(sim, store, 'item.electronics', 60);
-    storageAdd(sim, store, 'item.parts', 20);
+    storageAdd(sim, store, 'item.data_core', 10);
     sim.events.drain();
     sim.enqueue({ type: 'research.queue', ship, project: 'research.reactor.mk3' });
     sim.step();
@@ -75,7 +75,7 @@ describe('research content', () => {
     for (let i = 0; i < 20; i++) sim.step();
     expect(sim.world.get(ship, ResearchC)?.paid).toBe(true);
     expect(stockOn(sim, ship, 'item.electronics')).toBe(before.e + 60 - 20);
-    expect(stockOn(sim, ship, 'item.parts')).toBe(before.p + 20 - 6);
+    expect(stockOn(sim, ship, 'item.data_core')).toBe(before.c + 10 - 4);
     // The research job is worked from the bench's chair: its access tile, inside the footprint.
     const lab = labsOf(sim, ship)[0] as number;
     const lm = sim.world.get(lab, ModuleC);

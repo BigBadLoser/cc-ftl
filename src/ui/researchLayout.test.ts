@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { UiResearchNode } from './api';
-import { CHILD_GUTTER, COL, NODE_H, NODE_W, PAD_X, ROW, TRUNK_GUTTER, layoutResearch, type Link, type PlacedNode } from './researchLayout';
+import { CHILD_GUTTER, COL, researchTime, NODE_H, NODE_W, PAD_X, ROW, TRUNK_GUTTER, layoutResearch, type Link, type PlacedNode } from './researchLayout';
 
 const node = (id: string, band: string, parents: string[], status: UiResearchNode['status'] = 'open', extra: Partial<UiResearchNode> = {}): UiResearchNode => ({
   id, name: id, band, parents, project: parents.length > 0, status, pos: null, module: id, sub: '', stats: [], cost: [], seconds: 0, progress: 0, ...extra,
@@ -98,5 +98,11 @@ describe('research layout: links', () => {
     expect(link(t, 'k', 'o').tone).toBe('open');
     expect(link(t, 'k', 'l').tone).toBe('locked');
     expect(link(t, 'o', 'l').tone).toBe('locked');
+  });
+});
+
+describe('researchTime', () => {
+  it('reads seconds, minutes, then hours and minutes', () => {
+    expect([45, 60, 2250, 3600, 6300, 7200].map(researchTime)).toEqual(['45 s', '1 min', '38 min', '1 h', '1 h 45 min', '2 h']);
   });
 });

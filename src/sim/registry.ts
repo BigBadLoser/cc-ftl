@@ -52,6 +52,7 @@ import type { EventDef, GoalActDef } from './story/defs';
 import type { TradeDef } from './trade/types';
 import type { OreDef } from './asteroids/types';
 import type { GalaxyContent } from './galaxy/defs';
+import type { LootTables } from './loot/loot';
 import type { YardDef } from './yard/types';
 import type { BlackMarketDef } from './blackmarket/defs';
 import type { TraitDef } from './crew/traitDef';
@@ -65,12 +66,9 @@ export interface ContentRegistry {
   roles: Record<string, RoleDef>;
   /** Species content id (e.g. 'species.human') to definition. */
   species: Record<string, SpeciesDef>;
-  /** Module content id (e.g. 'module.reactor') to definition. */
-  modules: Record<string, ModuleDef>;
-  /** Pool of first names for generated crew. */
-  crewNames: string[];
-  /** Crew trait id (e.g. 'trait.brave') to definition (docs/TRAITS.md). Optional: content without it rolls no traits. */
-  traits?: Record<string, TraitDef>;
+  /** Module content id (e.g. 'module.reactor') to definition. */ modules: Record<string, ModuleDef>;
+  /** Pool of first names for generated crew. */ crewNames: string[];
+  /** Crew trait id (e.g. 'trait.brave') to definition (docs/TRAITS.md). Optional: content without it rolls no traits. */ traits?: Record<string, TraitDef>;
   /** Backgrounds people roll from (content/backgrounds.ts, docs/TRAITS.md 10.5). Absent: people roll no skills. */
   upbringings?: Record<string, UpbringingDef>;
   careers?: Record<string, CareerDef>;
@@ -114,6 +112,7 @@ export interface ContentRegistry {
   creatures?: CreatureDefs;
   /** Ore kinds in asteroid rock (content/ores.ts) by id. Absent = asteroids carry no ore. */
   ores?: Record<string, OreDef>;
+  /** Loot pools (content/loot.ts) by id: what lost cargo, wrecks and nests hold (sim/loot). Absent = nothing is found. */ loot?: LootTables;
   /** Research projects (content/research.ts) by id. Absent = nothing to research. */ research?: Record<string, ResearchDef>;
   /** The research tree's bands in order (ids are `ResearchDef.category`). */
   researchBands?: { id: string; name: string }[];
@@ -516,6 +515,7 @@ export interface ModuleDef {
   buildable?: false;
   /** Scrap type stripping this module from a derelict gives. Absent = salvage leaves it alone (robot modules). */
   scrap?: ScrapType;
+  /** Stripping it from a derelict may also give these, on top of the scrap: each rolls its own `chance` (0..1, sim rng) for `count` units (default 1). */ salvageExtra?: readonly { item: string; chance: number; count?: readonly [number, number] }[];
   /** Positive supplies power, negative draws it (units per second). */
   power: number;
   /** Power-shedding order 1 (served first) .. 5 when the ship is short of power. Default DEFAULT_POWER_PRIORITY. */

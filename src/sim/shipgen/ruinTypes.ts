@@ -1,5 +1,6 @@
 import type { ModuleDef, ShipTemplate } from '../registry';
 import type { Rng } from '../rng';
+import type { LootTables } from '../loot/loot';
 
 /**
  * Derelict ruin pass: types shared by its stages (ruin*.ts). The pass turns a ship template into a derelict and
@@ -21,6 +22,10 @@ export interface RuinOpts {
   infest?: 'alien' | 'robot' | 'none';
   /** Faction id the ship came from (alien hooks: old derelicts, or civilian / scrapper wrecks of any age). */
   origin?: string;
+  /** The wreck's danger tier (default 0): what its loot pools may hold (`LootEntry.minTier`, `perTier`). */
+  tier?: number;
+  /** Loot pools (`wreck.loose`, `wreck.guns`, `wreck.cache`, `wreck.nest`). Absent = no loose loot. */
+  loot?: LootTables;
 }
 
 export type ModuleRuin = 'intact' | 'damaged' | 'destroyed';
@@ -163,5 +168,7 @@ export interface RuinCtx {
   intensity: number;
   infest: 'alien' | 'robot' | 'none';
   origin: string;
+  tier: number;
+  loot: LootTables;
   meta: RuinMeta;
 }

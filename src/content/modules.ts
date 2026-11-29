@@ -1,12 +1,12 @@
 import type { ModuleDef } from '../sim';
 import { furniture } from './furniture';
+import { cores } from './loot';
 
 /**
  * Ship modules. Power is in units per second (+ supply, - draw). Footprints are [w, h] at
  * rotation 0; `access` is the tile (offset from the footprint's top-left) crew stand on. `openTiles` lists
  * footprint tiles (offsets, rotation 0) that stay walkable inside a solid module: a console's chair and the floor
- * beside it. Everything else of a solid module blocks walking.
- * `asset` ids name models in the render asset manifest.
+ * beside it. Everything else of a solid module blocks walking. `asset` ids name models in the render asset manifest.
  */
 export const modules = {
   'module.reactor': {
@@ -214,7 +214,7 @@ export const modules = {
     cost: [{ item: 'item.metal', count: 5 }, { item: 'item.electronics', count: 3 }],
   },
   'module.console': {
-    scrap: 'tech',
+    scrap: 'tech', salvageExtra: cores(0.12),
     name: 'Console',
     category: 'systems',
     description: "A general console. Crew sit at it to work.",
@@ -234,7 +234,7 @@ export const modules = {
   // The research module: crew work the ship's active research project here (sim/research). No blueprint: known from the start.
   // 3x2 research bench (tools/blender/sprites/research_bench.py): solid (0,0) (2,0) (0,1) (2,1); the chair (1,1) is the middle of the front row.
   'module.research': {
-    scrap: 'tech',
+    scrap: 'tech', salvageExtra: cores(0.4),
     name: 'Research module',
     category: 'systems',
     description: "Crew study the ship's active research project here, faster with science. A second one speeds the same project up.",
@@ -513,7 +513,7 @@ export const modules = {
   // Footprints, chairs and open tiles match the approved art (tools/blender/sprites/consoles.py meta()).
   // Weapons console 2x2: desk (0,0) (1,0) and the right-hand bar (1,1); chair (0,1) in the U, the flight-stick pod on its left.
   'module.weaponsConsole': {
-    scrap: 'tech',
+    scrap: 'tech', salvageExtra: cores(0.2),
     name: 'Weapons console',
     category: 'systems',
     description: "Crew at this console run the ship's weapons in combat.",
@@ -523,7 +523,7 @@ export const modules = {
   },
   // Shield console 3x2: solid (0,0) (1,0) (2,0) (0,1); chair (1,1) and free floor (2,1). May shrink to 2x2 later.
   'module.shieldConsole': {
-    scrap: 'tech',
+    scrap: 'tech', salvageExtra: cores(0.2),
     name: 'Shield console',
     category: 'systems',
     description: "Crew at this console run the ship's shields in combat.",
@@ -533,7 +533,7 @@ export const modules = {
   },
   // Helm 3x2: solid (0,0) (1,0) (2,0) (0,1) (2,1); chair (1,1) between the side panels.
   'module.helm': {
-    scrap: 'tech',
+    scrap: 'tech', salvageExtra: cores(0.3),
     name: 'Helm',
     category: 'systems',
     description: "The pilot's seat. Steers the ship and holds the bridge.",

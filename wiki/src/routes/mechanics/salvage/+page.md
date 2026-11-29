@@ -53,6 +53,20 @@ Towing a container home whole, and the rare container holding a sleeper in stasi
 
 </ComingLater>
 
+## Research materials
+
+Research is paid for with materials you find out in the world, not buy. None of them can be built.
+
+| Material | Where it comes from |
+|---|---|
+| **Data core** | Sealed caches deep inside wrecks (from the first danger tier), now and then loose among a wreck's debris, a few in a lost container (more often deeper out), and sometimes out of a derelict's **console, helm or research module** when you strip it. |
+| **Alien tissue** | The floor beside the nest of an infested derelict. Wrecks with no aliens, and robot-infested ones, have none. |
+| **Artifact** | Wreck caches in deep space only (danger tier 6 and up), one at a time and rare. |
+
+Mk II modules, drones and weapon upgrades need data cores. Mk III modules need more cores and two artifacts, and the
+Medic drone needs two alien tissue. One researcher takes about 35 to 40 minutes on a Mk II project and about an hour and
+three quarters on a Mk III one; science skill and a second research module speed it up. See [Research](../../reference/research/).
+
 ## Salvage orders
 
 A salvage order is the simple way to strip a wreck. The crew run it on their own, like any other work.

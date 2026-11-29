@@ -1,9 +1,13 @@
+import { hash32 } from '../galaxy/hash';
+import { lootCount, pickLoot } from '../loot/loot';
+import { Rng } from '../rng';
 import { modTiles, moduleMap, N4, shuffle } from './ruinGrid';
 import type { RuinCtx } from './ruinTypes';
 
 /**
  * Hooks for later (data only): where aliens could nest (egg sacs in dark sealed rooms, a nest in the biggest one, with
- * growth creeping round it) or where a rogue AI's robots would come from (beside fabricators, robot bays and cores).
+ * growth creeping round it) or where a rogue AI's robots would come from (beside fabricators, robot bays and cores). A nest leaves alien tissue
+ * (research material, pool `wreck.nest`) on the floor of its room: alien infestation is the only source of it.
  */
 const ALIEN_WRECKS = ['civilian', 'scrapper'];
 
@@ -29,10 +33,12 @@ export function hooksStage(c: RuinCtx): void {
   // Aliens move into old derelicts, and into civilian and scrapper wrecks of any age; a fresh navy wreck has none yet.
   if (c.meta.cause === 'combat' && !ALIEN_WRECKS.some((f) => c.origin.endsWith(f))) return;
   const nest = sealed[0];
+  let nested = false;
   if (nest) {
     const t = nest.tiles.filter(floor)[Math.floor(nest.tiles.length / 2) % Math.max(1, nest.tiles.filter(floor).length)];
     if (t !== undefined) {
       c.meta.hooks.push({ kind: 'nest', x: t % c.width, y: Math.floor(t / c.width), size: 1, art: 'decay.eggs' });
+      nested = true;
       for (const i of nest.tiles) if (floor(i) && c.rng.chance(0.45)) c.meta.decals.push({ x: i % c.width, y: Math.floor(i / c.width), art: `decay.growth.floor.v${c.rng.int(0, 2)}` });
     }
   }
@@ -51,4 +57,10 @@ export function hooksStage(c: RuinCtx): void {
     taken.add(one);
     c.meta.hooks.push({ kind: 'eggsac', x: one % c.width, y: Math.floor(one / c.width), size: 1, art: 'decay.eggsac.1x1' });
   }
+  // The tissue: one pile in the nest's room, on a rng of its own so no other draw of the wreck moves.
+  if (!nested || !nest) return;
+  const own = new Rng(hash32(c.meta.seed, 0x715e));
+  const e = pickLoot(c.loot['wreck.nest'] ?? [], c.tier, own.next());
+  const spot = nest.tiles.find((i) => floor(i) && !taken.has(i) && !c.meta.hooks.some((h) => h.y * c.width + h.x === i));
+  if (e && spot !== undefined) c.meta.items.push({ x: spot % c.width, y: Math.floor(spot / c.width), item: e.item, count: lootCount(e, own.next()) });
 }

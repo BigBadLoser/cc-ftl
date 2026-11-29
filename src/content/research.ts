@@ -1,34 +1,33 @@
 import type { ResearchDef } from '../sim';
 import { upgradeResearch } from './upgrades';
+import { MK2_WORK, MK3_WORK, sized } from './researchPace';
 
 /**
  * Research projects: the Mk II and Mk III core modules, the alternative to buying their blueprints at a station. Costs are taken from the
  * ship's stock when the project becomes the active one; `work` is ticks at workSpeed 1 (20 per second), sped up by science and by a second
- * research module. All the numbers are here, provisional.
+ * research module (pace and targets in researchPace.ts). All the numbers are here, provisional.
  *
- * Mk II needs electronics and data cores, Mk III more of both plus rarer finds (artifacts, alien tissue). Neither of those three items exists
- * yet: spare parts (`item.parts`, the electronics-grade salvage) stand in for data cores and rare ore (`item.rare_ore`) for the rare finds,
- * until the items come.
+ * The materials are found out in the world, not made: Mk II needs electronics and data cores, Mk III more of both and artifacts (deep space
+ * only), the medic drone alien tissue (infested derelicts). See content/loot.ts for where each comes from.
  */
-const DATA_CORE = 'item.parts';
-const RARE = 'item.rare_ore';
+const DATA_CORE = 'item.data_core';
 
-interface Family { base: string; name: string; band: string; mk2: number; mk3: number }
+interface Family { base: string; name: string; band: string }
 const FAMILIES: Family[] = [
-  { base: 'module.reactor', name: 'Reactor', band: 'power', mk2: 2400, mk3: 4800 },
-  { base: 'module.shieldGen', name: 'Shield gen', band: 'defence', mk2: 2400, mk3: 4800 },
-  { base: 'module.engine', name: 'Engine', band: 'propulsion', mk2: 2400, mk3: 4800 },
+  { base: 'module.reactor', name: 'Reactor', band: 'power' },
+  { base: 'module.shieldGen', name: 'Shield gen', band: 'defence' },
+  { base: 'module.engine', name: 'Engine', band: 'propulsion' },
 ];
 
 function project(f: Family, n: 2 | 3): [string, ResearchDef] {
   const id = `research.${f.base.slice('module.'.length)}.mk${n}`;
   const cost = n === 2
-    ? [{ item: 'item.electronics', count: 20 }, { item: DATA_CORE, count: 6 }]
-    : [{ item: 'item.electronics', count: 40 }, { item: DATA_CORE, count: 12 }, { item: RARE, count: 8 }];
+    ? [{ item: 'item.electronics', count: 20 }, { item: DATA_CORE, count: 4 }]
+    : [{ item: 'item.electronics', count: 40 }, { item: DATA_CORE, count: 8 }, { item: 'item.artifact', count: 2 }];
   return [id, {
     name: `${f.name} Mk ${n === 2 ? 'II' : 'III'}`,
     cost,
-    work: n === 2 ? f.mk2 : f.mk3,
+    work: n === 2 ? MK2_WORK : MK3_WORK,
     category: f.band,
     unlocks: [`${f.base}.mk${n}`],
     requires: [n === 2 ? f.base : `${f.base}.mk2`],
@@ -47,17 +46,17 @@ export const researchBands = [
 const DRONES: Record<string, ResearchDef> = {
   'research.drone.repair': {
     name: 'Repair drone', description: 'A drone that repairs modules and puts out small fires on its own.', category: 'automation',
-    cost: [{ item: 'item.electronics', count: 12 }, { item: DATA_CORE, count: 4 }], work: 1800,
+    cost: [{ item: 'item.electronics', count: 12 }, { item: DATA_CORE, count: 3 }], work: sized(0.75),
     unlocks: ['blueprint.drone_repair'], requires: ['module.aiCore'],
   },
   'research.drone.medic': {
     name: 'Medic drone', description: 'A drone that stops the downed bleeding and heals the wounded slowly.', category: 'automation',
-    cost: [{ item: 'item.electronics', count: 14 }, { item: DATA_CORE, count: 4 }], work: 1800,
+    cost: [{ item: 'item.electronics', count: 14 }, { item: DATA_CORE, count: 3 }, { item: 'item.alien_tissue', count: 2 }], work: sized(0.75),
     unlocks: ['blueprint.drone_medic'], requires: ['module.aiCore'],
   },
   'research.drone.defence': {
     name: 'Defence drone', description: 'A drone that guards the ship in a fight: it shoots down missiles, enemy drones and shuttles.', category: 'automation',
-    cost: [{ item: 'item.electronics', count: 16 }, { item: DATA_CORE, count: 5 }], work: 2100,
+    cost: [{ item: 'item.electronics', count: 16 }, { item: DATA_CORE, count: 4 }], work: sized(0.875),
     unlocks: ['blueprint.drone_defence'], requires: ['module.aiCore'],
   },
 };
