@@ -10,7 +10,7 @@
 </script>
 
 <div class="side">
-  <ResearchSelected {api} node={selected} labs={rs.labs} {onAdd} />
+  <ResearchSelected {api} node={selected} {onAdd} />
   <ResearchQueue {queued} workers={rs.workers} {onCancel} {onMove} />
 </div>
 

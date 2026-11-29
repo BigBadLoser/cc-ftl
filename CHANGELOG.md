@@ -70,6 +70,7 @@ Player-facing changes, newest first. Each dated entry is a deploy of the live ga
 
 ### Changed
 
+- Research screen: the research button is always in the top-left strip, and a new rebindable key (T by default) opens and closes the screen. Without a research module you can browse the tree, but nothing can be queued until you build one. ([#634](https://github.com/BigBadLoser/cc-ftl/pull/634))
 - Door vents now start open on every new door, so air evens out across the ship by default; they still shut by themselves on fire, smoke, bad air, heat, cold or a power loss. Airlock doors have no vent. ([#592](https://github.com/BigBadLoser/cc-ftl/pull/592))
 - Breathing: crew now use up oxygen faster than they breathe out CO₂, so a ship without life support runs low on oxygen first, with about an hour of warning before the air starts to hurt. Air also costs less to simulate again, so busy stations and fleets run lighter. ([#589](https://github.com/BigBadLoser/cc-ftl/pull/589))
 - Air costs less to simulate: each ship's air updates in batches a few times a second instead of every moment, so large ships and stations run lighter. Life support still tops up a breached room as before. ([#570](https://github.com/BigBadLoser/cc-ftl/pull/570))
