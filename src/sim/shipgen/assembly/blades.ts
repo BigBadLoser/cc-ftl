@@ -10,7 +10,7 @@ import { bladeShape, inPoly, mockBody, noseShape, type Poly } from './bladeShape
  * sheet. The blades are drawn from the palette (bladeShapes.ts), placed at the body's sides and mirrored; the hull rules
  * hold by an opening (every part at least three wide, so a wall a tile thick round floor), and what the opening cuts off
  * the body goes. The blade floor is cut into rooms (bladeRooms.ts), the ship's guns among them. Nothing stands just
- * astern of the engines (their exhaust), nor before the body's airlocks.
+ * astern of the engines (their exhaust).
  */
 
 export interface Bladed { rows: string[]; roomOf: Int16Array; width: number; height: number; roles: RoomRole[]; specs: (RoomSpec | undefined)[] }
@@ -26,6 +26,9 @@ const ROOT = { fore: 8, aft: 10 }, DRIVE = 5, HORN = 0.9;
 /** The tallest sliver of space between a blade and the body that is closed (two tiles). */
 const CLOSE = 2;
 
+/** How far past the beam the hull before an airlock may stand and be flattened to it (else its blades block it). */
+const FLAT = 4;
+
 const N8: readonly (readonly [number, number])[] = [[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1]];
 
 type Body = { rows: string[]; roomOf: Int16Array; width: number; height: number };
@@ -40,11 +43,12 @@ export function addBlades(
 ): Bladed {
   const left = [...spec.combos];
   let best: Drawn | undefined;
+  const rank = (d: Drawn): number => (d.area > budget ? 1 : 0);
   while (left.length > 0) {
     const combo = rng.pick(left), d = drawBlades(combo, s, axis, roles0);
     left.splice(left.indexOf(combo), 1);
-    if (!best || d.area < best.area) best = d;
-    if (d.area <= budget) { best = d; break; }
+    if (!best || rank(d) < rank(best) || (rank(d) === rank(best) && d.area < best.area)) best = d;
+    if (rank(d) === 0) { best = d; break; }
   }
   return finish(best as Drawn, roles0, specs0, guns);
 }
@@ -67,6 +71,10 @@ function drawBlades(combo: BladeCombo, s: Body, axis: number, roles0: readonly R
   // it out to the mock's beam, so the blades root where the mock's do.
   for (const p of mockBody(nose, mn, mL, mh)) polys.push(p.map(([u, v]) => [tip + (u - tipM) * sc, v * sc] as const));
   const [fk, ak] = lead === 'fore' ? [combo.big, combo.small] : [combo.small, combo.big];
+  // Each blade where the mock roots it (on the body's side there), pointing aft (+1) or fore (-1).
+  // The airlocks' columns (the body's).
+  let dx0 = Infinity, dx1 = -Infinity;
+  for (let i = 0; i < s.width * s.height; i++) if (roles0[s.roomOf[i] ?? -1] === 'dock') { const x = i % s.width; dx0 = Math.min(dx0, x); dx1 = Math.max(dx1, x); }
   // Each blade where the mock roots it (on the body's side there), pointing aft (+1) or fore (-1).
   const place = (kind: BladeKind | null, kk: number, xm: number, dir: number): void => {
     if (!kind) return;
@@ -96,14 +104,7 @@ function drawBlades(combo: BladeCombo, s: Body, axis: number, roles0: readonly R
     if (![y - 1, y, y + 1].some((yy) => roles0[roomOf[at(stern - 1, yy)] ?? -1] === 'engine' || roles0[roomOf[at(stern - 2, yy)] ?? -1] === 'engine')) continue;
     for (let x = stern; x <= stern + EXHAUST && x < W; x++) forbid[at(x, y)] = 1;
   }
-  // Before each of the body's airlocks, a notch through the blades out to space: its dock's columns and their walls,
-  // from the dock's outer wall outward.
-  for (let i = 0; i < W * H; i++) {
-    if (roles0[roomOf[i] ?? -1] !== 'dock') continue;
-    const x = i % W, y = (i - x) / W, out = y < A ? -1 : 1;
-    for (let dx = -2; dx <= 2; dx++) for (let yy = y + out; yy >= 0 && yy < H; yy += out) if (!body[at(x + dx, yy)] && inside(x + dx, yy)) forbid[at(x + dx, yy)] = 1;
-  }
-  // The blades rastered at tile centres (mirrored about the axis), then opened by 3x3 with the body.
+  // The hull rastered at tile centres (mirrored about the axis), then opened by 3x3 with the body.
   const shape = new Uint8Array(W * H);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const i = at(x, y);
@@ -112,6 +113,13 @@ function drawBlades(combo: BladeCombo, s: Body, axis: number, roles0: readonly R
     const u = x - px + 0.5, v = Math.abs(y - A) + 0.5;
     if (polys.some((p) => inPoly(u, v, p))) shape[i] = 1;
   }
+  // Before the airlocks (their columns and walls), the hull past the beam there (the body's or the mock's, the wider): a
+  // little (FLAT) flattened to it; more, and the blades stand before it (blocked: its dock runs out through them instead,
+  // bladeRooms.ts). Either way each airlock stands on the outside.
+  let blocked = false;
+  const lim = (x: number): number => Math.ceil(Math.max(cols[x - px] ?? 0, mh * sc));
+  for (let x = dx0 - 1 + px; x <= dx1 + 1 + px; x++) for (let y = 0; y < H; y++) if (shape[at(x, y)] && !body[at(x, y)] && Math.abs(y - A) - lim(x) > FLAT) blocked = true;
+  if (!blocked) for (let x = dx0 - 1 + px; x <= dx1 + 1 + px; x++) for (let y = 0; y < H; y++) if (!body[at(x, y)] && Math.abs(y - A) > lim(x)) { shape[at(x, y)] = 0; forbid[at(x, y)] = 1; }
   // A sliver of space a tile or two tall between a blade and the body (a blade running just off its side) closed, column by
   // column, so the angled space between them keeps its line.
   for (let x = 0; x < W; x++) for (let y = 1; y < H - 1; y++) {

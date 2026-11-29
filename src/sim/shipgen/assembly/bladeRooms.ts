@@ -4,8 +4,8 @@ import type { RoomRole } from '../types';
 /**
  * A raider's blade rooms (PROTOTYPE, #581): rooms only where something stands. The blade floor is cut into rectangles
  * (each the largest left, a wall between two, on the upper side and mirrored below); the ship's guns take the ones nearest
- * the body that hold them (the airlocks stay in the body, a notch through the blades before them: blades.ts), and every
- * other goes back to floor: crawlway that follows the blade's
+ * the body that hold them (the airlocks stay in the body's docks, run out to the hull's outside), and every other goes
+ * back to floor: crawlway that follows the blade's
  * line, a hall each piece. Each gets a door to what it joins.
  */
 
@@ -24,6 +24,7 @@ export function bladeRooms(g: BladeGrid, roles0: readonly RoomRole[], specs0: re
   const free = (x: number, y: number): boolean => x >= 0 && y >= 0 && x < W && y < A && !!floor[at(x, y)];
   const setFloor = (x: number, y: number, r: number): void => { for (const yy of [y, mirror(y)]) { const i = at(x, yy); cells[i] = '_'; roomOf[i] = r; floor[i] = 0; } };
   const setWall = (x: number, y: number): void => { for (const yy of [y, mirror(y)]) { const i = at(x, yy); cells[i] = '#'; floor[i] = 0; } };
+  docksOut(g, roles0);
   const cuts: Cut[] = [];
   for (;;) {
     const r = largestRect(free, W, A);
@@ -77,6 +78,42 @@ export function bladeRooms(g: BladeGrid, roles0: readonly RoomRole[], specs0: re
   return { roles, specs };
 }
 
+/** How deep a slanted hull edge before an airlock is trimmed to make its face flat. */
+const TRIM = 4;
+
+/**
+ * Each of the body's airlocks run out to the hull's outside: its dock's columns on through whatever hull stands beyond its
+ * outer wall (a blade's included), floor walled either side, to where the hull ends; there the face is made flat, the wall
+ * row filled across and a slanted edge just past it (`TRIM` deep at most) cut back.
+ */
+function docksOut({ cells, roomOf, floor, W, H, A }: BladeGrid, roles0: readonly RoomRole[]): void {
+  const at = (x: number, y: number): number => y * W + x, ok = (x: number, y: number): boolean => x >= 0 && y >= 0 && x < W && y < H;
+  const hull = (x: number, y: number): boolean => ok(x, y) && cells[at(x, y)] !== '.';
+  const wall = (x: number, y: number): void => { if (!ok(x, y)) return; const i = at(x, y); cells[i] = '#'; roomOf[i] = -1; floor[i] = 0; };
+  roles0.forEach((role, d) => {
+    if (role !== 'dock') return;
+    let x0 = W, x1 = -1, y0 = H, y1 = -1;
+    for (let i = 0; i < W * H; i++) if (roomOf[i] === d && cells[i] === '_') { const x = i % W, y = (i - x) / W; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+    if (x1 < 0) return;
+    const out = y1 < A ? -1 : 1, span = [...Array(x1 - x0 + 3).keys()].map((k) => x0 - 1 + k);
+    let y = out < 0 ? y0 - 1 : y1 + 1;
+    // On while the row past is all hull.
+    for (; span.every((x) => hull(x, y + out)); y += out) {
+      for (let x = x0; x <= x1; x++) { const i = at(x, y); cells[i] = '_'; roomOf[i] = d; floor[i] = 0; }
+      wall(x0 - 1, y); wall(x1 + 1, y);
+    }
+    if (y === (out < 0 ? y0 - 1 : y1 + 1)) return;
+    // The face: this row wall across; past it, what hull a slanted edge leaves before the airlock cut back to space.
+    for (const x of span) wall(x, y);
+    for (let k = 1; k <= TRIM; k++) for (let x = x0; x <= x1; x++) {
+      const yy = y + k * out;
+      if (!hull(x, yy)) continue;
+      const i = at(x, yy); cells[i] = '.'; roomOf[i] = -1; floor[i] = 0;
+      for (const [dx, dy] of [[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1]] as const) if (ok(x + dx, yy + dy) && cells[at(x + dx, yy + dy)] !== '.') wall(x + dx, yy + dy);
+    }
+  });
+}
+
 /** The largest rectangle of free tiles, each side `MIN_SIDE` to `MAX_SIDE` (counted capped): x, y, w, h. */
 function largestRect(free: (x: number, y: number) => boolean, W: number, H: number): [number, number, number, number] | null {
   const run = new Int16Array(W * H);
@@ -110,6 +147,8 @@ function connect(cells: string[], roomOf: Int16Array, roles: RoomRole[], first: 
     if (!wall(...ws, ...ws.map((w) => w - p), ...ws.map((w) => w + p))) return false;
     const ra = fl(i - s), rb = fl(far);
     if (ra < 0 || rb < 0 || ra === rb || reached.has(ra) === reached.has(rb)) return false;
+    // (Never into an airlock's dock: its floor by the hull stays clear for the airlock.)
+    if (roles[ra] === 'dock' || roles[rb] === 'dock') return false;
     const [from, to] = reached.has(ra) ? [ra, rb] : [rb, ra];
     if (mode === 'halls' && roles[from] !== 'hall') return false;
     const door = reached.has(ra) ? ws : [...ws].reverse();
