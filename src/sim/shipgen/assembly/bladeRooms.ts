@@ -1,11 +1,12 @@
 import type { RoomSpec } from '../plan';
 import type { RoomRole } from '../types';
+import { compartments } from './compartments';
 
 /**
  * A raider's blade rooms (PROTOTYPE, #581): rooms only where something stands. The ship's guns stand in the blades' tips,
  * each gun room the tip itself, as far in from its point as the gun needs (upper side, mirrored below); the one airlock
- * stands astern between the engines; the bridge takes the forward compartment. The rest is crawlway that
- * follows the blades' line, a hall each piece. Each gets a door to what it joins.
+ * stands astern between the engines; the bridge takes the forward compartment. The rest is cut into compartments that
+ * follow the blades' line (compartments.ts). Each gets a door to what it joins.
  */
 
 /** The grid the blades were drawn on: cells, rooms, the blade floor still free, the body's tiles, its size and axis row. */
@@ -86,15 +87,29 @@ export function bladeRooms(g: BladeGrid, roles0: readonly RoomRole[], specs0: re
     }
     return false;
   }
-  // What is left is crawlway, a hall each piece.
+  // What is left cut into compartments that follow the blades' line (compartments.ts), a hall each for now.
   for (let y = 0; y < A; y++) for (let x = 0; x < W; x++) {
     if (!free(x, y)) continue;
-    const top = roles.length, bottom = top + 1, stack: [number, number][] = [[x, y]];
-    roles.push('hall', 'hall');
-    setFloor(x, y, top); roomOf[at(x, mirror(y))] = bottom;
-    while (stack.length > 0) {
-      const [cx, cy] = stack.pop() as [number, number];
-      for (const [nx, ny] of [[cx + 1, cy], [cx - 1, cy], [cx, cy + 1], [cx, cy - 1]] as const) if (free(nx, ny)) { setFloor(nx, ny, top); roomOf[at(nx, mirror(ny))] = bottom; stack.push([nx, ny]); }
+    const piece = [at(x, y)], seen = new Set(piece);
+    for (let n = 0; n < piece.length; n++) {
+      const i = piece[n] as number, cx = i % W, cy = (i - cx) / W;
+      for (const [nx, ny] of [[cx + 1, cy], [cx - 1, cy], [cx, cy + 1], [cx, cy - 1]] as const) if (free(nx, ny) && !seen.has(at(nx, ny))) { seen.add(at(nx, ny)); piece.push(at(nx, ny)); }
+    }
+    const root = piece.reduce((b, i) => ((far[i] ?? 0) < (far[b] ?? 0) ? i : b), piece[0] as number);
+    const { rooms, walls } = compartments(piece, W, root);
+    for (const i of walls) setWall(i % W, (i - (i % W)) / W);
+    for (const room of rooms) {
+      // (Each connected part of it its own room.)
+      const left = new Set(room);
+      while (left.size > 0) {
+        const top = roles.length, bottom = top + 1, part = [left.values().next().value as number];
+        roles.push('hall', 'hall'); left.delete(part[0] as number);
+        for (let n = 0; n < part.length; n++) {
+          const i = part[n] as number;
+          for (const j of [i + 1, i - 1, i + W, i - W]) if (left.has(j)) { left.delete(j); part.push(j); }
+        }
+        for (const i of part) { const px = i % W, py = (i - px) / W; setFloor(px, py, top); roomOf[at(px, mirror(py))] = bottom; }
+      }
     }
   }
   connect(cells, roomOf, roles, roles0.length, W, H, body, dock < 0 ? [] : [dock]);
