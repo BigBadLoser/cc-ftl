@@ -1,4 +1,5 @@
 import type { FactionDef } from '../../sim';
+import { navyArms } from './arms';
 
 /**
  * Civilians: freighters, liners, mining ships and stations, from the shared civil builders (the same sections the
@@ -48,6 +49,7 @@ export const civilian = {
     light: [{ value: 'module.burstLaser', weight: 1 }],
     heavy: [],
   },
+  arms: navyArms,
   shields: [{ value: 'module.shieldGen', weight: 1 }],
   stock: [{ item: 'item.metal', min: 1, max: 6 }, { item: 'item.electronics', min: 0, max: 3 }],
   living: true,

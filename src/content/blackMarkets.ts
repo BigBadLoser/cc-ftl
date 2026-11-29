@@ -36,6 +36,7 @@ export const blackMarkets = {
     name: 'Hiring hall', tier: 'named', owner: 'mercenaries', sell: 1.1, contrabandBuy: 0.65, truce: true,
     stock: [
       { item: 'item.rifle', min: 1, max: 3 }, { item: 'item.sidearm', min: 2, max: 5 }, { item: 'item.missile', min: 4, max: 10, chance: 0.7 }, { item: 'item.disruptor', min: 1, max: 2, chance: 0.4 },
+      { item: 'item.heavy_repeater', min: 1, max: 2, chance: 0.4 }, { item: 'item.plasma_cutter', min: 1, max: 2, chance: 0.3 }, { item: 'item.rail_rifle', min: 1, max: 1, chance: 0.25 },
       { item: 'item.upg_nuke', min: 1, max: 1, chance: 0.25 },
     ],
     shadyCrew: { slots: 4, roles: SHADY_ROLES, bonus: 2, costMult: 2.2, extra: 120 },

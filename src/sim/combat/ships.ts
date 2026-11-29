@@ -17,6 +17,7 @@ import { shipById } from './shipQuery';
 import { newHeat } from './heat';
 import { CombatC, IonC, ShipC, type Combat, type Faction, type Ship } from './components';
 import type { GenOrigin } from '../shipgen/types';
+import { armCrew } from '../fight/npcArms';
 import { rollLoadout } from '../upgrades/loadout';
 import { hullSum } from './hull';
 import { modulesOn, type DefTest } from '../modules/byShip';
@@ -134,6 +135,7 @@ export function shipCreated(sim: Sim, shipId: number, gen: GenOrigin): void {
   if (!ship) return;
   ship.gen = gen;
   rollLoadout(sim, shipId, gen);
+  armCrew(sim, shipId);
 }
 
 /**
