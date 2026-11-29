@@ -1289,11 +1289,9 @@ export type UiScrapType = 'hull' | 'tech' | 'energy' | 'weapons' | 'comfort';
 
 /** One scrap type of a wreck: the parts left and what they would make at a scrapper (averages). */
 export interface UiSalvageType {
-  type: UiScrapType;
-  parts: number;
-  /** Item display names and counts, e.g. electronics 30. */
+  type: UiScrapType; parts: number;
+  /** Item display names and counts, e.g. electronics 30; `finds`: names of items some parts may also hold (a computer's data core). */
   materials: { name: string; count: number }[];
-  /** Item names some of the parts may also hold (a stripped computer's data core). */
   finds: string[];
 }
 
