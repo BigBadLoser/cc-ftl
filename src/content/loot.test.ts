@@ -1,3 +1,4 @@
+import { researchMinutes } from './researchPace';
 import { describe, expect, it } from 'vitest';
 import { planDerelict } from '../sim/combat/derelict';
 import { stockOn } from '../sim/research/research';
@@ -47,7 +48,7 @@ describe('research materials', () => {
   });
 
   it('paces one researcher at workSpeed 1 (20 ticks a second) to the design targets', () => {
-    const minutes = (id: string) => (content.research[id]?.work ?? 0) / 20 / 60;
+    const minutes = (id: string) => researchMinutes(content.research[id]?.work ?? 0);
     for (const fam of ['reactor', 'shieldGen', 'engine']) {
       expect(minutes(`research.${fam}.mk2`)).toBeGreaterThanOrEqual(30);
       expect(minutes(`research.${fam}.mk2`)).toBeLessThanOrEqual(45);
@@ -56,8 +57,8 @@ describe('research materials', () => {
     }
     for (const [id, p] of Object.entries(content.research)) {
       if (/\.mk[23]$/.test(id)) continue;
-      expect(p.work / 20 / 60, id).toBeGreaterThanOrEqual(20);
-      expect(p.work / 20 / 60, id).toBeLessThanOrEqual(45);
+      expect(researchMinutes(p.work), id).toBeGreaterThanOrEqual(20);
+      expect(researchMinutes(p.work), id).toBeLessThanOrEqual(45);
     }
   });
 });
