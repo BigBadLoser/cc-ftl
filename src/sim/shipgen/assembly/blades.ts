@@ -9,8 +9,8 @@ import { bladeShape, inPoly, mockBody, noseShape, type Poly } from './bladeShape
  * Raider blades (PROTOTYPE, #581): hull added along the body's sides once its rooms are cut, as on the approved mock
  * sheet. The blades are drawn from the palette (bladeShapes.ts), placed at the body's sides and mirrored; the hull rules
  * hold by an opening (every part at least three wide, so a wall a tile thick round floor), and what the opening cuts off
- * the body goes. The blade floor is cut into rooms (bladeRooms.ts), the ship's guns and airlocks among them. Nothing
- * stands just astern of the engines (their exhaust).
+ * the body goes. The blade floor is cut into rooms (bladeRooms.ts), the ship's guns among them. Nothing stands just
+ * astern of the engines (their exhaust), nor before the body's airlocks.
  */
 
 export interface Bladed { rows: string[]; roomOf: Int16Array; width: number; height: number; roles: RoomRole[]; specs: (RoomSpec | undefined)[] }
@@ -96,6 +96,13 @@ function drawBlades(combo: BladeCombo, s: Body, axis: number, roles0: readonly R
     if (![y - 1, y, y + 1].some((yy) => roles0[roomOf[at(stern - 1, yy)] ?? -1] === 'engine' || roles0[roomOf[at(stern - 2, yy)] ?? -1] === 'engine')) continue;
     for (let x = stern; x <= stern + EXHAUST && x < W; x++) forbid[at(x, y)] = 1;
   }
+  // Before each of the body's airlocks, a notch through the blades out to space: its dock's columns and their walls,
+  // from the dock's outer wall outward.
+  for (let i = 0; i < W * H; i++) {
+    if (roles0[roomOf[i] ?? -1] !== 'dock') continue;
+    const x = i % W, y = (i - x) / W, out = y < A ? -1 : 1;
+    for (let dx = -2; dx <= 2; dx++) for (let yy = y + out; yy >= 0 && yy < H; yy += out) if (!body[at(x + dx, yy)] && inside(x + dx, yy)) forbid[at(x + dx, yy)] = 1;
+  }
   // The blades rastered at tile centres (mirrored about the axis), then opened by 3x3 with the body.
   const shape = new Uint8Array(W * H);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
@@ -147,7 +154,7 @@ function finish({ cells, roomOf, body, keep, W, H, A }: Drawn, roles0: readonly 
     cells[i] = '#';
     if (!edge) floor[i] = 1;
   }
-  // The blade floor cut into rooms, the guns and airlocks among them.
+  // The blade floor cut into rooms, the guns among them.
   const { roles, specs } = bladeRooms({ cells, roomOf, floor, body, W, H, A }, roles0, specs0, guns);
   const rows = Array.from({ length: H }, (_, y) => cells.slice(y * W, (y + 1) * W).join(''));
   return { rows, roomOf, width: W, height: H, roles, specs };

@@ -4,8 +4,8 @@ import type { RoomRole } from '../types';
 /**
  * A raider's blade rooms (PROTOTYPE, #581): rooms only where something stands. The blade floor is cut into rectangles
  * (each the largest left, a wall between two, on the upper side and mirrored below); the ship's guns take the ones nearest
- * the body that hold them, its airlocks move out of the body into the smallest on a blade's outer edge (the body's dock
- * rooms left as floor of the corridor they end), and every other goes back to floor: crawlway that follows the blade's
+ * the body that hold them (the airlocks stay in the body, a notch through the blades before them: blades.ts), and every
+ * other goes back to floor: crawlway that follows the blade's
  * line, a hall each piece. Each gets a door to what it joins.
  */
 
@@ -50,24 +50,6 @@ export function bladeRooms(g: BladeGrid, roles0: readonly RoomRole[], specs0: re
     if (!c) break;
     taken.add(c);
     pair.forEach((sp, k) => { const r = k === 0 ? c.top : c.bottom; roles[r] = 'weapons'; specs[r] = sp; });
-  }
-  // The airlocks: each body dock's spec to the smallest free cut on a blade's outer edge, its side of the axis; the body's
-  // dock becomes floor of the corridor it ends.
-  const outer = (c: Cut): boolean => {
-    for (let y = c.y - 2; y <= c.y + c.h + 1; y++) for (let x = c.x - 2; x <= c.x + c.w + 1; x++) if (x >= 0 && y >= 0 && x < W && y < H && cells[at(x, y)] === '.') return true;
-    return false;
-  };
-  const edge = live.filter((c) => !taken.has(c) && outer(c)).sort((a, b) => a.w * a.h - b.w * b.h);
-  const docks = roles0.flatMap((r, i) => (r === 'dock' ? [i] : []));
-  const dockAbove = (d: number): boolean => { for (let i = 0; i < W * H; i++) if (roomOf[i] === d) return (i - (i % W)) / W < A; return true; };
-  const upper = docks.filter(dockAbove), lower = docks.filter((d) => !dockAbove(d));
-  for (let i = 0; i < Math.max(upper.length, lower.length); i++) {
-    const c = edge[i];
-    if (!c) break;
-    for (const [d, r] of [[upper[i], c.top], [lower[i], c.bottom]] as const) {
-      if (d === undefined) continue;
-      roles[r] = 'dock'; specs[r] = specs0[d]; roles[d] = 'hall'; specs[d] = undefined;
-    }
   }
   // Every other cut back to blade floor (its wall too, where no kept room stands beside it): crawlway that follows the
   // blade's line, not a grid of rooms.
