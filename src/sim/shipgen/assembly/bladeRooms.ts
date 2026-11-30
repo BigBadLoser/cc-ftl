@@ -21,6 +21,9 @@ const SCRAP = 15;
 /** The fewest tiles the bow corridor runs out from the bridge's wall. */
 const BOW = 4;
 
+/** The narrowest strip of floor the bow corridor leaves beside it. */
+const ROOMY = 4;
+
 /** Steps a gun room grows past where it first holds its gun. */
 const SLACK = 1;
 
@@ -82,7 +85,15 @@ export function bladeRooms(g: BladeGrid, roles0: readonly RoomRole[], specs0: re
   const runOf = (fx: number): number => { let y = by0 - 2; while (y >= 0 && [0, 1, 2].every((d) => free(fx + d, y))) y--; return by0 - 2 - y; };
   let fx = bx0;
   for (let x = bx0; x + 2 <= bx1; x++) if (runOf(x) > runOf(fx)) fx = x;
-  const bow: number[] = [], run = bx1 >= 0 ? runOf(fx) : 0;
+  // (Ending where the hull narrows round it, hull both sides: a tab past that, no wider than it, is walled up and drops to
+  // space with the blade wall round it, so the corridor never makes the hull stick out.)
+  let run = bx1 >= 0 ? runOf(fx) : 0;
+  // (Nor where it would leave a strip beside it under ROOMY wide against the hull: the blade's tip there stays one room.)
+  const narrow = (y: number): boolean => !free(fx - 1, y) && !free(fx + 3, y);
+  const side = (y: number, x0: number, s: number): boolean => !free(x0, y) || Array.from({ length: ROOMY }, (_, k) => x0 + s * k).every((x) => free(x, y));
+  for (let k = 0; k < run; k++) { const y = by0 - 2 - k; if (narrow(y) || !side(y, fx - 1, -1) || !side(y, fx + 3, 1)) { run = k; break; } }
+  for (let y = by0 - 2 - run; run > 0 && y >= 0 && narrow(y) && [0, 1, 2].some((d) => free(fx + d, y)); y--) for (const d of [0, 1, 2]) if (free(fx + d, y)) setWall(fx + d, y);
+  const bow: number[] = [];
   for (let k = 0; k < run; k++) for (let d = 0; d < 3; d++) bow.push(at(fx + d, by0 - 2 - k));
   if (bow.length >= 3 * BOW) {
     const inBow = new Set(bow), pool: number[] = [];
@@ -333,6 +344,26 @@ function connect(cells: string[], roomOf: Int16Array, roles: RoomRole[], first: 
     reached.add(best.to); depth.set(best.to, (depth.get(best.from) as number) + (corridors.includes(best.to) ? 0 : 1));
   }
   for (let r = first; r < roles.length; r++) if (!reached.has(r) && carve(r)) reached.add(r);
+  // A room still out of reach made one with a reached blade room beside it (the wall between them gone), not walled up:
+  // the hull keeps its line.
+  for (let merged = true; merged;) {
+    merged = false;
+    for (let i = 2 * W; i < W * (H - 2) && !merged; i++) {
+      if (cells[i] !== '#') continue;
+      for (const d of [1, W]) {
+        const ra = fl(i - d), rb = fl(i + d);
+        if (ra < first || rb < first || ra === rb || reached.has(ra) === reached.has(rb)) continue;
+        const [into, from] = reached.has(ra) ? [ra, rb] : [rb, ra];
+        if (roles[into] === 'dock' || roles[into] === 'weapons') continue;
+        for (let j = 0; j < W * H; j++) if (cells[j] === '_' && roomOf[j] === from) roomOf[j] = into;
+        for (let j = 0; j < W * H; j++) if (cells[j] === '#' && [1, W].some((e) => [fl(j - e), fl(j + e)].every((q) => q === into) && (roomOf[j - e] === into))) {
+          const opp = [1, W].find((e) => fl(j - e) === into && fl(j + e) === into);
+          if (opp !== undefined && ![1, -1, W, -W].some((e) => (cells[j + e] ?? '.') === '.')) { cells[j] = '_'; roomOf[j] = into; }
+        }
+        merged = true; break;
+      }
+    }
+  }
   for (let i = 0; i < W * H; i++) if (cells[i] === '_' && !reached.has(roomOf[i] as number)) { cells[i] = '#'; roomOf[i] = -1; }
   // Blade wall with no floor beside it (8 ways) goes to space: what was walled up, and any wall more than a tile thick.
   const open = (i: number): boolean => cells[i] === '_' || cells[i] === 'D';
