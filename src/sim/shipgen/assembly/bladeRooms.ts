@@ -24,7 +24,7 @@ const BOW = 4;
 /** Steps a gun room grows past where it first holds its gun. */
 const SLACK = 1;
 
-export function bladeRooms(g: BladeGrid, roles0: readonly RoomRole[], specs0: readonly (RoomSpec | undefined)[], guns: readonly RoomSpec[]): { roles: RoomRole[]; specs: (RoomSpec | undefined)[] } {
+export function bladeRooms(g: BladeGrid, roles0: readonly RoomRole[], specs0: readonly (RoomSpec | undefined)[], guns: readonly RoomSpec[], aside: readonly RoomSpec[] = []): { roles: RoomRole[]; specs: (RoomSpec | undefined)[] } {
   const { cells, roomOf, floor, body, W, H, A } = g, at = (x: number, y: number): number => y * W + x;
   const roles = [...roles0], specs: (RoomSpec | undefined)[] = [...specs0];
   const mirror = (y: number): number => 2 * A - y;
@@ -34,7 +34,7 @@ export function bladeRooms(g: BladeGrid, roles0: readonly RoomRole[], specs0: re
   corridorsOut(g, roles0);
   const dock = sternDock(g, roles, specs);
   bridgeForward(g, roles0);
-  const corridors: number[] = [];
+  const corridors: number[] = [], comps: number[] = [];
   // How far each free floor tile (upper side) is from the body, walking the floor: the blades' tips are the farthest.
   const far = new Int32Array(W * H).fill(-1), q: number[] = [];
   for (let y = 0; y < A; y++) for (let x = 0; x < W; x++) {
@@ -137,7 +137,7 @@ export function bladeRooms(g: BladeGrid, roles0: readonly RoomRole[], specs0: re
       const left = new Set(room);
       while (left.size > 0) {
         const top = roles.length, bottom = top + 1, part = [left.values().next().value as number];
-        roles.push('hall', 'hall'); left.delete(part[0] as number);
+        roles.push('cargo', 'cargo'); comps.push(top); left.delete(part[0] as number);
         for (let n = 0; n < part.length; n++) {
           const i = part[n] as number;
           for (const j of [i + 1, i - 1, i + W, i - W]) if (left.has(j)) { left.delete(j); part.push(j); }
@@ -182,6 +182,33 @@ export function bladeRooms(g: BladeGrid, roles0: readonly RoomRole[], specs0: re
       const x = i % W, y = (i - x) / W, j = i - d, jx = j % W, jy = (j - jx) / W;
       setFloor(x, y, roomOf[j] as number); roomOf[at(x, mirror(y))] = roomOf[at(jx, mirror(jy))] ?? -1; changed = true;
     }
+  }
+  // The rooms set aside for the blades, largest first, two to a compartment and its mirror: the compartment nearest the
+  // body that holds both, else two side by side made one (the wall between them gone, its floor theirs).
+  const tilesOf = (r: number): number[] => { const t: number[] = []; for (let i = 0; i < W * A; i++) if (cells[i] === '_' && roomOf[i] === r) t.push(i); return t; };
+  const near = (r: number): number => Math.min(...tilesOf(r).map((i) => (far[i] ?? 0) < 0 ? 99 : (far[i] as number)));
+  const order = [...aside].sort((a, b) => b.w * b.h - a.w * a.h);
+  let open = comps.filter((r) => tilesOf(r).length > 0).sort((a, b) => near(a) - near(b));
+  for (let k = 0; k < order.length; k += 2) {
+    const two = order.slice(k, k + 2), fits = (t: number[]): boolean => two.every((sp) => holds(new Set(t), sp));
+    let got = open.find((r) => fits(tilesOf(r)));
+    if (got === undefined) for (const a of open) {
+      // (Its neighbours across one wall tile, nearest first.)
+      for (const b of open) {
+        if (b === a) continue;
+        const ta = new Set(tilesOf(a)), tb = new Set(tilesOf(b)), wall: number[] = [];
+        for (let i = W; i < W * A; i++) if (cells[i] === '#' && [1, W].some((d) => (ta.has(i - d) && tb.has(i + d)) || (tb.has(i - d) && ta.has(i + d)))) wall.push(i);
+        if (wall.length === 0 || !fits([...ta, ...tb, ...wall])) continue;
+        for (const i of [...tb, ...wall]) { const x = i % W, y = (i - x) / W; setFloor(x, y, a); roomOf[at(x, mirror(y))] = a + 1; }
+        // (What stands alone of the wall between them, at its ends, goes too.)
+        open = open.filter((r) => r !== b); got = a; break;
+      }
+      if (got !== undefined) break;
+    }
+    if (got === undefined) continue;
+    open = open.filter((r) => r !== got);
+    roles[got] = (two[0] as RoomSpec).role; specs[got] = two[0];
+    if (two[1]) { roles[got + 1] = two[1].role; specs[got + 1] = two[1]; }
   }
   connect(cells, roomOf, roles, roles0.length, W, H, body, dock < 0 ? [] : [dock], corridors);
   return { roles, specs };
