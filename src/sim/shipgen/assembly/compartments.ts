@@ -5,7 +5,7 @@
  */
 
 /** Floor tiles past which a compartment is split, and the least a split may leave a part. */
-const MAX = 80, MIN = 20;
+const MAX = 140, MIN = 30;
 
 /** `piece` (tile indices on a grid `W` wide, 4-connected) cut into compartments: their tiles, and the tiles that become wall. */
 export function compartments(piece: readonly number[], W: number): { rooms: number[][]; walls: number[] } {
