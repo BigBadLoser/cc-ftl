@@ -141,14 +141,41 @@ export function bladeRooms(g: BladeGrid, roles0: readonly RoomRole[], specs0: re
       }
     }
   }
-  // (A tile of a blade room's floor with one floor neighbour of its own room or none, a nub in a stair of the hull, wall.)
-  for (let nub = true; nub;) {
-    nub = false;
-    for (let y = 0; y < A; y++) for (let x = 0; x < W; x++) {
+  // (Walls one tile thick: a tile of a blade room's floor with one floor neighbour of its own room or none, a nub in a
+  // stair of the hull, wall; a wall tile with one blade room's floor round it and no other, nor space, that room's floor.)
+  const N8 = [1, -1, W, -W, W + 1, W - 1, -W + 1, -W - 1];
+  for (let changed = true, pass = 0; changed && pass < 8; pass++) {
+    changed = false;
+    for (let y = 1; y < A; y++) for (let x = 1; x < W - 1; x++) {
       const i = at(x, y), r = roomOf[i] ?? -1;
       if (cells[i] !== '_' || r < roles0.length) continue;
       if ([i + 1, i - 1, i + W, i - W].filter((j) => cells[j] === '_' && roomOf[j] === r).length > 1) continue;
-      setWall(x, y); for (const yy of [y, mirror(y)]) roomOf[at(x, yy)] = -1; nub = true;
+      setWall(x, y); for (const yy of [y, mirror(y)]) roomOf[at(x, yy)] = -1; changed = true;
+    }
+    for (let y = 1; y < A; y++) for (let x = 1; x < W - 1; x++) {
+      const i = at(x, y);
+      if (cells[i] !== '#' || N8.some((d) => cells[i + d] === '.' || cells[i + d] === 'D')) continue;
+      const near = N8.filter((d) => cells[i + d] === '_').map((d) => i + d), rs = new Set(near.map((j) => roomOf[j]));
+      const r = roomOf[near[0] ?? -1] ?? -1;
+      if (rs.size !== 1 || r < roles0.length || [i + 1, i - 1, i + W, i - W].filter((j) => roomOf[j] === r && cells[j] === '_').length < 2) continue;
+      const j = near[0] as number, jx = j % W, jy = (j - jx) / W;
+      setFloor(x, y, r); roomOf[at(x, mirror(y))] = roomOf[at(jx, mirror(jy))] ?? -1; changed = true;
+    }
+    // (A wall two thick between rooms: its row against one room that room's, two tiles of it or more side by side.)
+    const take = new Map<number, number>();
+    for (let y = 2; y < A; y++) for (let x = 2; x < W - 2; x++) {
+      const i = at(x, y);
+      if (cells[i] !== '#' || N8.some((d) => cells[i + d] === '.' || cells[i + d] === 'D')) continue;
+      const near = N8.filter((d) => cells[i + d] === '_'), r = roomOf[i + (near[0] ?? 0)] ?? -1;
+      if (r < roles0.length || near.some((d) => roomOf[i + d] !== r)) continue;
+      const d = [1, -1, W, -W].find((e) => cells[i - e] === '_' && cells[i + e] === '#' && cells[i + 2 * e] === '_');
+      if (d !== undefined) take.set(i, d);
+    }
+    for (const [i, d] of take) {
+      const side = Math.abs(d) === 1 ? W : 1;
+      if (![i + side, i - side].some((j) => take.get(j) === d || (cells[j] === '_' && roomOf[j] === roomOf[i - d]))) continue;
+      const x = i % W, y = (i - x) / W, j = i - d, jx = j % W, jy = (j - jx) / W;
+      setFloor(x, y, roomOf[j] as number); roomOf[at(x, mirror(y))] = roomOf[at(jx, mirror(jy))] ?? -1; changed = true;
     }
   }
   connect(cells, roomOf, roles, roles0.length, W, H, body, dock < 0 ? [] : [dock]);
