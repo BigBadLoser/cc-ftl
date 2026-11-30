@@ -16,8 +16,11 @@ export interface BladeGrid { cells: string[]; roomOf: Int16Array; floor: Uint8Ar
 /** Floor steps from the body inside which a gun room may not reach (the blade's root stays crawlway). */
 const ROOT = 2;
 
-/** A side corridor's width (floor tiles out from the body's wall), and the smallest scrap of floor left a room of its own. */
-const FLANK = 3, SCRAP = 15;
+/** The smallest scrap of floor left a room of its own. */
+const SCRAP = 15;
+
+/** The most rooms a blade is walked through before it gets a corridor. */
+const DEEP = 2;
 
 /** Steps a gun room grows past where it first holds its gun. */
 const SLACK = 1;
@@ -105,27 +108,22 @@ export function bladeRooms(g: BladeGrid, roles0: readonly RoomRole[], specs0: re
       const i = piece[n] as number, cx = i % W, cy = (i - cx) / W;
       for (const [nx, ny] of [[cx + 1, cy], [cx - 1, cy], [cx, cy + 1], [cx, cy - 1]] as const) if (free(nx, ny) && !seen.has(at(nx, ny))) { seen.add(at(nx, ny)); piece.push(at(nx, ny)); }
     }
-    // Its corridor where it is wide enough (bladeCorridor.ts), from a corridor across its root toward its tip; the rest
-    // cut into compartments, walked through past the corridor's end.
-    const hallAt = (i: number): boolean => cells[i] === '_' && roles[roomOf[i] ?? -1] === 'hall';
+    // Walked through: each compartment's door to the next, the root's to the corridor across it (connect, below); a blade
+    // that would be walked through more than DEEP rooms gets a corridor down its middle (bladeCorridor.ts) instead.
+    const hallAt = (i: number): boolean => cells[i] === '_' && roles[roomOf[i] ?? -1] === 'hall' && (roomOf[i] ?? 0) < roles0.length;
     const sources = piece.filter((i) => [1, -1, W, -W].some((d) => cells[i + d] === '#' && hallAt(i + 2 * d)));
-    const tip = piece.reduce((b, i) => ((far[i] ?? 0) > (far[b] ?? 0) ? i : b), piece[0] as number);
-    // The side corridor first: along the outside of the body's wall (FLANK wide), from where it meets a corridor; the
-    // blade's own corridor branches off it.
-    const inPiece = new Set(piece), flankAll = new Set(piece.filter((i) => (far[i] ?? 0) < FLANK)), flank: number[] = sources.filter((i) => flankAll.has(i));
-    for (let n = 0, seen = new Set(flank); n < flank.length; n++) for (const j of [1, -1, W, -W].map((d) => (flank[n] as number) + d)) if (flankAll.has(j) && !seen.has(j)) { seen.add(j); flank.push(j); }
-    const inHall = new Set([...flank, ...bladeCorridor(piece, W, flank.length > 0 ? flank : sources, tip)]);
-    // (Scraps of floor too small for a room, and strips a tile wide, between the corridor and the hull, the corridor's too.)
-    if (inHall.size > 0) swallow(inHall, piece, W, SCRAP);
-    const ring = (): number[] => [...inHall].flatMap((i) => [i - 1, i + 1, i - W, i + W, i - W - 1, i - W + 1, i + W - 1, i + W + 1]).filter((j) => inPiece.has(j) && !inHall.has(j));
-    if (inHall.size > 0) {
-      const top = roles.length, bottom = top + 1;
-      roles.push('hall', 'hall');
-      for (const i of inHall) { const px = i % W, py = (i - px) / W; setFloor(px, py, top); roomOf[at(px, mirror(py))] = bottom; }
-      for (const j of ring()) if (free(j % W, (j - (j % W)) / W)) setWall(j % W, (j - (j % W)) / W);
+    if (chain(compartments(piece, W).rooms, sources, W) > DEEP) {
+      const tip = piece.reduce((b, i) => ((far[i] ?? 0) > (far[b] ?? 0) ? i : b), piece[0] as number);
+      const inHall = new Set(bladeCorridor(piece, W, sources, tip)), inPiece = new Set(piece);
+      if (inHall.size > 0) {
+        swallow(inHall, piece, W, SCRAP);
+        const top = roles.length, bottom = top + 1;
+        roles.push('hall', 'hall');
+        for (const i of inHall) { const px = i % W, py = (i - px) / W; setFloor(px, py, top); roomOf[at(px, mirror(py))] = bottom; }
+        for (const j of [...inHall].flatMap((i) => [i - 1, i + 1, i - W, i + W, i - W - 1, i - W + 1, i + W - 1, i + W + 1])) if (inPiece.has(j) && free(j % W, (j - (j % W)) / W)) setWall(j % W, (j - (j % W)) / W);
+      }
     }
-    const rest = piece.filter((i) => free(i % W, (i - (i % W)) / W));
-    const { rooms, walls } = compartments(rest, W);
+    const { rooms, walls } = compartments(piece.filter((i) => free(i % W, (i - (i % W)) / W)), W);
     for (const i of walls) setWall(i % W, (i - (i % W)) / W);
     for (const room of rooms) {
       // (Each connected part of it its own room.)
@@ -262,31 +260,32 @@ function connect(cells: string[], roomOf: Int16Array, roles: RoomRole[], first: 
   const reached = new Set<number>([...Array.from({ length: first }, (_, i) => i), ...also]);
   const fl = (i: number): number => (cells[i] === '_' ? (roomOf[i] as number) : -1);
   const wall = (...is: number[]): boolean => is.every((i) => cells[i] === '#');
-  // Joins `to` from `from` across the wall tiles `ws` (the door first), the rest `to`'s floor.
-  const join = (mode: 'halls' | 'any' | 'thick', i: number, s: number, p: number): boolean => {
+  // How many rooms in from the body each reached room is (its rooms 0); doors go breadth first, from the shallowest room
+  // (the body's corridors before its rooms), so a blade is walked through as few rooms as its walls allow.
+  const depth = new Map<number, number>([...reached].map((r) => [r, 0]));
+  const RANK = { any: 1, thick: 2 } as const;
+  // A door from a reached room to an unreached one across the wall tiles `ws` (the door first; the rest `to`'s floor).
+  const option = (mode: 'any' | 'thick', i: number, s: number, p: number): { score: number; ws: number[]; to: number; from: number } | null => {
     const thick = mode === 'thick', far = thick ? i + 2 * s : i + s, ws = thick ? [i, i + s] : [i];
-    if (!wall(...ws, ...ws.map((w) => w - p), ...ws.map((w) => w + p))) return false;
+    if (!wall(...ws, ...ws.map((w) => w - p), ...ws.map((w) => w + p))) return null;
     const ra = fl(i - s), rb = fl(far);
-    if (ra < 0 || rb < 0 || ra === rb || reached.has(ra) === reached.has(rb)) return false;
+    if (ra < 0 || rb < 0 || ra === rb || reached.has(ra) === reached.has(rb)) return null;
     // (Never into an airlock's dock: its floor by the hull stays clear for the airlock.)
-    if (roles[ra] === 'dock' || roles[rb] === 'dock') return false;
+    if (roles[ra] === 'dock' || roles[rb] === 'dock') return null;
     const [from, to] = reached.has(ra) ? [ra, rb] : [rb, ra];
-    if (mode === 'halls' && roles[from] !== 'hall') return false;
-    const door = reached.has(ra) ? ws : [...ws].reverse();
-    cells[door[0] as number] = 'D';
-    for (const w of door.slice(1)) { cells[w] = '_'; roomOf[w] = to; }
-    reached.add(to);
-    return true;
+    const hall = from < first && roles[from] === 'hall' ? 0 : 1;
+    return { score: (depth.get(from) as number) * 8 + hall * 3 + RANK[mode], ws: reached.has(ra) ? ws : [...ws].reverse(), to, from };
   };
-  for (let progress = true; progress;) {
-    progress = false;
-    for (const mode of ['halls', 'any', 'thick'] as const) {
-      for (let y = 2; y < H - 2 && !progress; y++) for (let x = 2; x < W - 2 && !progress; x++) {
-        const i = y * W + x;
-        progress = join(mode, i, 1, W) || join(mode, i, W, 1);
-      }
-      if (progress) break;
+  for (;;) {
+    let best: ReturnType<typeof option> = null;
+    for (const mode of ['any', 'thick'] as const) for (let y = 2; y < H - 2; y++) for (let x = 2; x < W - 2; x++) {
+      const i = y * W + x;
+      for (const o of [option(mode, i, 1, W), option(mode, i, W, 1)]) if (o && (!best || o.score < best.score)) best = o;
     }
+    if (!best) break;
+    cells[best.ws[0] as number] = 'D';
+    for (const w of best.ws.slice(1)) { cells[w] = '_'; roomOf[w] = best.to; }
+    reached.add(best.to); depth.set(best.to, (depth.get(best.from) as number) + 1);
   }
   for (let r = first; r < roles.length; r++) if (!reached.has(r) && carve(r)) reached.add(r);
   for (let i = 0; i < W * H; i++) if (cells[i] === '_' && !reached.has(roomOf[i] as number)) { cells[i] = '#'; roomOf[i] = -1; }
@@ -317,4 +316,19 @@ function connect(cells: string[], roomOf: Int16Array, roles: RoomRole[], first: 
     }
     return false;
   }
+}
+
+/** How many rooms deep a walk through `rooms` (tile lists on a grid `W` wide, a wall tile between neighbours) goes, from those holding `sources`. */
+function chain(rooms: readonly (readonly number[])[], sources: readonly number[], W: number): number {
+  const src = new Set(sources), of = new Map<number, number>();
+  rooms.forEach((r, k) => r.forEach((i) => of.set(i, k)));
+  const depth: number[] = rooms.map((r) => (r.some((i) => src.has(i)) ? 1 : 0)), q = depth.flatMap((d, k) => (d ? [k] : []));
+  for (let n = 0; n < q.length; n++) {
+    const k = q[n] as number;
+    for (const i of rooms[k] as number[]) for (const d of [1, -1, W, -W]) {
+      const o = of.get(i + 2 * d);
+      if (o !== undefined && !of.has(i + d) && depth[o] === 0) { depth[o] = (depth[k] as number) + 1; q.push(o); }
+    }
+  }
+  return Math.max(0, ...depth);
 }
