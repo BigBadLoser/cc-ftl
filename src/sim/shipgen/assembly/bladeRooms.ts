@@ -166,21 +166,31 @@ export function bladeRooms(g: BladeGrid, roles0: readonly RoomRole[], specs0: re
       const j = near[0] as number, jx = j % W, jy = (j - jx) / W;
       setFloor(x, y, r); roomOf[at(x, mirror(y))] = roomOf[at(jx, mirror(jy))] ?? -1; changed = true;
     }
-    // (A wall two thick between rooms: its row against one room that room's, two tiles of it or more side by side.)
-    const take = new Map<number, number>();
-    for (let y = 2; y < A; y++) for (let x = 2; x < W - 2; x++) {
-      const i = at(x, y);
-      if (cells[i] !== '#' || N8.some((d) => cells[i + d] === '.' || cells[i + d] === 'D')) continue;
-      const near = N8.filter((d) => cells[i + d] === '_'), r = roomOf[i + (near[0] ?? 0)] ?? -1;
-      if (r < roles0.length || near.some((d) => roomOf[i + d] !== r)) continue;
-      const d = [1, -1, W, -W].find((e) => cells[i - e] === '_' && cells[i + e] === '#' && cells[i + 2 * e] === '_');
-      if (d !== undefined) take.set(i, d);
-    }
-    for (const [i, d] of take) {
-      const side = Math.abs(d) === 1 ? W : 1;
-      if (![i + side, i - side].some((j) => take.get(j) === d || (cells[j] === '_' && roomOf[j] === roomOf[i - d]))) continue;
-      const x = i % W, y = (i - x) / W, j = i - d, jx = j % W, jy = (j - jx) / W;
-      setFloor(x, y, roomOf[j] as number); roomOf[at(x, mirror(y))] = roomOf[at(jx, mirror(jy))] ?? -1; changed = true;
+    // (A wall two thick or more against a blade room (between rooms, or the plating past the body's rooms): its row against
+    // a room that room's, two tiles of it or more side by side; the body's room first, so it keeps its straight edge.)
+    for (const body of [true, false]) {
+      const take = new Map<number, number>();
+      for (let y = 2; y < A; y++) for (let x = 2; x < W - 2; x++) {
+        const i = at(x, y);
+        if (cells[i] !== '#' || N8.some((d) => cells[i + d] === '.' || cells[i + d] === 'D')) continue;
+        const near = N8.filter((d) => cells[i + d] === '_'), r = roomOf[i + (near[0] ?? 0)] ?? -1;
+        if (r < 0 || (r < roles0.length) !== body || roles[r] === 'hall' || near.some((d) => roomOf[i + d] !== r)) continue;
+        const d = [1, -1, W, -W].find((e) => {
+          if (cells[i - e] !== '_' || cells[i + e] !== '#') return false;
+          let k = 2;
+          while (cells[i + k * e] === '#') k++;
+          return cells[i + k * e] === '_' && (roomOf[i + k * e] ?? -1) >= roles0.length;
+        });
+        if (d !== undefined) take.set(i, d);
+      }
+      let took = false;
+      for (const [i, d] of take) {
+        const side = Math.abs(d) === 1 ? W : 1;
+        if (![i + side, i - side].some((j) => take.get(j) === d || (cells[j] === '_' && roomOf[j] === roomOf[i - d]))) continue;
+        const x = i % W, y = (i - x) / W, j = i - d, jx = j % W, jy = (j - jx) / W;
+        setFloor(x, y, roomOf[j] as number); roomOf[at(x, mirror(y))] = roomOf[at(jx, mirror(jy))] ?? -1; changed = took = true;
+      }
+      if (took) break;
     }
   }
   // The rooms set aside for the blades, largest first, two to a compartment and its mirror: the compartment nearest the
