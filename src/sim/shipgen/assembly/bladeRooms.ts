@@ -1,5 +1,6 @@
 import type { RoomSpec } from '../plan';
 import type { RoomRole } from '../types';
+import { bladeCorridor } from './bladeCorridor';
 import { compartments, swallow } from './compartments';
 
 /**
@@ -20,9 +21,6 @@ const SCRAP = 15;
 
 /** The fewest tiles the bow corridor runs out from the bridge's wall. */
 const BOW = 4;
-
-/** The narrowest strip of floor the bow corridor leaves beside it. */
-const ROOMY = 4;
 
 /** Steps a gun room grows past where it first holds its gun. */
 const SLACK = 1;
@@ -76,25 +74,18 @@ export function bladeRooms(g: BladeGrid, roles0: readonly RoomRole[], specs0: re
       for (const [nx, ny] of [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1], [x + 1, y + 1], [x - 1, y - 1], [x + 1, y - 1], [x - 1, y + 1]] as const) if (free(nx, ny) && !inRoom.has(at(nx, ny))) setWall(nx, ny);
     }
   }
-  // A corridor off the bridge's outer wall (its middle), out across the bow into the forward blades, each side.
+  // A corridor off the bridge's outer wall, out along the forward blade's middle line while it stays wide enough for
+  // rooms beside it (bladeCorridor.ts), each side: it follows the blade's taper, never cutting across it.
   const bridge = roles0.indexOf('bridge');
-  let by0 = H, bx0 = W, bx1 = -1;
-  for (let i = 0; i < W * H; i++) if (roomOf[i] === bridge && cells[i] === '_') by0 = Math.min(by0, (i - (i % W)) / W);
-  for (let x = 0; x < W && bridge >= 0; x++) if (roomOf[at(x, by0)] === bridge && cells[at(x, by0)] === '_') { bx0 = Math.min(bx0, x); bx1 = Math.max(bx1, x); }
-  // (Where it runs farthest, the forward-most of those; a strip left between it and the hull its own.)
-  const runOf = (fx: number): number => { let y = by0 - 2; while (y >= 0 && [0, 1, 2].every((d) => free(fx + d, y))) y--; return by0 - 2 - y; };
-  let fx = bx0;
-  for (let x = bx0; x + 2 <= bx1; x++) if (runOf(x) > runOf(fx)) fx = x;
-  // (Ending where the hull narrows round it, hull both sides: a tab past that, no wider than it, is walled up and drops to
-  // space with the blade wall round it, so the corridor never makes the hull stick out.)
-  let run = bx1 >= 0 ? runOf(fx) : 0;
-  // (Nor where it would leave a strip beside it under ROOMY wide against the hull: the blade's tip there stays one room.)
-  const narrow = (y: number): boolean => !free(fx - 1, y) && !free(fx + 3, y);
-  const side = (y: number, x0: number, s: number): boolean => !free(x0, y) || Array.from({ length: ROOMY }, (_, k) => x0 + s * k).every((x) => free(x, y));
-  for (let k = 0; k < run; k++) { const y = by0 - 2 - k; if (narrow(y) || !side(y, fx - 1, -1) || !side(y, fx + 3, 1)) { run = k; break; } }
-  for (let y = by0 - 2 - run; run > 0 && y >= 0 && narrow(y) && [0, 1, 2].some((d) => free(fx + d, y)); y--) for (const d of [0, 1, 2]) if (free(fx + d, y)) setWall(fx + d, y);
-  const bow: number[] = [];
-  for (let k = 0; k < run; k++) for (let d = 0; d < 3; d++) bow.push(at(fx + d, by0 - 2 - k));
+  const sources: number[] = [];
+  for (let y = 0; y < A && bridge >= 0; y++) for (let x = 0; x < W; x++) {
+    const i = at(x, y);
+    if (free(x, y) && [1, -1, W, -W].some((d) => cells[i + d] === '#' && cells[i + 2 * d] === '_' && roomOf[i + 2 * d] === bridge)) sources.push(i);
+  }
+  const reach = [...sources], inReach = new Set(reach);
+  for (let n = 0; n < reach.length; n++) for (const j of [1, -1, W, -W].map((d) => (reach[n] as number) + d)) if (!inReach.has(j) && free(j % W, (j - (j % W)) / W)) { inReach.add(j); reach.push(j); }
+  const tip = reach.reduce((t, i) => ((far[i] ?? 0) > (far[t] ?? 0) ? i : t), reach[0] ?? -1);
+  const bow: number[] = sources.length > 0 ? bladeCorridor(reach, W, sources, tip) : [];
   if (bow.length >= 3 * BOW) {
     const inBow = new Set(bow), pool: number[] = [];
     for (let y = 0; y < A; y++) for (let x = 0; x < W; x++) if (free(x, y)) pool.push(at(x, y));
