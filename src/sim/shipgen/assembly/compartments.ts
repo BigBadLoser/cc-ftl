@@ -7,12 +7,12 @@
 /** Floor tiles past which a compartment is split, and the least a split may leave a part. */
 const MAX = 140, MIN = 30;
 
-/** `piece` (tile indices on a grid `W` wide, 4-connected) cut into compartments: their tiles, and the tiles that become wall. */
-export function compartments(piece: readonly number[], W: number): { rooms: number[][]; walls: number[] } {
+/** `piece` (tile indices on a grid `W` wide, 4-connected) cut into compartments past `max` tiles, none under `min`: their tiles, and the tiles that become wall. */
+export function compartments(piece: readonly number[], W: number, max = MAX, min = MIN): { rooms: number[][]; walls: number[] } {
   const rooms: number[][] = [], walls: number[] = [], todo = [[...piece]];
   while (todo.length > 0) {
     const part = todo.pop() as number[];
-    const cut = part.length > MAX ? bestCut(part, W) : null;
+    const cut = part.length > max ? bestCut(part, W, min) : null;
     if (!cut) { rooms.push(part); continue; }
     walls.push(...cut.line);
     todo.push(...cut.parts);
@@ -21,7 +21,7 @@ export function compartments(piece: readonly number[], W: number): { rooms: numb
 }
 
 /** The shortest straight cut through `part` that leaves only parts of `MIN` or more (null: none does). */
-function bestCut(part: readonly number[], W: number): { line: number[]; parts: number[][] } | null {
+function bestCut(part: readonly number[], W: number, min: number): { line: number[]; parts: number[][] } | null {
   const xs = part.map((i) => i % W), ys = part.map((i) => (i - (i % W)) / W);
   let best: { line: number[]; parts: number[][]; score: number } | null = null;
   const thinNow = thin(part, W).length;
@@ -30,7 +30,7 @@ function bestCut(part: readonly number[], W: number): { line: number[]; parts: n
       const line = part.filter((_, k) => (axis === 0 ? xs[k] : ys[k]) === c);
       if (line.length === 0) continue;
       const on = new Set(line), split = parts(part.filter((i) => !on.has(i)), W);
-      if (split.length < 2 || split.some((p) => p.length < MIN)) continue;
+      if (split.length < 2 || split.some((p) => p.length < min)) continue;
       // (Never a cut that leaves a strip a tile wide.)
       if (split.reduce((t, p) => t + thin(p, W).length, 0) > thinNow) continue;
       const big = Math.max(...split.map((p) => p.length)), score = line.length * 4 + big / 4;

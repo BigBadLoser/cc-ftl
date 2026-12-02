@@ -36,7 +36,7 @@ type Body = { rows: string[]; roomOf: Int16Array; width: number; height: number 
  */
 export function addBlades(
   rng: Rng, spec: BladeSpec, s: Body, axis: number,
-  roles0: readonly RoomRole[], specs0: readonly (RoomSpec | undefined)[], guns: readonly RoomSpec[], budget = Infinity, aside: readonly RoomSpec[] = [],
+  roles0: readonly RoomRole[], specs0: readonly (RoomSpec | undefined)[], guns: readonly RoomSpec[], budget = Infinity, aside: readonly RoomSpec[] = [], cabins: readonly RoomSpec[] = [],
 ): Bladed {
   const left = [...spec.combos];
   let best: Drawn | undefined;
@@ -47,7 +47,7 @@ export function addBlades(
     if (!best || rank(d) < rank(best) || (rank(d) === rank(best) && d.area < best.area)) best = d;
     if (rank(d) === 0) { best = d; break; }
   }
-  return finish(best as Drawn, roles0, specs0, guns, aside);
+  return finish(best as Drawn, roles0, specs0, guns, aside, cabins);
 }
 
 interface Drawn { cells: string[]; roomOf: Int16Array; body: Uint8Array; keep: Uint8Array; W: number; H: number; A: number; area: number }
@@ -142,7 +142,7 @@ function drawBlades(combo: BladeCombo, s: Body, axis: number, roles0: readonly R
 }
 
 /** Lay the blade floor and walls into the drawn grid, then cut its rooms. */
-function finish({ cells, roomOf, body, keep, W, H, A }: Drawn, roles0: readonly RoomRole[], specs0: readonly (RoomSpec | undefined)[], guns: readonly RoomSpec[], aside: readonly RoomSpec[]): Bladed {
+function finish({ cells, roomOf, body, keep, W, H, A }: Drawn, roles0: readonly RoomRole[], specs0: readonly (RoomSpec | undefined)[], guns: readonly RoomSpec[], aside: readonly RoomSpec[], cabins: readonly RoomSpec[]): Bladed {
   const at = (x: number, y: number): number => y * W + x, inside = (x: number, y: number): boolean => x >= 0 && y >= 0 && x < W && y < H;
   // The blades' wall (beside space, 8 ways) and floor.
   const floor = new Uint8Array(W * H);
@@ -154,7 +154,7 @@ function finish({ cells, roomOf, body, keep, W, H, A }: Drawn, roles0: readonly 
     if (!edge) floor[i] = 1;
   }
   // The blade floor cut into rooms, the guns among them.
-  const { roles, specs } = bladeRooms({ cells, roomOf, floor, body, W, H, A }, roles0, specs0, guns, aside);
+  const { roles, specs } = bladeRooms({ cells, roomOf, floor, body, W, H, A }, roles0, specs0, guns, aside, cabins);
   const rows = Array.from({ length: H }, (_, y) => cells.slice(y * W, (y + 1) * W).join(''));
   return { rows, roomOf, width: W, height: H, roles, specs };
 }

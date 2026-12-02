@@ -157,6 +157,8 @@ export interface OutlineInputs {
   guns: RoomSpec[];
   /** PROTOTYPE (#581): rooms set aside for the blades' compartments. */
   aside: RoomSpec[];
+  /** PROTOTYPE (#581): single cabins for the blades' compartments off the way. */
+  cabins: RoomSpec[];
 }
 
 /** Drive sections a bay hull may draw in place of its own, each a tile wider, where its own holds too few engines. */
@@ -196,6 +198,10 @@ export function outlineInputs(
   // PROTOTYPE (#581): and its support rooms (mess, plant, workshop) in the blades' compartments.
   const aside = recipe.blades?.guns ? plan.support : [];
   if (aside.length > 0) for (const p of [plan, ...(planUp ? [planUp] : [])]) p.support = [];
+  // PROTOTYPE (#581): and with cabins, its crew's: a cabin each (a bed and a locker) in a blade compartment off the way.
+  const beds = recipe.blades?.guns && recipe.crew.sleep === 'cabins' ? plan.quarters.reduce((n, q) => n + q.mods.filter((m) => m === 'module.bed').length, 0) : 0;
+  const cabins: RoomSpec[] = Array.from({ length: beds }, () => ({ role: 'quarters', mods: ['module.bed', 'module.storage_locker'], w: 2, h: 3, cabin: true, cabins: false }));
+  if (beds > 0) for (const p of [plan, ...(planUp ? [planUp] : [])]) p.quarters = [];
   // PROTOTYPE (#581): on bays, the drive's choices (engines a tier up, wider drive sections, a flare held an engine room
   // deep); with a battery, a notched gun site per gun pair in place of the profile's embrasures.
   const sites = !!bay?.battery;
@@ -220,7 +226,7 @@ export function outlineInputs(
   const both = lanes ? new Rng(seedOf(seed, 2000 + n)).chance(0.5) : undefined;
   const sil = draw();
   const vary = Array.from({ length: 24 }, () => rng.int(80, 135) / 100);
-  return { rng, role, plan, sil, drives, vary, maxBeam: beamAt(recipe, depth), profile: profile.id, guns, aside, ...(planUp ? { planUp } : {}), ...(lanes ? { lanes, both } : {}) };
+  return { rng, role, plan, sil, drives, vary, maxBeam: beamAt(recipe, depth), profile: profile.id, guns, aside, cabins, ...(planUp ? { planUp } : {}), ...(lanes ? { lanes, both } : {}) };
 }
 
 /**
@@ -296,7 +302,7 @@ export function assembleOutline(
 ): GenResult {
   // PROTOTYPE (#581): a recipe with a bay layout has its rooms on bays (a cruiser along a gun battery).
   const r = recipeOf(f, type), bay = r.layout.kind === 'bays' ? r.layout : undefined;
-  const { rng, role, plan, sil, drives, planUp, vary, maxBeam, profile, lanes, both, guns, aside } = outlineInputs(f, seed, depth, defs, type, n, extra);
+  const { rng, role, plan, sil, drives, planUp, vary, maxBeam, profile, lanes, both, guns, aside, cabins } = outlineInputs(f, seed, depth, defs, type, n, extra);
   const g = bay ? bayGrid([plan, ...(planUp ? [planUp] : [])], lanes ?? [[sil, ...drives]], maxBeam, defs, r, bay, both) : blockGrid(plan, sil, maxBeam, defs, r, vary);
   thinHull(g);
   if (dropIslands(g)) thinHull(g);
@@ -308,7 +314,7 @@ export function assembleOutline(
   // A raider's blades along its sides (their own draws, so the hull's stay as they were).
   // (Their combo one the engines carry: the tiles their hull capacities add to.)
   const specs = g.regions.map((r) => r.spec), carry = specs.reduce((t, sp) => t + (sp?.mods ?? []).reduce((u, m) => u + (defs[m]?.engine?.hullCapacity ?? 0), 0), 0);
-  const bladed = r.blades ? addBlades(new Rng(seedOf(seed, 3000 + n)), r.blades, body, -snap.y0, roles, specs, guns, carry > 0 ? carry * (n < SLACK_TRIES ? SLACK : 1) : Infinity, aside) : undefined;
+  const bladed = r.blades ? addBlades(new Rng(seedOf(seed, 3000 + n)), r.blades, body, -snap.y0, roles, specs, guns, carry > 0 ? carry * (n < SLACK_TRIES ? SLACK : 1) : Infinity, aside, cabins) : undefined;
   const shell = r.truss ? addTruss(rng, r.truss, body, -snap.y0, depth) : (bladed ?? body);
   return fitShell(
     rng, f, factionId, seed, role, 'sections', { crew: plan.crew } as Pick<ShipPlan, 'crew'>,
